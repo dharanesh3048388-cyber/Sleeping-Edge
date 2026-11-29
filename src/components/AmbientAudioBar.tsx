@@ -186,9 +186,11 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
 
   const handleMasterToggle = () => {
     if (isPlaying) {
+      trackSleepingEdgeEvent('sound_pause');
       onTogglePlay(volume);
       setAnnouncement('Sleep sounds paused');
     } else {
+      trackSleepingEdgeEvent('sound_play');
       sleepAudio.playMix(mixLayers, volume);
       setAnnouncement('Sleep sounds playing');
     }
