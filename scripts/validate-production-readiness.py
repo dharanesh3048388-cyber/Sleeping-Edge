@@ -181,4 +181,24 @@ for source in [
 assert "80–100 minutes" in methodology or "80-100 minutes" in methodology or "80–100" in methodology, "Sleep-cycle range must remain sourced"
 assert "not a universal biological constant" in methodology, "90-minute setting must be described as an assumption"
 
+# Homepage SEO positioning: the broad brand page should not compete with the dedicated calculator guide.
+home_html = (root / "index.html").read_text(encoding="utf-8")
+assert "<title>Free Sleep Tools &amp; Ambient Sounds | SleepingEdge</title>" in home_html
+assert '<meta name="keywords"' not in home_html, "Remove the obsolete meta keywords tag"
+assert 'property="og:title" content="Free Sleep Tools &amp; Ambient Sounds | SleepingEdge"' in home_html
+assert '"isAccessibleForFree": true' in home_html
+
+# Optional GA4 may only receive a fixed allowlist of interaction names, after opt-in.
+analytics = (public / "site-analytics.js").read_text(encoding="utf-8")
+analytics_events = [
+    "sleep_calculator_mode_change", "nap_alarm_copied", "caffeine_preset_selected",
+    "sleep_debt_tool_opened", "sound_play", "sound_pause", "sound_selected",
+    "sound_layer_added", "sound_layer_removed", "sound_timer_changed"
+]
+for event_name in analytics_events:
+    assert event_name in analytics, f"GA4 event is not allowlisted: {event_name}"
+assert "getChoice() !== 'accepted'" in analytics, "Interaction analytics must require affirmative consent"
+assert "window.gtag('event', eventName);" in analytics, "Analytics events must not include user-provided parameters"
+assert "calculator values" in privacy.lower() and "slider values" in privacy.lower(), "Privacy notice must explain that tool inputs are not sent"
+
 print(f"Production SEO/trust validation passed: {len(trust_pages)} trust pages, {len(sound_pages)} sound pages, {len(tool_pages)} tool pages and {len(locs)} sitemap URLs.")
