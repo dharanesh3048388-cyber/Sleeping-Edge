@@ -22,6 +22,9 @@ describe('Sleep audio presets', () => {
       'fireplace_hearth',
       'glowing_embers',
       'rainy_cabin_fire',
+      'gentle_rain',
+      'studio_campfire',
+      'breathing_tide',
       'night_meadow',
       'night_frogs_pond',
       'wind_chimes_bamboo',
@@ -29,6 +32,13 @@ describe('Sleep audio presets', () => {
       'mountain_wind'
     ] as const) {
       expect(ids.has(requiredId)).toBe(true);
+    }
+
+    for (const mp3Id of ['gentle_rain', 'studio_campfire', 'breathing_tide'] as const) {
+      const profile = SOUND_PROFILES.find((p) => p.id === mp3Id);
+      expect(profile?.audioFile).toBeTruthy();
+      expect(profile?.loopStart).toBe(1.0);
+      expect(profile?.loopEnd).toBe(91.0);
     }
 
     for (const removedId of ['solar_storm', 'celestial_drone', 'arctic_wind']) {

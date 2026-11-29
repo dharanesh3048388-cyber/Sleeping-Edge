@@ -71,6 +71,26 @@ export default function App() {
     // Theme selection is session-only; a fresh visit always starts in dark mode.
   }, [isDark]);
 
+  // Keep React playback state aligned with engine auto-off timer, keyboard shortcuts, and layer mixer
+  useEffect(() => {
+    return sleepAudio.subscribe(() => {
+      const state = sleepAudio.getState();
+      setIsAudioPlaying(state.isPlaying);
+      setSelectedSound(state.currentSound);
+    });
+  }, []);
+
+  // Register lightweight service worker caching fetched /sounds/ MP3 files for offline playback
+  useEffect(() => {
+    if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+      const base = import.meta.env.BASE_URL || '/';
+      const swUrl = `${base.endsWith('/') ? base : `${base}/`}sw.js`;
+      navigator.serviceWorker.register(swUrl).catch(() => {
+        // Optional offline enhancement
+      });
+    }
+  }, []);
+
   // Persist preferences
   const handleLatencyChange = (val: number) => {
     setLatencyMinutes(val);
@@ -163,7 +183,7 @@ export default function App() {
     }
   }, []);
 
-  const handleToggleAudio = (volume = 0.35) => {
+  const handleToggleAudio = (volume = 0.05) => {
     if (isAudioPlaying) {
       sleepAudio.stop();
       setIsAudioPlaying(false);

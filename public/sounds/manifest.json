@@ -1,0 +1,32 @@
+[
+  {
+    "id": "gentle_rain",
+    "name": "Gentle Rain",
+    "category": "Rain",
+    "description": "Soft, continuous rainfall with 1s seamless Web Audio loop padding.",
+    "file": "gentle-rain.mp3",
+    "loopStart": 1.0,
+    "loopEnd": 91.0,
+    "duration": 92.029
+  },
+  {
+    "id": "studio_campfire",
+    "name": "Crackling Campfire",
+    "category": "Home",
+    "description": "Warm wood fire crackles and embers with 1s seamless Web Audio loop padding.",
+    "file": "campfire.mp3",
+    "loopStart": 1.0,
+    "loopEnd": 91.0,
+    "duration": 92.029
+  },
+  {
+    "id": "breathing_tide",
+    "name": "Breathing Tide",
+    "category": "Blend",
+    "description": "A 10-second swell — 4 seconds in, 6 seconds out — as an optional breathing cue.",
+    "file": "breathing-tide.mp3",
+    "loopStart": 1.0,
+    "loopEnd": 91.0,
+    "duration": 92.029
+  }
+]

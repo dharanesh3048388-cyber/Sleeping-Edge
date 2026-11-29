@@ -26,7 +26,10 @@ export type AmbientSoundType =
   | 'heavy_rain_tent'
   | 'wind_chimes_bamboo'
   | 'songbird_dawn'
-  | 'night_frogs_pond';
+  | 'night_frogs_pond'
+  | 'gentle_rain'
+  | 'studio_campfire'
+  | 'breathing_tide';
 
 export interface SoundProfile {
   id: AmbientSoundType;
@@ -35,9 +38,55 @@ export interface SoundProfile {
   category: 'Color Noise' | 'Soundscape' | 'Tonal Audio';
   recommendedFor: string;
   spectrum: string;
+  audioFile?: string;
+  loopStart?: number;
+  loopEnd?: number;
+}
+
+export function getSoundAudioUrl(audioFile: string): string {
+  const baseUrl =
+    (typeof import.meta !== 'undefined' &&
+      (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL) ||
+    '/';
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  return `${normalizedBase}sounds/${audioFile}`;
 }
 
 export const SOUND_PROFILES: SoundProfile[] = [
+  // --- Studio-Rendered Seamless Loop Soundscapes ---
+  {
+    id: 'gentle_rain',
+    name: 'Gentle Rain',
+    tagline: 'Continuous steady rainfall recording',
+    category: 'Soundscape',
+    recommendedFor: 'Calm, steady rainfall that loops smoothly for quiet background masking.',
+    spectrum: 'Natural rainfall',
+    audioFile: 'gentle-rain.mp3',
+    loopStart: 1.0,
+    loopEnd: 91.0
+  },
+  {
+    id: 'studio_campfire',
+    name: 'Crackling Campfire',
+    tagline: 'Natural wood fire & warm embers',
+    category: 'Soundscape',
+    recommendedFor: 'Rich, natural wood-fire crackles and warm hearth glow.',
+    spectrum: 'Natural wood fire',
+    audioFile: 'campfire.mp3',
+    loopStart: 1.0,
+    loopEnd: 91.0
+  },
+  {
+    id: 'breathing_tide',
+    name: 'Breathing Tide',
+    tagline: '10-second ocean swell (4s in, 6s out)',
+    category: 'Soundscape',
+    recommendedFor: 'A 10-second ocean swell (4 seconds in, 6 seconds out) to pace calm breathing, not a treatment.',
+    spectrum: '4s in / 6s out cue',
+    audioFile: 'breathing-tide.mp3',
+    loopStart: 1.0,
+    loopEnd: 91.0
+  },
   // --- Natural & Atmospheric Soundscapes ---
   {
     id: 'forest_rain',
@@ -50,166 +99,180 @@ export const SOUND_PROFILES: SoundProfile[] = [
   {
     id: 'heavy_rain_tent',
     name: 'Rain on Canvas Tent',
-    tagline: 'Cozy sheltered rainfall pattering on warm canvas',
+    tagline: 'Cozy sheltered rainfall pattering on canvas',
     category: 'Soundscape',
-    recommendedFor: 'A close, enveloping shelter sound with warm mid-bass rain patter and muted highs.',
-    spectrum: 'Sheltered canvas body (220 Hz–2.4 kHz)'
+    recommendedFor: 'A close, enveloping shelter sound with soft rain patter.',
+    spectrum: 'Sheltered rain'
   },
   {
     id: 'rain_skylight',
     name: 'Midnight Rain on Glass',
-    tagline: 'Organic rain wash & delicate skylight droplets',
+    tagline: 'Rain wash & delicate skylight droplets',
     category: 'Soundscape',
-    recommendedFor: 'A rain-like texture blending warm room resonance with crisp glass-tapping rain drops.',
-    spectrum: 'Stereo rain wash & glass drops'
+    recommendedFor: 'A warm rain texture with gentle glass-tapping rain drops.',
+    spectrum: 'Rain & droplets'
   },
   {
     id: 'distant_thunder',
     name: 'Gentle Rain & Distant Thunder',
-    tagline: 'Sheltering stereo rain with low rolling sky thunder',
+    tagline: 'Steady rain with low rolling distant thunder',
     category: 'Soundscape',
-    recommendedFor: 'Steady soft rainfall paired with muted, echoing low-frequency thunder rolls in the distance.',
-    spectrum: 'Sub-bass thunder echo (35–110 Hz) & rain'
+    recommendedFor: 'Soft rainfall paired with muted, echoing thunder rolls in the distance.',
+    spectrum: 'Rain & thunder'
   },
   {
     id: 'ocean_shore_waves',
     name: 'Coastal Shoreline Surf',
-    tagline: 'Rhythmic breaking surf waves & receding shore foam',
+    tagline: 'Rhythmic surf waves & receding shore foam',
     category: 'Soundscape',
-    recommendedFor: 'Slow, cyclic coastal waves building toward a soft crest and dissolving smoothly across the shore.',
-    spectrum: 'Cyclic surf crest & foam retreat'
+    recommendedFor: 'Slow coastal waves rolling gently onto the shore and fading out.',
+    spectrum: 'Shoreline surf'
   },
   {
     id: 'deep_ocean',
     name: 'Deep Ocean',
-    tagline: 'Subsurface tidal swell & warm abyssal wash',
+    tagline: 'Low rolling ocean swell',
     category: 'Soundscape',
-    recommendedFor: 'A deep, submerged tidal texture for listeners who prefer very low-frequency water sound.',
-    spectrum: 'Tidal stereo swell (45–520 Hz)'
+    recommendedFor: 'A deep, rolling tidal texture for listeners who prefer low water sound.',
+    spectrum: 'Deep ocean'
   },
   {
     id: 'waterfall_cove',
     name: 'Misty Woodland Waterfall',
-    tagline: 'Dense, steady cascade with deep canyon basin rumble',
+    tagline: 'Steady cascade with soft basin rumble',
     category: 'Soundscape',
-    recommendedFor: 'A full, uninterrupted water wall that smoothly masks sudden room or traffic noises.',
-    spectrum: 'Full cascade body (90 Hz–3.0 kHz)'
+    recommendedFor: 'A full, uninterrupted water flow that softly masks room noise.',
+    spectrum: 'Waterfall'
   },
   {
     id: 'woodland_stream',
     name: 'Babbling Woodland Stream',
     tagline: 'Clear mountain brook flowing over smooth stones',
     category: 'Soundscape',
-    recommendedFor: 'A lively yet gentle creek bed with bubbling river eddies and natural water plinks.',
-    spectrum: 'Bubbling eddies & stone water drops'
+    recommendedFor: 'A gentle creek bed with soft bubbling water movement.',
+    spectrum: 'Woodland stream'
   },
   {
     id: 'campfire_woods',
     name: 'Night Campfire',
-    tagline: 'Open-air pine flame flutter & crisp outdoor wood crackles',
+    tagline: 'Outdoor wood fire & gentle crackles',
     category: 'Soundscape',
-    recommendedFor: 'Outdoor evening campfire warmth with gentle flame breath, dry pine snaps, and soft night air.',
-    spectrum: 'Open flame flutter & pine wood snaps'
+    recommendedFor: 'Outdoor evening campfire warmth with gentle flames and soft wood snaps.',
+    spectrum: 'Outdoor campfire'
   },
   {
     id: 'fireplace_hearth',
     name: 'Warm Crackling Hearth',
-    tagline: 'Low chimney draft glow & organic indoor timber crackles',
+    tagline: 'Cozy fireplace warmth & soft timber crackles',
     category: 'Soundscape',
-    recommendedFor: 'Cozy indoor stone-hearth warmth combining deep draft resonance with natural two-stage wood pops.',
-    spectrum: 'Chimney draft warmth & timber crackles'
+    recommendedFor: 'Cozy indoor hearth warmth with gentle wood crackles.',
+    spectrum: 'Fireplace hearth'
   },
   {
     id: 'glowing_embers',
     name: 'Glowing Embers',
-    tagline: 'Pop-free radiant coal bed warmth & quiet cinder shimmer',
+    tagline: 'Quiet coal bed warmth without sharp snaps',
     category: 'Soundscape',
-    recommendedFor: 'Ultra-gentle fireside warmth with deep glowing coals and subtle ash sizzle, free of sharp snaps.',
-    spectrum: 'Smooth coal bed glow (45–420 Hz)'
+    recommendedFor: 'Gentle fireside warmth with soft glowing embers for quiet listening.',
+    spectrum: 'Glowing embers'
   },
   {
     id: 'rainy_cabin_fire',
     name: 'Rainy Cabin Fireplace',
-    tagline: 'Warm woodstove crackles layered with soft window rain',
+    tagline: 'Warm fireplace crackles layered with window rain',
     category: 'Soundscape',
-    recommendedFor: 'Sheltered wooden cabin atmosphere pairing a steady hearth fire with muted rain outside the glass.',
-    spectrum: 'Warm fire crackle & muffled rain'
+    recommendedFor: 'Sheltered cabin atmosphere pairing a cozy fire with soft rain outside.',
+    spectrum: 'Fire & rain'
   },
   {
     id: 'night_meadow',
     name: 'Warm Night Meadow',
-    tagline: 'Still summer evening air & soft distant crickets',
+    tagline: 'Still summer evening air & distant crickets',
     category: 'Soundscape',
-    recommendedFor: 'A quiet open-air twilight stillness accented by gentle, faraway nocturnal cricket trills.',
-    spectrum: 'Calm night air & distant cricket shimmer'
+    recommendedFor: 'Quiet twilight air accented by gentle, faraway evening crickets.',
+    spectrum: 'Night meadow'
   },
   {
     id: 'night_frogs_pond',
     name: 'Quiet Lakeside Night',
-    tagline: 'Soft shoreline water laps & distant evening pond chorus',
+    tagline: 'Soft shoreline water laps & distant evening pond',
     category: 'Soundscape',
-    recommendedFor: 'Calm waterside lapping paired with low, muted nocturnal pond ambiance across stereo.',
-    spectrum: 'Gentle shore laps & warm pond chorus'
+    recommendedFor: 'Calm waterside lapping paired with gentle nocturnal pond ambience.',
+    spectrum: 'Lakeside night'
   },
   {
     id: 'wind_chimes_bamboo',
     name: 'Breeze & Bamboo Chimes',
-    tagline: 'Soft garden air & sparse warm wooden pentatonic tones',
+    tagline: 'Soft garden breeze & sparse wooden chimes',
     category: 'Soundscape',
-    recommendedFor: 'Quiet garden breeze occasionally stirring soft, hollow bamboo chimes with gentle decay.',
-    spectrum: 'Soft breeze & warm wooden overtones'
+    recommendedFor: 'Quiet garden breeze occasionally stirring soft bamboo chimes.',
+    spectrum: 'Bamboo chimes'
   },
   {
     id: 'songbird_dawn',
     name: 'Morning Drizzle & Birds',
-    tagline: 'Light misty rain with soft, distant morning birdsong',
+    tagline: 'Light misty rain with soft morning birdsong',
     category: 'Soundscape',
-    recommendedFor: 'Gentle light rain accompanied by soft, far-off songbird calls echoing gently across a valley.',
-    spectrum: 'Light drizzle & muted valley birdsong'
+    recommendedFor: 'Gentle light rain accompanied by soft, distant songbird calls.',
+    spectrum: 'Morning drizzle'
   },
   {
     id: 'mountain_wind',
     name: 'Mountain Wind',
-    tagline: 'High-altitude pine & alpine pass stereo breeze',
+    tagline: 'Soft alpine breeze',
     category: 'Soundscape',
     recommendedFor: 'An airy, wind-like texture for listeners who enjoy atmospheric sound.',
-    spectrum: 'Dual-pole stereo resonant sweep'
+    spectrum: 'Mountain breeze'
   },
 
-  // --- Calibrated Colour Noise & Tonal Audio ---
+  // --- Colour Noise & Tonal Audio ---
   {
     id: 'pink_noise',
     name: 'Pure Pink Noise',
-    tagline: 'Studio-calibrated stereo 1/f equal energy per octave',
+    tagline: 'Balanced, soft warm noise texture',
     category: 'Color Noise',
-    recommendedFor: 'A softer, lower-frequency-weighted stereo noise texture; personal preference varies.',
-    spectrum: 'Velvet stereo warmth (-3dB/oct)'
+    recommendedFor: 'A softer, lower-frequency noise texture; personal preference varies.',
+    spectrum: 'Pink noise'
   },
   {
     id: 'white_noise',
     name: 'Pure White Noise',
-    tagline: 'Smooth stereo full-spectrum acoustic shield',
+    tagline: 'Smooth full-range masking noise',
     category: 'Color Noise',
-    recommendedFor: 'Broad-spectrum sound shaped to reduce harsh sibilance; may mask steady background noise.',
-    spectrum: 'Silk-smoothed stereo spectrum'
+    recommendedFor: 'Smooth broad sound shaped to reduce harsh hiss and mask steady noise.',
+    spectrum: 'White noise'
   },
   {
     id: 'brown_noise',
     name: 'Deep Brown Noise',
-    tagline: 'Studio stereo 1/f² low-frequency acoustic warmth',
+    tagline: 'Deep, warm low-rumble noise',
     category: 'Color Noise',
-    recommendedFor: 'A bass-heavy stereo noise texture; choose it only if you find the sound comfortable.',
-    spectrum: 'Warm deep stereo rumble (-6dB/oct)'
+    recommendedFor: 'A deeper, bass-heavy noise texture; choose it only if comfortable.',
+    spectrum: 'Brown noise'
   },
   {
     id: 'binaural_delta',
-    name: 'Binaural Delta (2.5 Hz)',
-    tagline: '108 Hz + 110.5 Hz carrier sine waves',
+    name: 'Binaural Delta',
+    tagline: 'Two-tone headphone listening option',
     category: 'Tonal Audio',
-    recommendedFor: 'A two-tone listening experiment; it is not proven to induce a particular sleep stage.',
-    spectrum: 'Sub-harmonic stereo carrier'
+    recommendedFor: 'A two-tone listening experiment; it is not proven to induce any sleep stage.',
+    spectrum: 'Two-tone audio'
   }
 ];
+
+interface LayerRuntime {
+  id: AmbientSoundType;
+  sessionId: number;
+  gainNode: GainNode;
+  volume: number;
+  nodes: AudioNode[];
+  timeouts: number[];
+}
+
+export interface ActiveLayerInfo {
+  id: AmbientSoundType;
+  volume: number;
+}
 
 class SleepAudioEngine {
   private ctx: AudioContext | null = null;
@@ -217,11 +280,35 @@ class SleepAudioEngine {
   private limiter: DynamicsCompressorNode | null = null;
   private isRunning: boolean = false;
   private currentSound: AmbientSoundType = 'mountain_wind';
-  private stopTimerId: number | null = null;
-  private activeNodes: AudioNode[] = [];
-  private activeIntervals: number[] = [];
-  private activeTimeouts: number[] = [];
+  private layers = new Map<AmbientSoundType, LayerRuntime>();
+  private loadingSounds = new Set<AmbientSoundType>();
+  private decodedBuffers = new Map<string, AudioBuffer>();
+  private pendingDecodes = new Map<string, Promise<AudioBuffer>>();
+  private stateListeners = new Set<() => void>();
   private playbackSessionId: number = 0;
+  private masterVolume: number = 0.05;
+  private autoOffMinutes: number = 45;
+  private autoOffDeadlineMs: number | null = null;
+  private remainingSeconds: number | null = null;
+  private autoOffTickId: number | null = null;
+  private wakeLockSentinel: { release?: () => Promise<void> } | null = null;
+
+  public subscribe(listener: () => void): () => void {
+    this.stateListeners.add(listener);
+    return () => {
+      this.stateListeners.delete(listener);
+    };
+  }
+
+  private emitStateChange() {
+    this.stateListeners.forEach((listener) => {
+      try {
+        listener();
+      } catch {
+        // Ignore subscriber errors
+      }
+    });
+  }
 
   private initContext() {
     if (!this.ctx) {
@@ -245,115 +332,157 @@ class SleepAudioEngine {
       this.limiter.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') {
-      this.ctx.resume();
+      void this.ctx.resume().catch(() => {
+        // Resume errors can occur before user gesture
+      });
+    }
+  }
+
+  private acquireWakeLock() {
+    try {
+      const nav = navigator as Navigator & {
+        wakeLock?: { request?: (type: 'screen') => Promise<{ release?: () => Promise<void> }> };
+      };
+      if (nav.wakeLock?.request && !this.wakeLockSentinel) {
+        void nav.wakeLock
+          .request('screen')
+          .then((sentinel) => {
+            if (this.isRunning) {
+              this.wakeLockSentinel = sentinel;
+            } else {
+              void sentinel.release?.().catch(() => {});
+            }
+          })
+          .catch(() => {
+            // Wake Lock is optional and may be blocked by browser policy
+          });
+      }
+    } catch {
+      // Optional browser capability
+    }
+  }
+
+  private releaseWakeLock() {
+    if (this.wakeLockSentinel) {
+      try {
+        void this.wakeLockSentinel.release?.().catch(() => {});
+      } catch {
+        // Safe cleanup
+      }
+      this.wakeLockSentinel = null;
     }
   }
 
   public setVolume(volume: number) {
+    this.masterVolume = Math.max(0, Math.min(1, volume));
     if (this.masterGain && this.ctx) {
-      const clamped = Math.max(0, Math.min(1, volume));
-      this.masterGain.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.08);
+      const fadeFactor = this.getFadeFactor();
+      this.masterGain.gain.setTargetAtTime(
+        Math.max(0.0001, this.masterVolume * fadeFactor),
+        this.ctx.currentTime,
+        0.05
+      );
     }
   }
 
-  public play(type: AmbientSoundType, volume: number = 0.35) {
+  private getFadeFactor(): number {
+    if (this.remainingSeconds !== null && this.remainingSeconds <= 90) {
+      return Math.max(0, Math.min(1, this.remainingSeconds / 90));
+    }
+    return 1;
+  }
+
+  public setLayerVolume(type: AmbientSoundType, layerVolume: number) {
+    const clamped = Math.max(0, Math.min(1, layerVolume));
+    const layer = this.layers.get(type);
+    if (layer && this.ctx) {
+      layer.volume = clamped;
+      layer.gainNode.gain.setTargetAtTime(Math.max(0.0001, clamped), this.ctx.currentTime, 0.05);
+      this.emitStateChange();
+    }
+  }
+
+  /** Starts a single sound cleanly (stops any previous layers). */
+  public play(type: AmbientSoundType, volume: number = this.masterVolume) {
+    this.playMix([{ id: type, volume: 1.0 }], volume);
+  }
+
+  /** Starts multiple layered sounds simultaneously at independent levels. */
+  public playMix(
+    entries: Array<{ id: AmbientSoundType; volume: number }>,
+    masterVolume: number = this.masterVolume
+  ) {
+    const normalized = entries.length > 0 ? entries : [{ id: this.currentSound, volume: 1.0 }];
     this.stop();
     this.initContext();
     if (!this.ctx || !this.masterGain) return;
 
     this.playbackSessionId += 1;
-    const sessionId = this.playbackSessionId;
-    this.currentSound = type;
+    this.masterVolume = Math.max(0, Math.min(1, masterVolume));
+    this.currentSound = normalized[normalized.length - 1].id;
     this.isRunning = true;
 
     // Gentle fade-in ramp so playback never startles at bedtime
-    const clamped = Math.max(0, Math.min(1, volume));
     this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
     this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-    this.masterGain.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.14);
+    this.masterGain.gain.setTargetAtTime(Math.max(0.0001, this.masterVolume), this.ctx.currentTime, 0.08);
 
-    switch (type) {
-      case 'mountain_wind':
-        this.startMountainWind();
-        break;
-      case 'deep_ocean':
-        this.startDeepOcean();
-        break;
-      case 'ocean_shore_waves':
-        this.startOceanShoreWaves();
-        break;
-      case 'waterfall_cove':
-        this.startWaterfallCove();
-        break;
-      case 'heavy_rain_tent':
-        this.startHeavyRainTent(sessionId);
-        break;
-      case 'wind_chimes_bamboo':
-        this.startWindChimesBamboo(sessionId);
-        break;
-      case 'songbird_dawn':
-        this.startSongbirdDawn(sessionId);
-        break;
-      case 'night_frogs_pond':
-        this.startNightFrogsPond(sessionId);
-        break;
-      case 'pink_noise':
-        this.startPinkNoise();
-        break;
-      case 'brown_noise':
-        this.startBrownNoise();
-        break;
-      case 'white_noise':
-        this.startWhiteNoise();
-        break;
-      case 'binaural_delta':
-        this.startBinauralDelta();
-        break;
-      case 'rain_skylight':
-        this.startRainSkylight(sessionId);
-        break;
-      case 'forest_rain':
-        this.startForestRain(sessionId);
-        break;
-      case 'woodland_stream':
-        this.startWoodlandStream(sessionId);
-        break;
-      case 'distant_thunder':
-        this.startDistantThunder(sessionId);
-        break;
-      case 'night_meadow':
-        this.startNightMeadow(sessionId);
-        break;
-      case 'fireplace_hearth':
-        this.startFireplaceHearth(sessionId);
-        break;
-      case 'campfire_woods':
-        this.startCampfireWoods(sessionId);
-        break;
-      case 'glowing_embers':
-        this.startGlowingEmbers(sessionId);
-        break;
-      case 'rainy_cabin_fire':
-        this.startRainyCabinFire(sessionId);
-        break;
-    }
+    normalized.forEach((entry) => {
+      this.startLayerInternal(entry.id, entry.volume);
+    });
+
+    this.startAutoOffTick();
+    this.acquireWakeLock();
+    this.emitStateChange();
   }
 
-  public stop() {
-    this.playbackSessionId += 1;
-
-    if (this.stopTimerId) {
-      window.clearTimeout(this.stopTimerId);
-      this.stopTimerId = null;
+  public addLayer(
+    type: AmbientSoundType,
+    layerVolume: number = 0.7,
+    masterVolume: number = this.masterVolume
+  ) {
+    if (!this.isRunning) {
+      this.playMix([{ id: type, volume: layerVolume }], masterVolume);
+      return;
     }
+    this.initContext();
+    if (!this.ctx || !this.masterGain) return;
+    if (this.layers.has(type)) {
+      this.setLayerVolume(type, layerVolume);
+      this.currentSound = type;
+      this.emitStateChange();
+      return;
+    }
+    this.currentSound = type;
+    this.startLayerInternal(type, layerVolume);
+    this.emitStateChange();
+  }
 
-    this.activeIntervals.forEach((id) => window.clearInterval(id));
-    this.activeIntervals = [];
+  public removeLayer(type: AmbientSoundType) {
+    const layer = this.layers.get(type);
+    if (!layer) return;
 
-    this.activeTimeouts.forEach((id) => window.clearTimeout(id));
-    this.activeTimeouts = [];
+    this.layers.delete(type);
+    this.loadingSounds.delete(type);
+    this.cleanupLayerRuntime(layer);
 
-    this.activeNodes.forEach((node) => {
+    if (this.layers.size === 0) {
+      this.stop();
+      return;
+    }
+    if (this.currentSound === type) {
+      const remaining = Array.from(this.layers.keys());
+      this.currentSound = remaining[remaining.length - 1];
+    }
+    this.emitStateChange();
+  }
+
+  private cleanupLayerRuntime(layer: LayerRuntime) {
+    layer.sessionId = -1;
+    layer.timeouts.forEach((id) => window.clearTimeout(id));
+    layer.timeouts = [];
+
+    layer.nodes.forEach((node) => {
       try {
         if ('stop' in node && typeof (node as AudioScheduledSourceNode).stop === 'function') {
           (node as AudioScheduledSourceNode).stop();
@@ -363,28 +492,270 @@ class SleepAudioEngine {
         // Safe disconnection cleanup
       }
     });
+    layer.nodes = [];
 
-    this.activeNodes = [];
+    try {
+      layer.gainNode.disconnect();
+    } catch {
+      // Safe cleanup
+    }
+  }
+
+  private startLayerInternal(type: AmbientSoundType, layerVolume: number) {
+    if (!this.ctx || !this.masterGain) return;
+    const ctx = this.ctx;
+    const clampedLayerVol = Math.max(0, Math.min(1, layerVolume));
+
+    this.playbackSessionId += 1;
+    const gainNode = ctx.createGain();
+    gainNode.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gainNode.gain.setTargetAtTime(Math.max(0.0001, clampedLayerVol), ctx.currentTime, 0.05);
+    gainNode.connect(this.masterGain);
+
+    const layer: LayerRuntime = {
+      id: type,
+      sessionId: this.playbackSessionId,
+      gainNode,
+      volume: clampedLayerVol,
+      nodes: [],
+      timeouts: []
+    };
+    this.layers.set(type, layer);
+
+    const profile = SOUND_PROFILES.find((p) => p.id === type);
+    if (profile?.audioFile) {
+      void this.startCachedLoopLayer(layer, profile);
+      return;
+    }
+
+    switch (type) {
+      case 'mountain_wind':
+        this.startMountainWind(layer);
+        break;
+      case 'deep_ocean':
+        this.startDeepOcean(layer);
+        break;
+      case 'ocean_shore_waves':
+        this.startOceanShoreWaves(layer);
+        break;
+      case 'waterfall_cove':
+        this.startWaterfallCove(layer);
+        break;
+      case 'heavy_rain_tent':
+        this.startHeavyRainTent(layer);
+        break;
+      case 'wind_chimes_bamboo':
+        this.startWindChimesBamboo(layer);
+        break;
+      case 'songbird_dawn':
+        this.startSongbirdDawn(layer);
+        break;
+      case 'night_frogs_pond':
+        this.startNightFrogsPond(layer);
+        break;
+      case 'pink_noise':
+        this.startPinkNoise(layer);
+        break;
+      case 'brown_noise':
+        this.startBrownNoise(layer);
+        break;
+      case 'white_noise':
+        this.startWhiteNoise(layer);
+        break;
+      case 'binaural_delta':
+        this.startBinauralDelta(layer);
+        break;
+      case 'rain_skylight':
+        this.startRainSkylight(layer);
+        break;
+      case 'forest_rain':
+        this.startForestRain(layer);
+        break;
+      case 'woodland_stream':
+        this.startWoodlandStream(layer);
+        break;
+      case 'distant_thunder':
+        this.startDistantThunder(layer);
+        break;
+      case 'night_meadow':
+        this.startNightMeadow(layer);
+        break;
+      case 'fireplace_hearth':
+        this.startFireplaceHearth(layer);
+        break;
+      case 'campfire_woods':
+        this.startCampfireWoods(layer);
+        break;
+      case 'glowing_embers':
+        this.startGlowingEmbers(layer);
+        break;
+      case 'rainy_cabin_fire':
+        this.startRainyCabinFire(layer);
+        break;
+    }
+  }
+
+  private async loadAudioBuffer(audioFile: string): Promise<AudioBuffer> {
+    const cached = this.decodedBuffers.get(audioFile);
+    if (cached) return cached;
+
+    const existingPromise = this.pendingDecodes.get(audioFile);
+    if (existingPromise) return existingPromise;
+
+    const ctx = this.ctx!;
+    const url = getSoundAudioUrl(audioFile);
+
+    const decodePromise = fetch(url)
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to fetch sound asset: ${res.status}`);
+        }
+        return res.arrayBuffer();
+      })
+      .then((arrayBuffer) => ctx.decodeAudioData(arrayBuffer))
+      .then((decoded) => {
+        this.decodedBuffers.set(audioFile, decoded);
+        this.pendingDecodes.delete(audioFile);
+        return decoded;
+      })
+      .catch((err) => {
+        this.pendingDecodes.delete(audioFile);
+        throw err;
+      });
+
+    this.pendingDecodes.set(audioFile, decodePromise);
+    return decodePromise;
+  }
+
+  private async startCachedLoopLayer(layer: LayerRuntime, profile: SoundProfile) {
+    const audioFile = profile.audioFile;
+    if (!audioFile || !this.ctx) return;
+
+    const expectedSession = layer.sessionId;
+    if (!this.decodedBuffers.has(audioFile)) {
+      this.loadingSounds.add(layer.id);
+      this.emitStateChange();
+    }
+
+    try {
+      const decodedBuffer = await this.loadAudioBuffer(audioFile);
+      this.loadingSounds.delete(layer.id);
+
+      if (!this.isLayerAlive(layer, expectedSession) || !this.ctx) {
+        this.emitStateChange();
+        return;
+      }
+
+      const source = this.ctx.createBufferSource();
+      source.buffer = decodedBuffer;
+      source.loop = true;
+
+      const loopStart = profile.loopStart ?? 1.0;
+      const rawLoopEnd = profile.loopEnd ?? 91.0;
+      source.loopStart = loopStart;
+      source.loopEnd = Math.min(rawLoopEnd, Math.max(loopStart + 1, decodedBuffer.duration - 0.05));
+
+      source.connect(layer.gainNode);
+      source.start(0, loopStart);
+      layer.nodes.push(source);
+      this.emitStateChange();
+    } catch {
+      this.loadingSounds.delete(layer.id);
+      this.emitStateChange();
+    }
+  }
+
+  public stop() {
+    this.playbackSessionId += 1;
+
+    if (this.autoOffTickId !== null) {
+      window.clearInterval(this.autoOffTickId);
+      this.autoOffTickId = null;
+    }
+    this.autoOffDeadlineMs = null;
+    this.remainingSeconds = null;
+
+    this.layers.forEach((layer) => {
+      this.cleanupLayerRuntime(layer);
+    });
+    this.layers.clear();
+    this.loadingSounds.clear();
     this.isRunning = false;
+    this.releaseWakeLock();
+
+    if (this.ctx && this.ctx.state === 'running') {
+      void this.ctx.suspend().catch(() => {});
+    }
+
+    this.emitStateChange();
+  }
+
+  private startAutoOffTick() {
+    if (this.autoOffTickId !== null) {
+      window.clearInterval(this.autoOffTickId);
+      this.autoOffTickId = null;
+    }
+    if (this.autoOffMinutes <= 0 || !this.isRunning) {
+      this.autoOffDeadlineMs = null;
+      this.remainingSeconds = null;
+      return;
+    }
+    this.autoOffDeadlineMs = Date.now() + this.autoOffMinutes * 60 * 1000;
+    this.remainingSeconds = this.autoOffMinutes * 60;
+
+    this.autoOffTickId = window.setInterval(() => {
+      if (!this.isRunning || this.autoOffDeadlineMs === null) return;
+      const secs = Math.max(0, Math.ceil((this.autoOffDeadlineMs - Date.now()) / 1000));
+      this.remainingSeconds = secs;
+
+      // Smoothly fade master gain to zero over the final 90 seconds
+      if (secs <= 90 && this.masterGain && this.ctx) {
+        const factor = Math.max(0, secs / 90);
+        this.masterGain.gain.setTargetAtTime(
+          Math.max(0.0001, this.masterVolume * factor),
+          this.ctx.currentTime,
+          0.05
+        );
+      }
+
+      if (secs <= 0) {
+        this.stop();
+        return;
+      }
+      this.emitStateChange();
+    }, 1000);
   }
 
   public setAutoOff(minutes: number) {
-    if (this.stopTimerId) {
-      window.clearTimeout(this.stopTimerId);
-      this.stopTimerId = null;
+    this.autoOffMinutes = Math.max(0, minutes);
+    if (this.isRunning) {
+      this.startAutoOffTick();
+      this.setVolume(this.masterVolume);
+    } else {
+      this.autoOffDeadlineMs = null;
+      this.remainingSeconds = this.autoOffMinutes > 0 ? this.autoOffMinutes * 60 : null;
     }
-    if (minutes > 0) {
-      this.stopTimerId = window.setTimeout(() => {
-        this.stop();
-      }, minutes * 60 * 1000);
-    }
+    this.emitStateChange();
   }
 
   public getState() {
     return {
       isPlaying: this.isRunning,
-      currentSound: this.currentSound
+      currentSound: this.currentSound,
+      activeLayers: Array.from(this.layers.values()).map((l) => ({
+        id: l.id,
+        volume: l.volume
+      })),
+      loadingSounds: Array.from(this.loadingSounds),
+      remainingSeconds: this.remainingSeconds,
+      autoOffMinutes: this.autoOffMinutes
     };
+  }
+
+  private isLayerAlive(layer: LayerRuntime, expectedSession?: number): boolean {
+    const active = this.layers.get(layer.id);
+    const sessionCheck = expectedSession === undefined ? true : layer.sessionId === expectedSession;
+    return this.isRunning && !!this.ctx && active === layer && layer.sessionId > 0 && sessionCheck;
   }
 
   /**
@@ -456,16 +827,18 @@ class SleepAudioEngine {
   }
 
   /**
-   * Tracks only pending timers. Fired timers are removed immediately so a long
+   * Tracks only pending timers per layer. Fired timers are removed immediately so a long
    * listening session cannot grow the cleanup list without bound.
    */
-  private scheduleTrackedTimeout(callback: () => void, delayMs: number): number {
+  private scheduleTrackedTimeout(layer: LayerRuntime, callback: () => void, delayMs: number): number {
     let timeoutId = 0;
+    const expectedSession = layer.sessionId;
     timeoutId = window.setTimeout(() => {
-      this.activeTimeouts = this.activeTimeouts.filter((id) => id !== timeoutId);
+      layer.timeouts = layer.timeouts.filter((id) => id !== timeoutId);
+      if (!this.isLayerAlive(layer, expectedSession)) return;
       callback();
     }, delayMs);
-    this.activeTimeouts.push(timeoutId);
+    layer.timeouts.push(timeoutId);
     return timeoutId;
   }
 
@@ -474,13 +847,11 @@ class SleepAudioEngine {
    * created repeatedly by natural soundscapes and otherwise remain connected
    * to the destination graph after their source has ended.
    */
-  private disconnectAfterEnded(source: AudioScheduledSourceNode, nodes: AudioNode[] = []) {
-    // Register one-shot nodes with stop() too, so switching/stopping a preset
-    // immediately silences any transient event that is still in progress.
-    this.activeNodes.push(source, ...nodes);
+  private disconnectAfterEnded(layer: LayerRuntime, source: AudioScheduledSourceNode, nodes: AudioNode[] = []) {
+    layer.nodes.push(source, ...nodes);
 
     source.addEventListener('ended', () => {
-      this.activeNodes = this.activeNodes.filter(
+      layer.nodes = layer.nodes.filter(
         (node) => node !== source && !nodes.includes(node)
       );
       try {
@@ -499,16 +870,17 @@ class SleepAudioEngine {
   }
 
   private scheduleRecurringEvent(
-    sessionId: number,
+    layer: LayerRuntime,
     minDelayMs: number,
     maxDelayMs: number,
     fn: () => void
   ) {
+    const expectedSession = layer.sessionId;
     const scheduleNext = () => {
-      if (!this.isRunning || sessionId !== this.playbackSessionId) return;
+      if (!this.isLayerAlive(layer, expectedSession)) return;
       const delay = minDelayMs + Math.random() * (maxDelayMs - minDelayMs);
-      this.scheduleTrackedTimeout(() => {
-        if (!this.isRunning || !this.ctx || !this.masterGain || sessionId !== this.playbackSessionId) return;
+      this.scheduleTrackedTimeout(layer, () => {
+        if (!this.isLayerAlive(layer, expectedSession)) return;
         try {
           fn();
         } finally {
@@ -532,12 +904,13 @@ class SleepAudioEngine {
 
   /** Spawns a filtered noise tap droplet */
   private spawnNoiseDroplet(
+    layer: LayerRuntime,
     dropBuffer: AudioBuffer,
     minFreq: number,
     maxFreq: number,
     peakGain: number
   ) {
-    if (!this.ctx || !this.masterGain) return;
+    if (!this.ctx || !this.isLayerAlive(layer)) return;
     const ctx = this.ctx;
     const now = ctx.currentTime;
 
@@ -560,9 +933,9 @@ class SleepAudioEngine {
     src.connect(bp);
     bp.connect(env);
     env.connect(panner);
-    panner.connect(this.masterGain);
+    panner.connect(layer.gainNode);
 
-    this.disconnectAfterEnded(src, [bp, env, panner]);
+    this.disconnectAfterEnded(layer, src, [bp, env, panner]);
     src.start(now);
     src.stop(now + 0.06);
   }
@@ -571,8 +944,8 @@ class SleepAudioEngine {
    * Physical acoustic water-drop plink: rising sine sweep caused by air bubble resonance.
    * Gives water scenes an unmistakable liquid realism distinct from noise beds.
    */
-  private spawnLiquidPlink(startHz: number, endHz: number, peakGain: number) {
-    if (!this.ctx || !this.masterGain) return;
+  private spawnLiquidPlink(layer: LayerRuntime, startHz: number, endHz: number, peakGain: number) {
+    if (!this.ctx || !this.isLayerAlive(layer)) return;
     const ctx = this.ctx;
     const now = ctx.currentTime;
 
@@ -590,16 +963,16 @@ class SleepAudioEngine {
 
     osc.connect(env);
     env.connect(panner);
-    panner.connect(this.masterGain);
+    panner.connect(layer.gainNode);
 
-    this.disconnectAfterEnded(osc, [env, panner]);
+    this.disconnectAfterEnded(layer, osc, [env, panner]);
     osc.start(now);
     osc.stop(now + 0.055);
   }
 
   // --- 1. Mountain Wind (Stereo alpine pass breeze with dual spatial resonant filters) ---
-  private startMountainWind() {
-    if (!this.ctx || !this.masterGain) return;
+  private startMountainWind(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
 
     const noiseSource = ctx.createBufferSource();
@@ -637,18 +1010,18 @@ class SleepAudioEngine {
     noiseSource.connect(ridgeFilter);
     gorgeFilter.connect(merger);
     ridgeFilter.connect(merger);
-    merger.connect(this.masterGain);
+    merger.connect(layer.gainNode);
 
     noiseSource.start();
     lfo1.start();
     lfo2.start();
 
-    this.activeNodes.push(noiseSource, gorgeFilter, ridgeFilter, lfo1, lfo2, lfoGain1, lfoGain2, merger);
+    layer.nodes.push(noiseSource, gorgeFilter, ridgeFilter, lfo1, lfo2, lfoGain1, lfoGain2, merger);
   }
 
   // --- 2. Deep Ocean (Submerged tidal swell & warm abyssal wash) ---
-  private startDeepOcean() {
-    if (!this.ctx || !this.masterGain) return;
+  private startDeepOcean(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
 
     const bodySource = ctx.createBufferSource();
@@ -678,21 +1051,21 @@ class SleepAudioEngine {
 
     bodySource.connect(oceanFilter);
     oceanFilter.connect(swellGain);
-    swellGain.connect(this.masterGain);
+    swellGain.connect(layer.gainNode);
 
     subOsc.connect(subGain);
-    subGain.connect(this.masterGain);
+    subGain.connect(layer.gainNode);
 
     bodySource.start();
     swellLfo.start();
     subOsc.start();
 
-    this.activeNodes.push(bodySource, oceanFilter, swellGain, swellLfo, swellLfoGain, subOsc, subGain);
+    layer.nodes.push(bodySource, oceanFilter, swellGain, swellLfo, swellLfoGain, subOsc, subGain);
   }
 
   // --- 3. Coastal Shoreline Surf (Asymmetric breaking surf waves & receding sand foam) ---
-  private startOceanShoreWaves() {
-    if (!this.ctx || !this.masterGain) return;
+  private startOceanShoreWaves(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
 
     // Warm low wave base
@@ -741,17 +1114,17 @@ class SleepAudioEngine {
 
     surfBody.connect(surfFilter);
     surfFilter.connect(surfGain);
-    surfGain.connect(this.masterGain);
+    surfGain.connect(layer.gainNode);
 
     foamSource.connect(foamFilter);
     foamFilter.connect(foamGain);
-    foamGain.connect(this.masterGain);
+    foamGain.connect(layer.gainNode);
 
     surfBody.start();
     foamSource.start();
     waveLfo.start();
 
-    this.activeNodes.push(
+    layer.nodes.push(
       surfBody, surfFilter, surfGain,
       foamSource, foamFilter, foamGain,
       waveLfo, bodyDepth, foamDepth, filterSweep
@@ -759,8 +1132,8 @@ class SleepAudioEngine {
   }
 
   // --- 4. Misty Woodland Waterfall (Full, uninterrupted dense cascade) ---
-  private startWaterfallCove() {
-    if (!this.ctx || !this.masterGain) return;
+  private startWaterfallCove(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
 
     const basin = ctx.createBufferSource();
@@ -800,31 +1173,30 @@ class SleepAudioEngine {
 
     basin.connect(basinFilter);
     basinFilter.connect(basinGain);
-    basinGain.connect(this.masterGain);
+    basinGain.connect(layer.gainNode);
 
     cascade.connect(cascadeBand);
     cascadeBand.connect(cascadeGain);
-    cascadeGain.connect(this.masterGain);
+    cascadeGain.connect(layer.gainNode);
 
     mist.connect(mistFilter);
     mistFilter.connect(mistGain);
-    mistGain.connect(this.masterGain);
+    mistGain.connect(layer.gainNode);
 
     basin.start();
     cascade.start();
     mist.start();
 
-    this.activeNodes.push(
+    layer.nodes.push(
       basin, basinFilter, basinGain,
       cascade, cascadeBand, cascadeGain,
       mist, mistFilter, mistGain
     );
   }
 
-
   // --- 6. Pure Pink Noise ---
-  private startPinkNoise() {
-    if (!this.ctx || !this.masterGain) return;
+  private startPinkNoise(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
 
     const source = ctx.createBufferSource();
@@ -842,15 +1214,15 @@ class SleepAudioEngine {
 
     source.connect(subCut);
     subCut.connect(silkLowpass);
-    silkLowpass.connect(this.masterGain);
+    silkLowpass.connect(layer.gainNode);
     source.start();
 
-    this.activeNodes.push(source, subCut, silkLowpass);
+    layer.nodes.push(source, subCut, silkLowpass);
   }
 
   // --- 7. Deep Brown Noise ---
-  private startBrownNoise() {
-    if (!this.ctx || !this.masterGain) return;
+  private startBrownNoise(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
 
     const source = ctx.createBufferSource();
@@ -868,15 +1240,15 @@ class SleepAudioEngine {
 
     source.connect(subGuard);
     subGuard.connect(warmFilter);
-    warmFilter.connect(this.masterGain);
+    warmFilter.connect(layer.gainNode);
     source.start();
 
-    this.activeNodes.push(source, subGuard, warmFilter);
+    layer.nodes.push(source, subGuard, warmFilter);
   }
 
   // --- 8. Pure White Noise ---
-  private startWhiteNoise() {
-    if (!this.ctx || !this.masterGain) return;
+  private startWhiteNoise(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
 
     const source = ctx.createBufferSource();
@@ -899,15 +1271,15 @@ class SleepAudioEngine {
     source.connect(subCut);
     subCut.connect(airShelf);
     airShelf.connect(topCut);
-    topCut.connect(this.masterGain);
+    topCut.connect(layer.gainNode);
     source.start();
 
-    this.activeNodes.push(source, subCut, airShelf, topCut);
+    layer.nodes.push(source, subCut, airShelf, topCut);
   }
 
   // --- 10. Binaural Delta ---
-  private startBinauralDelta() {
-    if (!this.ctx || !this.masterGain) return;
+  private startBinauralDelta(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
     const merger = ctx.createChannelMerger(2);
 
@@ -930,17 +1302,17 @@ class SleepAudioEngine {
     gainL.connect(merger, 0, 0);
     gainR.connect(merger, 0, 1);
 
-    merger.connect(this.masterGain);
+    merger.connect(layer.gainNode);
 
     oscLeft.start();
     oscRight.start();
 
-    this.activeNodes.push(oscLeft, oscRight, gainL, gainR, merger);
+    layer.nodes.push(oscLeft, oscRight, gainL, gainR, merger);
   }
 
   // --- 12. Midnight Rain on Glass ---
-  private startRainSkylight(sessionId: number) {
-    if (!this.ctx || !this.masterGain) return;
+  private startRainSkylight(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
 
     const wash = ctx.createBufferSource();
@@ -957,7 +1329,7 @@ class SleepAudioEngine {
 
     wash.connect(bodyFilter);
     bodyFilter.connect(washGain);
-    washGain.connect(this.masterGain);
+    washGain.connect(layer.gainNode);
     wash.start();
 
     const roof = ctx.createBufferSource();
@@ -973,24 +1345,24 @@ class SleepAudioEngine {
 
     roof.connect(roofFilter);
     roofFilter.connect(roofGain);
-    roofGain.connect(this.masterGain);
+    roofGain.connect(layer.gainNode);
     roof.start();
 
     const dropBurst = this.createShortNoiseBurstBuffer(0.06);
-    this.scheduleRecurringEvent(sessionId, 75, 230, () => {
-      this.spawnNoiseDroplet(dropBurst, 1150, 2900, 0.085);
+    this.scheduleRecurringEvent(layer, 75, 230, () => {
+      this.spawnNoiseDroplet(layer, dropBurst, 1150, 2900, 0.085);
       if (Math.random() < 0.35) {
         const startHz = 950 + Math.random() * 550;
-        this.spawnLiquidPlink(startHz, startHz * 1.45, 0.015);
+        this.spawnLiquidPlink(layer, startHz, startHz * 1.45, 0.015);
       }
     });
 
-    this.activeNodes.push(wash, bodyFilter, washGain, roof, roofFilter, roofGain);
+    layer.nodes.push(wash, bodyFilter, washGain, roof, roofFilter, roofGain);
   }
 
   // --- 13. Rain on Canvas Tent (Cozy warm drum-roof resonance & dense patter) ---
-  private startHeavyRainTent(sessionId: number) {
-    if (!this.ctx || !this.masterGain) return;
+  private startHeavyRainTent(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
 
     const drumRoof = ctx.createBufferSource();
@@ -1019,27 +1391,27 @@ class SleepAudioEngine {
 
     drumRoof.connect(tentResonance);
     tentResonance.connect(drumGain);
-    drumGain.connect(this.masterGain);
+    drumGain.connect(layer.gainNode);
 
     outerWash.connect(outerFilter);
     outerFilter.connect(outerGain);
-    outerGain.connect(this.masterGain);
+    outerGain.connect(layer.gainNode);
 
     drumRoof.start();
     outerWash.start();
 
     const tentDrop = this.createShortNoiseBurstBuffer(0.05);
-    this.scheduleRecurringEvent(sessionId, 45, 130, () => {
+    this.scheduleRecurringEvent(layer, 45, 130, () => {
       // Muted thump patter across tent fabric
-      this.spawnNoiseDroplet(tentDrop, 340, 880, 0.095);
+      this.spawnNoiseDroplet(layer, tentDrop, 340, 880, 0.095);
     });
 
-    this.activeNodes.push(drumRoof, tentResonance, drumGain, outerWash, outerFilter, outerGain);
+    layer.nodes.push(drumRoof, tentResonance, drumGain, outerWash, outerFilter, outerGain);
   }
 
   // --- 14. Rain on Forest Leaves ---
-  private startForestRain(sessionId: number) {
-    if (!this.ctx || !this.masterGain) return;
+  private startForestRain(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
 
     const canopy = ctx.createBufferSource();
@@ -1056,7 +1428,7 @@ class SleepAudioEngine {
 
     canopy.connect(foliageTone);
     foliageTone.connect(canopyGain);
-    canopyGain.connect(this.masterGain);
+    canopyGain.connect(layer.gainNode);
     canopy.start();
 
     const earthBed = ctx.createBufferSource();
@@ -1072,24 +1444,24 @@ class SleepAudioEngine {
 
     earthBed.connect(earthFilter);
     earthFilter.connect(earthGain);
-    earthGain.connect(this.masterGain);
+    earthGain.connect(layer.gainNode);
     earthBed.start();
 
     const leafDropBurst = this.createShortNoiseBurstBuffer(0.065);
-    this.scheduleRecurringEvent(sessionId, 130, 380, () => {
-      this.spawnNoiseDroplet(leafDropBurst, 620, 1480, 0.065);
+    this.scheduleRecurringEvent(layer, 130, 380, () => {
+      this.spawnNoiseDroplet(layer, leafDropBurst, 620, 1480, 0.065);
       if (Math.random() < 0.45) {
         const startHz = 520 + Math.random() * 420;
-        this.spawnLiquidPlink(startHz, startHz * 1.6, 0.018);
+        this.spawnLiquidPlink(layer, startHz, startHz * 1.6, 0.018);
       }
     });
 
-    this.activeNodes.push(canopy, foliageTone, canopyGain, earthBed, earthFilter, earthGain);
+    layer.nodes.push(canopy, foliageTone, canopyGain, earthBed, earthFilter, earthGain);
   }
 
   // --- 15. Babbling Woodland Stream (Continuous creek eddies + liquid stone drops) ---
-  private startWoodlandStream(sessionId: number) {
-    if (!this.ctx || !this.masterGain) return;
+  private startWoodlandStream(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
 
     const waterSource = ctx.createBufferSource();
@@ -1105,7 +1477,7 @@ class SleepAudioEngine {
 
     waterSource.connect(bedFilter);
     bedFilter.connect(bedGain);
-    bedGain.connect(this.masterGain);
+    bedGain.connect(layer.gainNode);
 
     const bands = [
       { freq: 440, q: 3.4, lfoHz: 0.27, sweep: 130, pan: -0.5, gain: 0.36 },
@@ -1134,26 +1506,27 @@ class SleepAudioEngine {
       waterSource.connect(bp);
       bp.connect(g);
       g.connect(panner);
-      panner.connect(this.masterGain!);
+      panner.connect(layer.gainNode);
 
       lfo.start();
-      this.activeNodes.push(bp, lfo, lfoGain, g, panner);
+      layer.nodes.push(bp, lfo, lfoGain, g, panner);
     });
 
     waterSource.start();
 
-    this.scheduleRecurringEvent(sessionId, 180, 540, () => {
+    this.scheduleRecurringEvent(layer, 180, 540, () => {
       const startHz = 460 + Math.random() * 520;
-      this.spawnLiquidPlink(startHz, startHz * 1.65, 0.022);
+      this.spawnLiquidPlink(layer, startHz, startHz * 1.65, 0.022);
     });
 
-    this.activeNodes.push(waterSource, bedFilter, bedGain);
+    layer.nodes.push(waterSource, bedFilter, bedGain);
   }
 
   // --- 16. Gentle Rain & Distant Thunder ---
-  private startDistantThunder(sessionId: number) {
-    if (!this.ctx || !this.masterGain) return;
+  private startDistantThunder(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
+    const expectedSession = layer.sessionId;
 
     const rain = ctx.createBufferSource();
     rain.buffer = this.createSeamlessStereoBuffer('pink', 11);
@@ -1168,13 +1541,13 @@ class SleepAudioEngine {
 
     rain.connect(rainFilter);
     rainFilter.connect(rainGain);
-    rainGain.connect(this.masterGain);
+    rainGain.connect(layer.gainNode);
     rain.start();
 
     const thunderBuffer = this.createSeamlessStereoBuffer('brown', 7);
 
     const triggerThunder = () => {
-      if (!this.isRunning || !this.ctx || !this.masterGain || sessionId !== this.playbackSessionId) return;
+      if (!this.ctx || !this.isLayerAlive(layer, expectedSession)) return;
       const now = this.ctx.currentTime;
 
       const src = this.ctx.createBufferSource();
@@ -1197,26 +1570,27 @@ class SleepAudioEngine {
       src.connect(lp);
       lp.connect(env);
       env.connect(panner);
-      panner.connect(this.masterGain);
+      panner.connect(layer.gainNode);
 
-      this.disconnectAfterEnded(src, [lp, env, panner]);
+      this.disconnectAfterEnded(layer, src, [lp, env, panner]);
       src.start(now);
       src.stop(now + 6.6);
     };
 
-    this.scheduleTrackedTimeout(() => {
-      if (!this.isRunning || sessionId !== this.playbackSessionId) return;
+    this.scheduleTrackedTimeout(layer, () => {
+      if (!this.isLayerAlive(layer, expectedSession)) return;
       triggerThunder();
-      this.scheduleRecurringEvent(sessionId, 13000, 22000, triggerThunder);
+      this.scheduleRecurringEvent(layer, 13000, 22000, triggerThunder);
     }, 2200);
 
-    this.activeNodes.push(rain, rainFilter, rainGain);
+    layer.nodes.push(rain, rainFilter, rainGain);
   }
 
   // --- 17. Warm Night Meadow (Quiet evening stillness & soft nocturnal cricket trills) ---
-  private startNightMeadow(sessionId: number) {
-    if (!this.ctx || !this.masterGain) return;
+  private startNightMeadow(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
+    const expectedSession = layer.sessionId;
 
     const breeze = ctx.createBufferSource();
     breeze.buffer = this.createSeamlessStereoBuffer('brown', 11);
@@ -1231,11 +1605,11 @@ class SleepAudioEngine {
 
     breeze.connect(breezeFilter);
     breezeFilter.connect(breezeGain);
-    breezeGain.connect(this.masterGain);
+    breezeGain.connect(layer.gainNode);
     breeze.start();
 
     const triggerChirpCluster = () => {
-      if (!this.isRunning || !this.ctx || !this.masterGain || sessionId !== this.playbackSessionId) return;
+      if (!this.ctx || !this.isLayerAlive(layer, expectedSession)) return;
       const now = this.ctx.currentTime;
       const baseFreq = 3250 + Math.random() * 550;
       const panner = this.createPannerOrPassThrough((Math.random() - 0.5) * 1.4);
@@ -1243,7 +1617,7 @@ class SleepAudioEngine {
       lp.type = 'lowpass';
       lp.frequency.setValueAtTime(4200, now);
 
-      panner.connect(this.masterGain);
+      panner.connect(layer.gainNode);
       lp.connect(panner);
 
       const pulses = 3 + Math.floor(Math.random() * 2);
@@ -1260,21 +1634,23 @@ class SleepAudioEngine {
 
         osc.connect(env);
         env.connect(lp);
+        this.disconnectAfterEnded(layer, osc, i === pulses - 1 ? [env, lp, panner] : [env]);
         osc.start(start);
         osc.stop(start + 0.052);
       }
     };
 
     triggerChirpCluster();
-    this.scheduleRecurringEvent(sessionId, 800, 1900, triggerChirpCluster);
+    this.scheduleRecurringEvent(layer, 800, 1900, triggerChirpCluster);
 
-    this.activeNodes.push(breeze, breezeFilter, breezeGain);
+    layer.nodes.push(breeze, breezeFilter, breezeGain);
   }
 
   // --- 18. Quiet Lakeside Night (Soft shore laps + distant evening pond chorus) ---
-  private startNightFrogsPond(sessionId: number) {
-    if (!this.ctx || !this.masterGain) return;
+  private startNightFrogsPond(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
+    const expectedSession = layer.sessionId;
 
     const water = ctx.createBufferSource();
     water.buffer = this.createSeamlessStereoBuffer('brown', 12);
@@ -1296,19 +1672,19 @@ class SleepAudioEngine {
 
     water.connect(waterFilter);
     waterFilter.connect(waterGain);
-    waterGain.connect(this.masterGain);
+    waterGain.connect(layer.gainNode);
     water.start();
     lapLfo.start();
 
     // Distant warm resonant pond ribbit / purr pair
     const triggerPondCall = () => {
-      if (!this.isRunning || !this.ctx || !this.masterGain || sessionId !== this.playbackSessionId) return;
+      if (!this.ctx || !this.isLayerAlive(layer, expectedSession)) return;
       const now = this.ctx.currentTime;
       const panner = this.createPannerOrPassThrough((Math.random() - 0.5) * 1.4);
       const lp = this.ctx.createBiquadFilter();
       lp.type = 'lowpass';
       lp.frequency.setValueAtTime(750, now);
-      panner.connect(this.masterGain);
+      panner.connect(layer.gainNode);
       lp.connect(panner);
 
       const base = 190 + Math.random() * 110;
@@ -1326,24 +1702,26 @@ class SleepAudioEngine {
 
         osc.connect(env);
         env.connect(lp);
+        this.disconnectAfterEnded(layer, osc, i === 1 ? [env, lp, panner] : [env]);
         osc.start(start);
         osc.stop(start + 0.12);
       }
     };
 
-    this.scheduleTrackedTimeout(() => {
-      if (!this.isRunning || sessionId !== this.playbackSessionId) return;
+    this.scheduleTrackedTimeout(layer, () => {
+      if (!this.isLayerAlive(layer, expectedSession)) return;
       triggerPondCall();
-      this.scheduleRecurringEvent(sessionId, 1600, 3800, triggerPondCall);
+      this.scheduleRecurringEvent(layer, 1600, 3800, triggerPondCall);
     }, 900);
 
-    this.activeNodes.push(water, waterFilter, waterGain, lapLfo, lapDepth);
+    layer.nodes.push(water, waterFilter, waterGain, lapLfo, lapDepth);
   }
 
   // --- 19. Breeze & Bamboo Chimes (Soft air + hollow pentatonic wooden chime notes) ---
-  private startWindChimesBamboo(sessionId: number) {
-    if (!this.ctx || !this.masterGain) return;
+  private startWindChimesBamboo(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
+    const expectedSession = layer.sessionId;
 
     const air = ctx.createBufferSource();
     air.buffer = this.createSeamlessStereoBuffer('pink', 11);
@@ -1359,14 +1737,14 @@ class SleepAudioEngine {
 
     air.connect(airFilter);
     airFilter.connect(airGain);
-    airGain.connect(this.masterGain);
+    airGain.connect(layer.gainNode);
     air.start();
 
     // Warm D-minor pentatonic low-octave bamboo pitches (gentle, non-jarring)
     const pentatonicHz = [220.0, 261.63, 293.66, 329.63, 392.0, 440.0];
 
     const triggerChime = () => {
-      if (!this.isRunning || !this.ctx || !this.masterGain || sessionId !== this.playbackSessionId) return;
+      if (!this.ctx || !this.isLayerAlive(layer, expectedSession)) return;
       const now = this.ctx.currentTime;
       const freq = pentatonicHz[Math.floor(Math.random() * pentatonicHz.length)];
 
@@ -1390,12 +1768,15 @@ class SleepAudioEngine {
       overEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
 
       const panner = this.createPannerOrPassThrough((Math.random() - 0.5) * 1.1);
-      panner.connect(this.masterGain);
+      panner.connect(layer.gainNode);
 
       fund.connect(fundEnv);
       overtone.connect(overEnv);
       fundEnv.connect(panner);
       overEnv.connect(panner);
+
+      this.disconnectAfterEnded(layer, fund, [fundEnv, panner]);
+      this.disconnectAfterEnded(layer, overtone, [overEnv]);
 
       fund.start(now);
       overtone.start(now);
@@ -1403,19 +1784,20 @@ class SleepAudioEngine {
       overtone.stop(now + 0.9);
     };
 
-    this.scheduleTrackedTimeout(() => {
-      if (!this.isRunning || sessionId !== this.playbackSessionId) return;
+    this.scheduleTrackedTimeout(layer, () => {
+      if (!this.isLayerAlive(layer, expectedSession)) return;
       triggerChime();
-      this.scheduleRecurringEvent(sessionId, 2600, 5600, triggerChime);
+      this.scheduleRecurringEvent(layer, 2600, 5600, triggerChime);
     }, 600);
 
-    this.activeNodes.push(air, airFilter, airGain);
+    layer.nodes.push(air, airFilter, airGain);
   }
 
   // --- 20. Morning Drizzle & Birds (Gentle rain + muted distant valley songbird whistles) ---
-  private startSongbirdDawn(sessionId: number) {
-    if (!this.ctx || !this.masterGain) return;
+  private startSongbirdDawn(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
+    const expectedSession = layer.sessionId;
 
     const drizzle = ctx.createBufferSource();
     drizzle.buffer = this.createSeamlessStereoBuffer('pink', 11);
@@ -1430,17 +1812,17 @@ class SleepAudioEngine {
 
     drizzle.connect(drizzleFilter);
     drizzleFilter.connect(drizzleGain);
-    drizzleGain.connect(this.masterGain);
+    drizzleGain.connect(layer.gainNode);
     drizzle.start();
 
     const triggerBirdPhrase = () => {
-      if (!this.isRunning || !this.ctx || !this.masterGain || sessionId !== this.playbackSessionId) return;
+      if (!this.ctx || !this.isLayerAlive(layer, expectedSession)) return;
       const now = this.ctx.currentTime;
       const panner = this.createPannerOrPassThrough((Math.random() - 0.5) * 1.3);
       const lp = this.ctx.createBiquadFilter();
       lp.type = 'lowpass';
       lp.frequency.setValueAtTime(2700, now);
-      panner.connect(this.masterGain);
+      panner.connect(layer.gainNode);
       lp.connect(panner);
 
       const noteCount = 2 + Math.floor(Math.random() * 2);
@@ -1462,23 +1844,24 @@ class SleepAudioEngine {
 
         osc.connect(env);
         env.connect(lp);
+        this.disconnectAfterEnded(layer, osc, i === noteCount - 1 ? [env, lp, panner] : [env]);
         osc.start(start);
         osc.stop(start + 0.18);
       }
     };
 
-    this.scheduleTrackedTimeout(() => {
-      if (!this.isRunning || sessionId !== this.playbackSessionId) return;
+    this.scheduleTrackedTimeout(layer, () => {
+      if (!this.isLayerAlive(layer, expectedSession)) return;
       triggerBirdPhrase();
-      this.scheduleRecurringEvent(sessionId, 3200, 6500, triggerBirdPhrase);
+      this.scheduleRecurringEvent(layer, 3200, 6500, triggerBirdPhrase);
     }, 800);
 
-    this.activeNodes.push(drizzle, drizzleFilter, drizzleGain);
+    layer.nodes.push(drizzle, drizzleFilter, drizzleGain);
   }
 
   // --- 21. Warm Crackling Hearth (Ember air glow + two-stage wood crackles) ---
-  private startFireplaceHearth(sessionId: number) {
-    if (!this.ctx || !this.masterGain) return;
+  private startFireplaceHearth(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
 
     const draft = ctx.createBufferSource();
@@ -1502,13 +1885,13 @@ class SleepAudioEngine {
 
     draft.connect(warmthFilter);
     warmthFilter.connect(draftGain);
-    draftGain.connect(this.masterGain);
+    draftGain.connect(layer.gainNode);
     draft.start();
     flickerLfo.start();
 
     const crackleBurst = this.createShortNoiseBurstBuffer(0.035);
-    this.scheduleRecurringEvent(sessionId, 95, 440, () => {
-      if (!this.ctx || !this.masterGain) return;
+    this.scheduleRecurringEvent(layer, 95, 440, () => {
+      if (!this.ctx || !this.isLayerAlive(layer)) return;
       const now = this.ctx.currentTime;
       const src = this.ctx.createBufferSource();
       src.buffer = crackleBurst;
@@ -1533,19 +1916,19 @@ class SleepAudioEngine {
       src.connect(bp);
       bp.connect(env);
       env.connect(panner);
-      panner.connect(this.masterGain);
+      panner.connect(layer.gainNode);
 
-      this.disconnectAfterEnded(src, [bp, env, panner]);
+      this.disconnectAfterEnded(layer, src, [bp, env, panner]);
       src.start(now);
       src.stop(now + 0.036);
     });
 
-    this.activeNodes.push(draft, warmthFilter, draftGain, flickerLfo, flickerGain);
+    layer.nodes.push(draft, warmthFilter, draftGain, flickerLfo, flickerGain);
   }
 
   // --- 22. Night Campfire (Open-air flame flutter + pine snaps + soft woods breeze) ---
-  private startCampfireWoods(sessionId: number) {
-    if (!this.ctx || !this.masterGain) return;
+  private startCampfireWoods(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
 
     // Open-air flame roar (lighter low-mid flame movement than enclosed hearth)
@@ -1582,11 +1965,11 @@ class SleepAudioEngine {
 
     flame.connect(flameFilter);
     flameFilter.connect(flameGain);
-    flameGain.connect(this.masterGain);
+    flameGain.connect(layer.gainNode);
 
     nightAir.connect(airFilter);
     airFilter.connect(airGain);
-    airGain.connect(this.masterGain);
+    airGain.connect(layer.gainNode);
 
     flame.start();
     breathLfo.start();
@@ -1594,8 +1977,8 @@ class SleepAudioEngine {
 
     // Outdoor pine log snaps & dry twig ember crackles across wide stereo
     const snapBurst = this.createShortNoiseBurstBuffer(0.045);
-    this.scheduleRecurringEvent(sessionId, 110, 480, () => {
-      if (!this.ctx || !this.masterGain) return;
+    this.scheduleRecurringEvent(layer, 110, 480, () => {
+      if (!this.ctx || !this.isLayerAlive(layer)) return;
       const now = this.ctx.currentTime;
       const src = this.ctx.createBufferSource();
       src.buffer = snapBurst;
@@ -1620,22 +2003,22 @@ class SleepAudioEngine {
       src.connect(bp);
       bp.connect(env);
       env.connect(panner);
-      panner.connect(this.masterGain);
+      panner.connect(layer.gainNode);
 
-      this.disconnectAfterEnded(src, [bp, env, panner]);
+      this.disconnectAfterEnded(layer, src, [bp, env, panner]);
       src.start(now);
       src.stop(now + 0.048);
     });
 
-    this.activeNodes.push(
+    layer.nodes.push(
       flame, flameFilter, flameGain, breathLfo, breathDepth,
       nightAir, airFilter, airGain
     );
   }
 
   // --- 23. Glowing Embers (Pop-free radiant coal warmth & soft cinder shimmer) ---
-  private startGlowingEmbers(sessionId: number) {
-    if (!this.ctx || !this.masterGain) return;
+  private startGlowingEmbers(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
 
     // Deep radiant charcoal glow
@@ -1673,11 +2056,11 @@ class SleepAudioEngine {
 
     coalBed.connect(coalFilter);
     coalFilter.connect(coalGain);
-    coalGain.connect(this.masterGain);
+    coalGain.connect(layer.gainNode);
 
     heatShimmer.connect(shimmerBand);
     shimmerBand.connect(shimmerGain);
-    shimmerGain.connect(this.masterGain);
+    shimmerGain.connect(layer.gainNode);
 
     coalBed.start();
     thermalLfo.start();
@@ -1685,19 +2068,19 @@ class SleepAudioEngine {
 
     // Very soft, muffled cinder sizzle (no sharp high pops)
     const cinderBurst = this.createShortNoiseBurstBuffer(0.05);
-    this.scheduleRecurringEvent(sessionId, 260, 820, () => {
-      this.spawnNoiseDroplet(cinderBurst, 420, 1180, 0.032);
+    this.scheduleRecurringEvent(layer, 260, 820, () => {
+      this.spawnNoiseDroplet(layer, cinderBurst, 420, 1180, 0.032);
     });
 
-    this.activeNodes.push(
+    layer.nodes.push(
       coalBed, coalFilter, coalGain, thermalLfo, thermalDepth,
       heatShimmer, shimmerBand, shimmerGain
     );
   }
 
   // --- 24. Rainy Cabin Fireplace (Cozy woodstove warmth + muffled window rain) ---
-  private startRainyCabinFire(sessionId: number) {
-    if (!this.ctx || !this.masterGain) return;
+  private startRainyCabinFire(layer: LayerRuntime) {
+    if (!this.ctx) return;
     const ctx = this.ctx;
 
     // Warm indoor woodstove hearth base
@@ -1714,7 +2097,7 @@ class SleepAudioEngine {
 
     stove.connect(stoveFilter);
     stoveFilter.connect(stoveGain);
-    stoveGain.connect(this.masterGain);
+    stoveGain.connect(layer.gainNode);
     stove.start();
 
     // Soft muffled rain pattering outside cabin window
@@ -1734,13 +2117,13 @@ class SleepAudioEngine {
     rainOutside.connect(windowGlassFilter);
     windowGlassFilter.connect(rainGain);
     rainGain.connect(rainPanner);
-    rainPanner.connect(this.masterGain);
+    rainPanner.connect(layer.gainNode);
     rainOutside.start();
 
     // Gentle hearth crackles on the left-center + muted window drops on the right
     const crackleBurst = this.createShortNoiseBurstBuffer(0.035);
-    this.scheduleRecurringEvent(sessionId, 160, 620, () => {
-      if (!this.ctx || !this.masterGain) return;
+    this.scheduleRecurringEvent(layer, 160, 620, () => {
+      if (!this.ctx || !this.isLayerAlive(layer)) return;
       const now = this.ctx.currentTime;
       const src = this.ctx.createBufferSource();
       src.buffer = crackleBurst;
@@ -1760,19 +2143,19 @@ class SleepAudioEngine {
       src.connect(bp);
       bp.connect(env);
       env.connect(panner);
-      panner.connect(this.masterGain);
+      panner.connect(layer.gainNode);
 
-      this.disconnectAfterEnded(src, [bp, env, panner]);
+      this.disconnectAfterEnded(layer, src, [bp, env, panner]);
       src.start(now);
       src.stop(now + 0.034);
     });
 
     const windowDropBurst = this.createShortNoiseBurstBuffer(0.05);
-    this.scheduleRecurringEvent(sessionId, 240, 680, () => {
-      this.spawnNoiseDroplet(windowDropBurst, 820, 1450, 0.038);
+    this.scheduleRecurringEvent(layer, 240, 680, () => {
+      this.spawnNoiseDroplet(layer, windowDropBurst, 820, 1450, 0.038);
     });
 
-    this.activeNodes.push(
+    layer.nodes.push(
       stove, stoveFilter, stoveGain,
       rainOutside, windowGlassFilter, rainGain, rainPanner
     );

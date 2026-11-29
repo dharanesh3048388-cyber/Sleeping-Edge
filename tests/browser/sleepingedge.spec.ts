@@ -308,7 +308,7 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
 
   test('sleep sounds hub links to every other available player preset', async ({ page }) => {
     await page.goto(baseURL + '/sleep-sounds/');
-    for (const preset of ['campfire_woods', 'fireplace_hearth', 'glowing_embers', 'rainy_cabin_fire', 'binaural_delta']) {
+    for (const preset of ['gentle_rain', 'studio_campfire', 'breathing_tide', 'campfire_woods', 'fireplace_hearth', 'glowing_embers', 'rainy_cabin_fire', 'binaural_delta']) {
       await expect(page.locator('a[href="../?sound=' + preset + '#ambient-sounds"]').first()).toBeVisible();
     }
   });
@@ -376,7 +376,7 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     // Allow several short recurring rain/drop events to fire.
     await page.waitForTimeout(900);
 
-    await player.getByRole('button', { name: 'Quiet Lakeside Night' }).click();
+    await player.getByRole('button', { name: 'Quiet Lakeside Night', exact: true }).click();
     await expect(player.getByText('Quiet Lakeside Night').first()).toBeVisible();
     await page.waitForTimeout(1200);
 
@@ -384,7 +384,7 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     await expect(player.getByRole('button', { name: 'Play sleep sounds' })).toBeVisible();
 
     // Selecting a different preset intentionally starts it immediately.
-    await player.getByRole('button', { name: 'Breeze & Bamboo Chimes' }).click();
+    await player.getByRole('button', { name: 'Breeze & Bamboo Chimes', exact: true }).click();
     await expect(player.getByRole('button', { name: 'Pause sleep sounds' })).toBeVisible();
     await page.waitForTimeout(900);
     await player.getByRole('button', { name: 'Pause sleep sounds' }).click();
@@ -401,11 +401,15 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
 
     const volumeSlider = player.getByLabel('Volume level');
     await expect(volumeSlider).toHaveAttribute('step', '0.01');
+    await expect(player.getByText('5%')).toBeVisible();
     await volumeSlider.focus();
     await page.keyboard.press('ArrowRight');
-    await expect(player.getByText('36%')).toBeVisible();
+    await expect(player.getByText('6%')).toBeVisible();
 
     for (const label of [
+      'Gentle Rain',
+      'Crackling Campfire',
+      'Breathing Tide',
       'Rain on Forest Leaves',
       'Rain on Canvas Tent',
       'Gentle Rain & Distant Thunder',
@@ -421,10 +425,16 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
       'Breeze & Bamboo Chimes',
       'Morning Drizzle & Birds'
     ]) {
-      await expect(player.getByRole('button', { name: label })).toBeVisible();
+      await expect(player.getByRole('button', { name: label, exact: true })).toBeVisible();
     }
 
+    // Layering mixer allows combining multiple sounds with independent 1% layer sliders
+    await player.getByRole('button', { name: /Add Crackling Campfire layer to mix/i }).click();
+    await expect(player.getByLabel('Crackling Campfire layer volume')).toHaveAttribute('step', '0.01');
+
+    await expect(player.locator('a[download]')).toHaveCount(0);
     const playerText = (await player.textContent())?.toLowerCase() ?? '';
+    expect(playerText).not.toContain('download');
     expect(playerText).not.toContain('premium');
     expect(playerText).not.toMatch(/\bpro\b/);
   });
