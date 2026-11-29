@@ -10,6 +10,11 @@
   const measurementId = window.SLEEPINGEDGE_GA4_ID;
   if (typeof measurementId !== 'string' || !/^G-[A-Z0-9]+$/.test(measurementId)) return;
 
+  // Run once per page. Loading this script twice would append a second banner
+  // with the same element id, so later includes are ignored.
+  if (window.__sleepingEdgeAnalyticsReady) return;
+  window.__sleepingEdgeAnalyticsReady = true;
+
   const consentKey = 'sleepingedge_analytics_consent_v1';
   const script = document.currentScript;
   const rootPath = script?.src ? new URL('.', script.src).pathname : '/';
@@ -184,9 +189,36 @@
     document.body.appendChild(banner);
   }
 
+  let awaitingFooter = false;
+
+  // The home page is rendered by JavaScript, so its <footer> does not exist yet
+  // when this script runs. Without this the preferences control appeared only on
+  // the static pages, and visitors could not change their choice from the home
+  // page at all - which the privacy policy says they can.
+  function addPreferencesControlWhenFooterExists() {
+    if (awaitingFooter || !document.body) return;
+    awaitingFooter = true;
+    const observer = new MutationObserver(() => {
+      if (!document.querySelector('footer')) return;
+      observer.disconnect();
+      awaitingFooter = false;
+      addPreferencesControl();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    // Never leave the observer running on a page that has no footer.
+    window.setTimeout(() => {
+      observer.disconnect();
+      awaitingFooter = false;
+    }, 20000);
+  }
+
   function addPreferencesControl() {
+    if (document.getElementById('sleepingedge-privacy-preferences')) return;
     const footer = document.querySelector('footer');
-    if (!footer || document.getElementById('sleepingedge-privacy-preferences')) return;
+    if (!footer) {
+      addPreferencesControlWhenFooterExists();
+      return;
+    }
 
     const button = document.createElement('button');
     button.id = 'sleepingedge-privacy-preferences';
