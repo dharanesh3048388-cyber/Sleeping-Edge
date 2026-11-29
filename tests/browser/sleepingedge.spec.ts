@@ -353,6 +353,14 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     await expect(player.getByText(/59:5[0-9] left/)).toBeVisible();
     await player.getByRole('button', { name: 'Pause sleep sounds' }).click();
 
+    // Closing and reopening the player must not reset the selected timer.
+    await player.getByRole('button', { name: 'Close sleep sounds player' }).click();
+    await expect(player).toHaveCount(0);
+    await page.getByRole('link', { name: 'Sleep Sounds', exact: true }).first().click();
+    await expect(player).toBeVisible();
+    const retainedSixty = player.getByRole('button', { name: 'Set sleep timer to 60 minutes' });
+    await expect(retainedSixty).toHaveAttribute('aria-pressed', 'true');
+
     const off = player.getByRole('button', { name: 'Turn sleep timer off' });
     await off.click();
     await expect(off).toHaveAttribute('aria-pressed', 'true');
