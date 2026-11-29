@@ -1192,6 +1192,7 @@ class SleepAudioEngine {
       env.connect(panner);
       panner.connect(this.masterGain);
 
+      this.disconnectAfterEnded(src, [lp, env, panner]);
       src.start(now);
       src.stop(now + 6.6);
     };
@@ -1527,6 +1528,7 @@ class SleepAudioEngine {
       env.connect(panner);
       panner.connect(this.masterGain);
 
+      this.disconnectAfterEnded(src, [bp, env, panner]);
       src.start(now);
       src.stop(now + 0.036);
     });
@@ -1613,6 +1615,7 @@ class SleepAudioEngine {
       env.connect(panner);
       panner.connect(this.masterGain);
 
+      this.disconnectAfterEnded(src, [bp, env, panner]);
       src.start(now);
       src.stop(now + 0.048);
     });
@@ -1752,6 +1755,7 @@ class SleepAudioEngine {
       env.connect(panner);
       panner.connect(this.masterGain);
 
+      this.disconnectAfterEnded(src, [bp, env, panner]);
       src.start(now);
       src.stop(now + 0.034);
     });
