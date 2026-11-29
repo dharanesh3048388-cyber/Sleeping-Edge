@@ -392,6 +392,32 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     expect(pageErrors, 'audio playback and timer callbacks should not throw').toEqual([]);
   });
 
+  test('studio sound files load successfully and can be layered together', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+
+    await page.goto(baseURL + '/?sound=gentle_rain#ambient-sounds');
+    const player = page.getByRole('region', { name: 'Sleep sounds player' });
+
+    const rainResponse = page.waitForResponse(response => response.url().endsWith('/sounds/gentle-rain.mp3'));
+    await player.getByRole('button', { name: 'Gentle Rain', exact: true }).click();
+    expect((await rainResponse).status()).toBe(200);
+    await expect(player.getByRole('button', { name: 'Pause sleep sounds' })).toBeVisible();
+
+    const fireResponse = page.waitForResponse(response => response.url().endsWith('/sounds/campfire.mp3'));
+    await player.getByRole('button', { name: 'Add Crackling Campfire layer to mix' }).click();
+    expect((await fireResponse).status()).toBe(200);
+    await expect(player.getByText('2 mixed')).toBeVisible();
+
+    const tideResponse = page.waitForResponse(response => response.url().endsWith('/sounds/breathing-tide.mp3'));
+    await player.getByRole('button', { name: 'Add Breathing Tide layer to mix' }).click();
+    expect((await tideResponse).status()).toBe(200);
+    await expect(player.getByText('3 mixed')).toBeVisible();
+
+    await player.getByRole('button', { name: 'Pause sleep sounds' }).click();
+    expect(pageErrors, 'studio audio loading and layer controls should not throw').toEqual([]);
+  });
+
   test('natural sleep soundscapes and fire themes adjust volume in 1% increments without premium labels', async ({ page }) => {
     await page.goto(baseURL + '/?sound=forest_rain#ambient-sounds');
     const player = page.getByRole('region', { name: 'Sleep sounds player' });
