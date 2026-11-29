@@ -39,13 +39,15 @@ export const Header: React.FC<HeaderProps> = ({
     }
   }, []);
 
+  // Each id is the real DOM id of its target, so every href below resolves to an
+  // element that exists. Previously these pointed at ids nothing rendered.
   const navItems = [
-    { id: 'calculator', label: 'Sleep Calculator', icon: Bed, hash: '#sleep-calculator' },
-    { id: 'caffeine', label: 'Caffeine Calculator', icon: Coffee, hash: '#caffeine-calculator' },
-    { id: 'naps', label: 'Nap Optimizer', icon: Clock, hash: '#nap-optimizer' },
-    { id: 'recovery', label: 'Sleep Debt', icon: BatteryCharging, hash: '#sleep-debt' },
-    { id: 'science', label: 'Sleep Stages', icon: Brain, hash: '#sleep-stages' },
-    { id: 'sound', label: 'Sleep Sounds', icon: Volume2, hash: '#ambient-sounds' }
+    { id: 'sleep-calculator', label: 'Sleep Calculator', icon: Bed },
+    { id: 'caffeine-calculator', label: 'Caffeine Calculator', icon: Coffee },
+    { id: 'nap-optimizer', label: 'Nap Optimizer', icon: Clock },
+    { id: 'sleep-debt', label: 'Sleep Debt', icon: BatteryCharging },
+    { id: 'sleep-stages', label: 'Sleep Stages', icon: Brain },
+    { id: 'ambient-sounds', label: 'Sleep Sounds', icon: Volume2 }
   ];
 
   return (
@@ -75,19 +77,20 @@ export const Header: React.FC<HeaderProps> = ({
         <nav className="hidden lg:flex items-center gap-5 text-sm font-medium whitespace-nowrap shrink-0">
           {navItems.map((item) => {
             const isActive = activeSection === item.id;
+            const className = `transition-colors py-1 cursor-pointer font-medium ${
+              isActive
+                ? 'text-sky-700 dark:text-emerald-400 border-b-2 border-sky-600 dark:border-emerald-400 font-semibold'
+                : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
+            }`;
             return (
               <a
                 key={item.id}
-                href={item.hash}
+                href={`#${item.id}`}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate(item.id);
                 }}
-                className={`transition-colors py-1 cursor-pointer font-medium ${
-                  isActive
-                    ? 'text-sky-700 dark:text-emerald-400 border-b-2 border-sky-600 dark:border-emerald-400 font-semibold'
-                    : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
-                }`}
+                className={className}
               >
                 {item.label}
               </a>
@@ -148,19 +151,20 @@ export const Header: React.FC<HeaderProps> = ({
         {navItems.map((item) => {
           const isActive = activeSection === item.id;
           const Icon = item.icon;
+          const className = `inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer min-h-[38px] ${
+            isActive
+              ? 'bg-sky-600 text-white shadow-sm dark:bg-emerald-500 dark:text-slate-950'
+              : 'bg-slate-100/90 text-slate-700 hover:bg-slate-200 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-white/10'
+          }`;
           return (
             <a
               key={item.id}
-              href={item.hash}
+              href={`#${item.id}`}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate(item.id);
               }}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer min-h-[38px] ${
-                isActive
-                  ? 'bg-sky-600 text-white shadow-sm dark:bg-emerald-500 dark:text-slate-950'
-                  : 'bg-slate-100/90 text-slate-700 hover:bg-slate-200 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-white/10'
-              }`}
+              className={className}
             >
               <Icon className="w-3.5 h-3.5" />
               <span>{item.label}</span>
