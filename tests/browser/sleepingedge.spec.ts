@@ -334,8 +334,23 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
       await expect(player.getByRole('button', { name: /Color Noise/ })).toBeVisible();
       await expect(player.getByRole('button', { name: 'Play sleep sounds' })).toBeVisible();
       await expect(player.getByLabel('Volume level')).toBeVisible();
-      await expect(player.getByText('Auto-off Timer:')).toBeVisible();
+      await expect(player.getByText('Sleep timer', { exact: true })).toBeVisible();
+      await expect(player.getByRole('button', { name: 'Add 10 minutes to the sleep timer' })).toBeVisible();
     }
+  });
+
+  test('sleep timer supports +10 minute extensions and a custom duration', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(baseURL + '/?sound=pink_noise');
+    const player = page.getByRole('region', { name: 'Sleep sounds player' });
+    await expect(player).toBeVisible();
+
+    await player.getByRole('button', { name: 'Add 10 minutes to the sleep timer' }).click();
+    await player.getByLabel('Custom sleep timer in minutes').fill('125');
+    await player.getByRole('button', { name: 'Set timer' }).click();
+    await player.getByRole('button', { name: 'Play sleep sounds' }).click();
+    await expect(player.getByText(/124:5[0-9] left/)).toBeVisible();
+    await player.getByRole('button', { name: 'Pause sleep sounds' }).click();
   });
 
   test('white-noise search landing page opens the selected player without autoplay', async ({ page }) => {
