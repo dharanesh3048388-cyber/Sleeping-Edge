@@ -345,7 +345,11 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     const player = page.getByRole('region', { name: 'Sleep sounds player' });
     await expect(player).toBeVisible();
 
+    await player.getByRole('button', { name: 'Play sleep sounds' }).click();
     await player.getByRole('button', { name: 'Add 10 minutes to the sleep timer' }).click();
+    await expect(player.getByText(/54:5[0-9] left/)).toBeVisible();
+    await player.getByRole('button', { name: 'Pause sleep sounds' }).click();
+
     await player.getByLabel('Custom sleep timer in minutes').fill('125');
     await player.getByRole('button', { name: 'Set timer' }).click();
     await player.getByRole('button', { name: 'Play sleep sounds' }).click();
