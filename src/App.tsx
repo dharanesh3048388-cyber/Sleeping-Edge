@@ -3,18 +3,48 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useLayoutEffect } from 'react';
-import { NorthernLightsCanvas } from './components/NorthernLightsCanvas';
-import { MannsPlanetCanvas } from './components/MannsPlanetCanvas';
+import React, { useState, useEffect, useLayoutEffect, Suspense, lazy } from 'react';
 import { Header } from './components/Header';
 import { HeroCalculator } from './components/HeroCalculator';
 import { NapOptimizer } from './components/NapOptimizer';
 import { CaffeineCutoff } from './components/CaffeineCutoff';
-import { SleepDebtPlanner } from './components/SleepDebtPlanner';
-import { SleepArchitectureSection } from './components/SleepArchitectureSection';
 import { PreferencesDrawer } from './components/PreferencesDrawer';
-import { AmbientAudioBar } from './components/AmbientAudioBar';
 import { Footer } from './components/Footer';
+
+// Split out of the initial chunk so the calculator becomes interactive sooner.
+// The background canvases are decorative and mount after first paint; the two
+// below-fold sections keep a placeholder that carries their real DOM id, so
+// deep links and in-page navigation still resolve before the chunk arrives.
+const NorthernLightsCanvas = lazy(() =>
+  import('./components/NorthernLightsCanvas').then((m) => ({ default: m.NorthernLightsCanvas })));
+const MannsPlanetCanvas = lazy(() =>
+  import('./components/MannsPlanetCanvas').then((m) => ({ default: m.MannsPlanetCanvas })));
+const SleepDebtPlanner = lazy(() =>
+  import('./components/SleepDebtPlanner').then((m) => ({ default: m.SleepDebtPlanner })));
+const SleepArchitectureSection = lazy(() =>
+  import('./components/SleepArchitectureSection').then((m) => ({ default: m.SleepArchitectureSection })));
+const AmbientAudioBar = lazy(() =>
+  import('./components/AmbientAudioBar').then((m) => ({ default: m.AmbientAudioBar })));
+
+const loadSleepDebt = () => import('./components/SleepDebtPlanner');
+const loadSleepStages = () => import('./components/SleepArchitectureSection');
+const loadAudioBar = () => import('./components/AmbientAudioBar');
+
+type IdleWindow = Window & {
+  requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+  cancelIdleCallback?: (handle: number) => void;
+};
+
+/** Run after the main thread is quiet, with a timeout so it always runs. */
+const whenIdle = (cb: () => void, timeout = 1500): (() => void) => {
+  const w = window as IdleWindow;
+  if (typeof w.requestIdleCallback === 'function') {
+    const handle = w.requestIdleCallback(cb, { timeout });
+    return () => w.cancelIdleCallback?.(handle);
+  }
+  const handle = window.setTimeout(cb, 200);
+  return () => window.clearTimeout(handle);
+};
 import { sleepAudio, AmbientSoundType, SOUND_PROFILES } from './utils/audioEngine';
 import { trackSleepingEdgeEvent } from './utils/analytics';
 
@@ -63,7 +93,7 @@ export default function App() {
     return readPreference('sleepingedge_age') || 'adult';
   });
 
-  const [activeSection, setActiveSection] = useState<string>('calculator');
+  const [activeSection, setActiveSection] = useState<string>('sleep-calculator');
 
   // Sync dark class on html tag
   useEffect(() => {
@@ -124,6 +154,18 @@ export default function App() {
     removePreference('sleepingedge_age');
   };
 
+  // The aurora/planet background is decorative: let the calculator paint and
+  // become interactive first, then mount it.
+  const [isBackgroundReady, setIsBackgroundReady] = useState<boolean>(false);
+  useEffect(() => whenIdle(() => setIsBackgroundReady(true)), []);
+
+  // Warm the split chunks once the page is idle so scrolling never waits on them.
+  useEffect(() => whenIdle(() => {
+    void loadSleepDebt();
+    void loadSleepStages();
+    void loadAudioBar();
+  }, 3000), []);
+
   // Deep linking and SEO direct navigation (e.g. #caffeine-calculator, #sleep-calculator, or ?tool=caffeine)
   useLayoutEffect(() => {
     const resolveTarget = () => {
@@ -134,22 +176,22 @@ export default function App() {
       const hasSoundPreset = SOUND_PROFILES.some((profile) => profile.id === soundParam);
 
       if (hash.includes('ambient') || hasSoundPreset) {
-        return 'sound';
+        return 'ambient-sounds';
       }
       if (hash.includes('caffeine') || toolParam?.includes('caffeine')) {
-        return 'caffeine';
+        return 'caffeine-calculator';
       }
       if (hash.includes('nap') || toolParam?.includes('nap')) {
-        return 'naps';
+        return 'nap-optimizer';
       }
       if (hash.includes('debt') || hash.includes('recovery') || toolParam?.includes('debt')) {
-        return 'recovery';
+        return 'sleep-debt';
       }
       if (hash.includes('science') || hash.includes('stage') || hash.includes('architecture')) {
-        return 'science';
+        return 'sleep-stages';
       }
       if (hash.includes('calc') || toolParam?.includes('calc')) {
-        return 'calculator';
+        return 'sleep-calculator';
       }
       return null;
     };
@@ -160,8 +202,8 @@ export default function App() {
       window.scrollTo(0, 0);
       return;
     }
-    if (target === 'sound') {
-      setActiveSection('sound');
+    if (target === 'ambient-sounds') {
+      setActiveSection('ambient-sounds');
       setIsAudioOpen(true);
       // Keep the app at the top while the fixed, preselected sound player is opened.
       window.scrollTo(0, 0);
@@ -169,18 +211,38 @@ export default function App() {
     }
     if (target) {
       setActiveSection(target);
-      // Small timeout to allow full DOM mount
-      const timer = window.setTimeout(() => {
-        const el = document.getElementById(target);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth' });
-          el.classList.add('transition-all', 'duration-500', 'ring-2', 'ring-sky-500/60', 'dark:ring-emerald-400/60');
-          window.setTimeout(() => {
-            el.classList.remove('ring-2', 'ring-sky-500/60', 'dark:ring-emerald-400/60');
-          }, 2400);
-        }
+      let cancelled = false;
+      let highlightTimer = 0;
+
+      // A lazily loaded section must exist before we scroll to it, so await its
+      // chunk rather than racing a fixed timeout.
+      const pending =
+        target === 'sleep-debt' ? loadSleepDebt()
+        : target === 'sleep-stages' ? loadSleepStages()
+        : Promise.resolve();
+
+      const scrollTimer = window.setTimeout(() => {
+        void pending.then(() => {
+          if (cancelled) return;
+          // One more frame so the mounted section has its final height.
+          requestAnimationFrame(() => {
+            if (cancelled) return;
+            const el = document.getElementById(target);
+            if (!el) return;
+            el.scrollIntoView({ behavior: 'smooth' });
+            el.classList.add('transition-all', 'duration-500', 'ring-2', 'ring-sky-500/60', 'dark:ring-emerald-400/60');
+            highlightTimer = window.setTimeout(() => {
+              el.classList.remove('ring-2', 'ring-sky-500/60', 'dark:ring-emerald-400/60');
+            }, 2400);
+          });
+        });
       }, 250);
-      return () => window.clearTimeout(timer);
+
+      return () => {
+        cancelled = true;
+        window.clearTimeout(scrollTimer);
+        window.clearTimeout(highlightTimer);
+      };
     }
   }, []);
 
@@ -213,7 +275,7 @@ export default function App() {
 
   const handleNavigate = (section: string) => {
     setActiveSection(section);
-    if (section === 'sound') {
+    if (section === 'ambient-sounds') {
       setIsAudioOpen(true);
       window.scrollTo(0, 0);
       return;
@@ -228,8 +290,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen relative font-sans text-slate-900 dark:text-slate-100 overflow-x-hidden selection:bg-sky-500/30 dark:selection:bg-emerald-500/30 selection:text-sky-950 dark:selection:text-emerald-200">
-      {/* Background Visual Themes */}
-      {isDark ? <NorthernLightsCanvas /> : <MannsPlanetCanvas />}
+      {/* Background Visual Themes (decorative, mounted after first paint) */}
+      {isBackgroundReady && (
+        <Suspense fallback={null}>
+          <div className="se-bg-fade">
+            {isDark ? <NorthernLightsCanvas /> : <MannsPlanetCanvas />}
+          </div>
+        </Suspense>
+      )}
 
       {/* Main App Container */}
       <div className="relative z-10 flex flex-col min-h-screen">
@@ -257,9 +325,15 @@ export default function App() {
             is24Hour={is24Hour}
           />
 
-          <SleepDebtPlanner />
+          {/* Placeholders carry the real id and a measured height so navigation
+              resolves and layout does not shift when the chunk arrives. */}
+          <Suspense fallback={<div id="sleep-debt" aria-hidden="true" className="min-h-[1257px] lg:min-h-[888px]" />}>
+            <SleepDebtPlanner />
+          </Suspense>
 
-          <SleepArchitectureSection />
+          <Suspense fallback={<div id="sleep-stages" aria-hidden="true" className="min-h-[1031px] lg:min-h-[872px]" />}>
+            <SleepArchitectureSection />
+          </Suspense>
         </main>
 
         <Footer />
@@ -282,15 +356,20 @@ export default function App() {
         onToggleTheme={() => setIsDark(!isDark)}
       />
 
-      {/* Floating Sleep Sounds Control */}
-      <AmbientAudioBar
-        isOpen={isAudioOpen}
-        isPlaying={isAudioPlaying}
-        currentSound={selectedSound}
-        onSelectSound={handleSelectSound}
-        onTogglePlay={handleToggleAudio}
-        onClose={handleCloseAudio}
-      />
+      {/* Floating Sleep Sounds Control. The wrapper is always rendered so that
+          the header's #ambient-sounds link points at an element that exists. */}
+      <div id="ambient-sounds">
+      <Suspense fallback={null}>
+        <AmbientAudioBar
+          isOpen={isAudioOpen}
+          isPlaying={isAudioPlaying}
+          currentSound={selectedSound}
+          onSelectSound={handleSelectSound}
+          onTogglePlay={handleToggleAudio}
+          onClose={handleCloseAudio}
+        />
+      </Suspense>
+      </div>
     </div>
   );
 }

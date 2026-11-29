@@ -99,7 +99,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
 
   return (
     <section
-      id="calculator"
+      id="sleep-calculator"
       data-alias="sleep-calculator"
       className="w-full pt-10 pb-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto relative z-10 scroll-mt-20"
     >
@@ -456,7 +456,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                       )}
                     </button>
 
-                    <span className="text-[11px] font-mono text-slate-500 font-semibold">
+                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-semibold">
                       {mode === 'wake_at' ? 'Bedtime' : 'Alarm'}
                     </span>
                   </div>

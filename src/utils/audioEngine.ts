@@ -284,6 +284,11 @@ class SleepAudioEngine {
   private loadingSounds = new Set<AmbientSoundType>();
   private decodedBuffers = new Map<string, AudioBuffer>();
   private pendingDecodes = new Map<string, Promise<AudioBuffer>>();
+  // A decoded file is roughly 35 MB of PCM at a 48 kHz context, so an idle
+  // buffer is released rather than held for the whole session. Keeping one
+  // around briefly makes toggling a layer off and on again free.
+  private bufferEvictionTimers = new Map<string, number>();
+  private static readonly BUFFER_IDLE_MS = 120000;
   private stateListeners = new Set<() => void>();
   private playbackSessionId: number = 0;
   private masterVolume: number = 0.05;
@@ -465,6 +470,7 @@ class SleepAudioEngine {
     this.layers.delete(type);
     this.loadingSounds.delete(type);
     this.cleanupLayerRuntime(layer);
+    this.scheduleBufferEviction(type);
 
     if (this.layers.size === 0) {
       this.stop();
@@ -475,6 +481,30 @@ class SleepAudioEngine {
       this.currentSound = remaining[remaining.length - 1];
     }
     this.emitStateChange();
+  }
+
+  /** Release a decoded buffer once nothing has used it for a while. */
+  private scheduleBufferEviction(type: AmbientSoundType) {
+    const audioFile = SOUND_PROFILES.find((profile) => profile.id === type)?.audioFile;
+    if (!audioFile || !this.decodedBuffers.has(audioFile)) return;
+    this.cancelBufferEviction(audioFile);
+    const timer = window.setTimeout(() => {
+      this.bufferEvictionTimers.delete(audioFile);
+      // Still unused? Then drop it.
+      const stillInUse = Array.from(this.layers.keys()).some(
+        (active) => SOUND_PROFILES.find((profile) => profile.id === active)?.audioFile === audioFile
+      );
+      if (!stillInUse) this.decodedBuffers.delete(audioFile);
+    }, SleepAudioEngine.BUFFER_IDLE_MS);
+    this.bufferEvictionTimers.set(audioFile, timer);
+  }
+
+  private cancelBufferEviction(audioFile: string) {
+    const timer = this.bufferEvictionTimers.get(audioFile);
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      this.bufferEvictionTimers.delete(audioFile);
+    }
   }
 
   private cleanupLayerRuntime(layer: LayerRuntime) {
@@ -596,6 +626,7 @@ class SleepAudioEngine {
   }
 
   private async loadAudioBuffer(audioFile: string): Promise<AudioBuffer> {
+    this.cancelBufferEviction(audioFile);
     const cached = this.decodedBuffers.get(audioFile);
     if (cached) return cached;
 

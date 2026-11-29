@@ -57,7 +57,7 @@ export const Footer: React.FC = () => {
               </a>
             ))}
           </nav>
-          <p className="text-[11px] text-slate-500">© {new Date().getFullYear()} SleepingEdge. Informational tools, not medical care.</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">© {new Date().getFullYear()} SleepingEdge. Informational tools, not medical care.</p>
         </div>
       </footer>
     </>

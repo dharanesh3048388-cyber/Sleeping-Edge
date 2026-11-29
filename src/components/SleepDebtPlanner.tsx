@@ -70,7 +70,7 @@ export const SleepDebtPlanner: React.FC = () => {
 
   return (
     <section
-      id="recovery"
+      id="sleep-debt"
       data-alias="sleep-debt"
       className="w-full py-12 sm:py-16 px-3 sm:px-6 lg:px-8 max-w-5xl mx-auto relative z-10 scroll-mt-20"
     >
@@ -129,6 +129,7 @@ export const SleepDebtPlanner: React.FC = () => {
                   <span className="text-slate-500 dark:text-slate-400">Daily Target:</span>
                   <select
                     value={targetHours}
+                    aria-label="Daily sleep target, in hours"
                     onChange={(e) => setTargetHours(Number(e.target.value))}
                     className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-white/15 rounded px-2 py-1 text-sky-700 dark:text-emerald-400 font-bold"
                   >
@@ -153,6 +154,8 @@ export const SleepDebtPlanner: React.FC = () => {
                         min="4"
                         max="11"
                         step="0.5"
+                        aria-label={`Hours slept on ${dayLabels[idx]}`}
+                        aria-valuetext={`${hours} hours`}
                         value={hours}
                         onChange={(e) => updateDay(idx, Number(e.target.value))}
                         className="flex-1 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-600 dark:accent-emerald-400"

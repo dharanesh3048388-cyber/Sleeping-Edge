@@ -148,19 +148,19 @@ test.describe('SleepingEdge production app', () => {
       await expect(page.locator('html')).not.toHaveClass(/dark/);
 
       const elements = [
-        page.locator('#naps').getByText('Targeted Circadian Boost', { exact: true }),
-        page.locator('#naps').getByRole('heading', { name: 'Nap Optimizer' }),
-        page.locator('#naps').getByText(/Compare a brief or longer nap opportunity/i),
-        page.locator('#naps').getByText(/If falling asleep right now/i),
-        page.locator('#caffeine').getByText('Caffeine Timing & Clearance', { exact: true }),
-        page.locator('#caffeine').getByRole('heading', { name: 'Caffeine Calculator' }),
-        page.locator('#caffeine').getByText(/Caffeine is cleared gradually/i),
-        page.locator('#recovery').getByText('Weekly Sleep Comparison', { exact: true }),
-        page.locator('#recovery').getByRole('heading', { name: 'Sleep Debt & Rhythm' }),
-        page.locator('#recovery').getByText(/Compare your reported sleep with a personal weekly target/i),
-        page.locator('#science').getByText('Sleep Stages', { exact: true }),
-        page.locator('#science').getByRole('heading', { name: 'How Sleep Cycles Work' }),
-        page.locator('#science').getByText(/Sleep alternates between NREM and REM stages/i)
+        page.locator('#nap-optimizer').getByText('Targeted Circadian Boost', { exact: true }),
+        page.locator('#nap-optimizer').getByRole('heading', { name: 'Nap Optimizer' }),
+        page.locator('#nap-optimizer').getByText(/Compare a brief or longer nap opportunity/i),
+        page.locator('#nap-optimizer').getByText(/If falling asleep right now/i),
+        page.locator('#caffeine-calculator').getByText('Caffeine Timing & Clearance', { exact: true }),
+        page.locator('#caffeine-calculator').getByRole('heading', { name: 'Caffeine Calculator' }),
+        page.locator('#caffeine-calculator').getByText(/Caffeine is cleared gradually/i),
+        page.locator('#sleep-debt').getByText('Weekly Sleep Comparison', { exact: true }),
+        page.locator('#sleep-debt').getByRole('heading', { name: 'Sleep Debt & Rhythm' }),
+        page.locator('#sleep-debt').getByText(/Compare your reported sleep with a personal weekly target/i),
+        page.locator('#sleep-stages').getByText('Sleep Stages', { exact: true }),
+        page.locator('#sleep-stages').getByRole('heading', { name: 'How Sleep Cycles Work' }),
+        page.locator('#sleep-stages').getByText(/Sleep alternates between NREM and REM stages/i)
       ];
 
       for (const element of elements) {
@@ -244,44 +244,6 @@ test.describe('SleepingEdge production app', () => {
     expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
   });
 });
-
-test.describe('static preview', () => {
-  const previewURL = baseURL + '/preview';
-  const pages = [
-    '/', '/sleep-calculator/', '/caffeine-calculator/', '/nap-calculator/',
-    '/sleep-debt-calculator/', '/sleep-stages/', '/about/', '/privacy/',
-    '/terms/', '/contact/'
-  ];
-
-  for (const path of pages) {
-    test('loads preview page ' + path, async ({ page }) => {
-      const errors: string[] = [];
-      page.on('pageerror', error => errors.push(error.message));
-      const response = await page.goto(previewURL + path);
-      expect(response?.ok(), 'page response should be successful').toBeTruthy();
-      await expect(page.locator('body')).not.toBeEmpty();
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
-      expect(errors, 'uncaught browser errors').toEqual([]);
-    });
-  }
-
-  test('sleep calculator accepts a valid time and renders results', async ({ page }) => {
-    await page.goto(previewURL + '/sleep-calculator/');
-    await page.locator('#sleep-time').fill('07:00');
-    await page.locator('#sleep-calc-form button[type="submit"]').click();
-    await expect(page.locator('#sleep-calc-results .result-card').first()).toBeVisible();
-  });
-
-  test('caffeine calculator accepts valid inputs and renders results', async ({ page }) => {
-    await page.goto(previewURL + '/caffeine-calculator/');
-    await page.locator('#caffeine-mg').fill('150');
-    await page.locator('#caffeine-bedtime').fill('23:00');
-    await page.locator('#caffeine-intake').fill('15:00');
-    await page.locator('#caffeine-calc-form button[type="submit"]').click();
-    await expect(page.locator('#caffeine-results .result-card').first()).toBeVisible();
-  });
-});
-
 
 test.describe('ambient sound SEO landing pages and deep links', () => {
   const soundPages = [
@@ -589,11 +551,11 @@ test.describe('indexable sleep tool landing pages', () => {
   });
 
   const directToolLinks = [
-    { path: '/sleep-calculator/', name: 'Open sleep calculator', section: '#calculator', hash: '#sleep-calculator' },
-    { path: '/nap-calculator/', name: 'Open nap optimizer', section: '#naps', hash: '#nap-optimizer' },
-    { path: '/caffeine-calculator/', name: 'Open caffeine calculator', section: '#caffeine', hash: '#caffeine-calculator' },
-    { path: '/sleep-debt-calculator/', name: 'Open 7-day sleep tracker', section: '#recovery', hash: '#sleep-debt' },
-    { path: '/sleep-stages/', name: 'Explore sleep stages', section: '#science', hash: '#sleep-stages' }
+    { path: '/sleep-calculator/', name: 'Open sleep calculator', section: '#sleep-calculator', hash: '#sleep-calculator' },
+    { path: '/nap-calculator/', name: 'Open nap optimizer', section: '#nap-optimizer', hash: '#nap-optimizer' },
+    { path: '/caffeine-calculator/', name: 'Open caffeine calculator', section: '#caffeine-calculator', hash: '#caffeine-calculator' },
+    { path: '/sleep-debt-calculator/', name: 'Open 7-day sleep tracker', section: '#sleep-debt', hash: '#sleep-debt' },
+    { path: '/sleep-stages/', name: 'Explore sleep stages', section: '#sleep-stages', hash: '#sleep-stages' }
   ];
 
   for (const tool of directToolLinks) {

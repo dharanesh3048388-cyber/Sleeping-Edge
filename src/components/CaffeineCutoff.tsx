@@ -47,7 +47,7 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
 
   return (
     <section
-      id="caffeine"
+      id="caffeine-calculator"
       data-alias="caffeine-calculator"
       className="w-full py-12 sm:py-16 px-3 sm:px-6 lg:px-8 max-w-5xl mx-auto relative z-10 scroll-mt-20"
     >
@@ -110,6 +110,8 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
                 min="20"
                 max="400"
                 step="5"
+                aria-label="Caffeine amount in milligrams"
+                aria-valuetext={`${customMg} milligrams`}
                 value={customMg}
                 onChange={(e) => {
                   setCustomMg(Number(e.target.value));
@@ -117,7 +119,7 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
                 }}
                 className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-600 dark:accent-emerald-400"
               />
-              <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+              <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-1">
                 <span>20 mg (Tea)</span>
                 <span>200 mg (Cold Brew)</span>
                 <span>400 mg (FDA reference for most healthy adults)</span>
@@ -127,10 +129,11 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
             {/* Timing Inputs */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-2 border-t border-slate-200 dark:border-white/10">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                <label htmlFor="caffeine-bed-hour" className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
                   Your Target Bedtime
                 </label>
                 <select
+                  id="caffeine-bed-hour"
                   value={bedHour}
                   onChange={(e) => setBedHour(Number(e.target.value))}
                   className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-white/15 rounded-xl px-3 py-2.5 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 dark:focus:border-emerald-400 min-h-[42px]"
@@ -148,10 +151,11 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                <label htmlFor="caffeine-intake-hour" className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
                   Intake / Last Cup Time
                 </label>
                 <select
+                  id="caffeine-intake-hour"
                   value={intakeHour}
                   onChange={(e) => setIntakeHour(Number(e.target.value))}
                   className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-white/15 rounded-xl px-3 py-2.5 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 dark:focus:border-emerald-400 min-h-[42px]"
@@ -174,7 +178,7 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
               <button
                 type="button"
                 onClick={() => setShowAdvanced(!showAdvanced)}
-                className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer font-medium"
+                className="inline-flex items-center gap-1.5 min-h-[24px] py-1 text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer font-medium"
               >
                 <Sliders className="w-3.5 h-3.5 text-sky-600 dark:text-emerald-400" />
                 <span>Adjust Individual Metabolism ({halfLife}h half-life)</span>
@@ -191,6 +195,8 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
                     min="4.0"
                     max="8.0"
                     step="0.5"
+                    aria-label="Assumed caffeine half-life in hours"
+                    aria-valuetext={`${halfLife} hours`}
                     value={halfLife}
                     onChange={(e) => setHalfLife(Number(e.target.value))}
                     className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-600 dark:accent-emerald-400"

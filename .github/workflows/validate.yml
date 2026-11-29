@@ -1,12 +1,13 @@
-name: Validate SleepingEdge static site
+name: Validate SleepingEdge
 
+# Pull-request gate. Replaces validate-static-preview.yml, which validated the
+# removed static-site/ duplicate alongside the real app; everything here is the
+# part that covers what actually ships.
 on:
   pull_request:
     paths:
-      - "static-site/**"
       - "public/**"
-      - "scripts/validate-production-readiness.py"
-      - "scripts/prepare-google-integrations.py"
+      - "scripts/**"
       - "src/**"
       - "tests/**"
       - "index.html"
@@ -15,7 +16,7 @@ on:
       - "bun.lock"
       - "bun.lockb"
       - "vite.config.*"
-      - ".github/workflows/validate-static-preview.yml"
+      - ".github/workflows/validate.yml"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
@@ -23,8 +24,9 @@ permissions:
   contents: read
 
 jobs:
-  validate-static-site:
+  validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -35,11 +37,11 @@ jobs:
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
 
-      - name: Build the existing production app
-        run: bun run build
-
       - name: Type-check the application
         run: bun run lint
+
+      - name: Build production website
+        run: bun run build
 
       - name: Validate production SEO and monetization foundation
         run: python3 scripts/validate-production-readiness.py
@@ -53,13 +55,14 @@ jobs:
       - name: Validate required pages and assets
         run: |
           set -euo pipefail
-          test -s static-site/index.html
-          test -s static-site/css/style.css
-          test -s static-site/js/main.js
-          test -s static-site/js/calculators.js
-          for page in sleep-calculator caffeine-calculator nap-calculator sleep-debt-calculator sleep-stages about privacy terms contact; do
-            test -s "static-site/$page/index.html"
+          test -s index.html
+          for page in sleep-calculator caffeine-calculator nap-calculator sleep-debt-calculator sleep-stages sleep-sounds sleep-tools about methodology privacy terms contact affiliate-disclosure; do
+            test -s "public/$page/index.html"
           done
+          test -s public/site-info.css
+          test -s public/site-analytics.js
+          test -s public/favicon.svg
+          test -s public/apple-touch-icon.png
 
       - name: Guard against placeholders and unconfigured integrations
         run: |
@@ -67,8 +70,8 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          pages = list(Path("static-site").rglob("*.html"))
-          assert len(pages) >= 9, f"Expected all core pages, found {len(pages)}"
+          pages = [Path("index.html")] + list(Path("public").rglob("*.html"))
+          assert len(pages) >= 20, f"Expected all core pages, found {len(pages)}"
           forbidden = [
               "YOURDOMAIN", "YOUR_FORMSPREE_ID", "B0XXXXXXXX",
               "YOUR_AMAZON_TAG", "CONTACT@YOURDOMAIN", "INSERT YOUR"
@@ -77,19 +80,11 @@ jobs:
               content = page.read_text(encoding="utf-8")
               for marker in forbidden:
                   assert marker not in content, f"Placeholder {marker} remains in {page}"
-              assert "plausible.io/js/script.js" not in content, f"Unconsented analytics script in {page}"
+              assert "plausible.io/js/script.js" not in content, f"Unconfigured analytics script in {page}"
               assert not re.search(r"""class=["'][^"']*ad-slot""", content), f"Unconfigured ad slot in {page}"
               assert 'id="cookie-banner"' not in content, f"Inactive consent UI remains in {page}"
-          contact = Path("static-site/contact/index.html").read_text(encoding="utf-8")
-          assert "<form" not in contact.lower(), "Contact page must not expose an unconfigured form"
           print(f"Placeholder/integration guard passed for {len(pages)} pages.")
           PY
-
-      - name: Check JavaScript syntax
-        run: |
-          set -euo pipefail
-          node --check static-site/js/main.js
-          node --check static-site/js/calculators.js
 
       - name: Check local HTML references
         run: |
@@ -97,48 +92,22 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re, sys
-          root = Path("static-site")
+          root = Path("public")
           failures = []
           for page in root.rglob("*.html"):
               html = page.read_text(encoding="utf-8")
-              # One capture group: each match is the referenced URL.
               for target in re.findall(r'''(?:href|src)=["'](/[^"'#?]*)["']''', html, flags=re.I):
-                  rel = target.lstrip("/")
-                  if not (root / rel).exists():
+                  if not (root / target.lstrip("/")).exists():
                       failures.append(f"{page}: unresolved root path {target}")
           if failures:
-              print("\\n".join(failures))
+              print("\n".join(failures))
               sys.exit(1)
-          print("All root-relative local HTML references resolve within static-site.")
-          PY
-
-      - name: Smoke-test GitHub Pages preview packaging
-        run: |
-          set -euo pipefail
-          mkdir -p dist/preview
-          cp -R static-site/. dist/preview/
-          rm -f dist/preview/robots.txt dist/preview/sitemap.xml dist/preview/_headers
-          python3 scripts/prepare-pages-preview.py dist/preview
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          root = Path("dist/preview")
-          html_files = list(root.rglob("*.html"))
-          assert html_files, "No preview HTML pages found"
-          for page in html_files:
-              content = page.read_text(encoding="utf-8")
-              assert re.search(r'<meta name="robots" content="noindex,nofollow">', content), f"Missing noindex on {page}"
-              for target in re.findall(r"""(?:href|src|action)=["'](/[^"'#?]*)["']""", content, flags=re.I):
-                  assert target.startswith("/Sleeping-Edge/preview/"), f"Unprefixed root path in {page}: {target}"
-          assert (root / "sleep-calculator/index.html").is_file(), "Sleep calculator page missing"
-          assert not (root / "robots.txt").exists(), "Preview robots.txt should not be published"
-          assert not (root / "sitemap.xml").exists(), "Preview sitemap.xml should not be published"
-          print(f"Preview packaging smoke test passed for {len(html_files)} HTML pages.")
+          print("All root-relative local HTML references resolve.")
           PY
 
   browser-regression:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -161,15 +130,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Package the static preview exactly as deployment does
-        run: |
-          set -euo pipefail
-          mkdir -p dist/preview
-          cp -R static-site/. dist/preview/
-          rm -f dist/preview/robots.txt dist/preview/sitemap.xml dist/preview/_headers
-          python3 scripts/prepare-pages-preview.py dist/preview
-
-      - name: Serve production build and static preview
+      - name: Serve production build for browser tests
         run: |
           set -euo pipefail
           mkdir -p /tmp/sleepingedge-www/Sleeping-Edge

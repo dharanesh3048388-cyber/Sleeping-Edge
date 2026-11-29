@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
 // Photorealistic Mann's Planet cinematic image
-import mannsPlanetImage from '../assets/images/manns_planet_ice_clouds_1793868333147.jpg';
+import mannsPlanetImage from '../assets/images/manns_planet_ice_clouds.webp';
 
 interface WindStreamPoint {
   x: number;

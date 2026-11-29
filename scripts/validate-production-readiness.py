@@ -70,7 +70,6 @@ assert len(set(canonicals.values())) == len(canonicals), "Duplicate canonical UR
 robots = (public / "robots.txt").read_text(encoding="utf-8")
 # Preview HTML carries noindex,nofollow. Crawlers must be allowed to fetch it
 # so they can actually discover and honor that page-level directive.
-assert "Disallow: /preview/" not in robots, "Do not block crawlers from reading preview noindex tags"
 assert f"Sitemap: {base_url}sitemap.xml" in robots, "robots.txt must point to the production sitemap"
 
 sitemap_path = public / "sitemap.xml"
@@ -79,7 +78,7 @@ ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 locs = [node.text or "" for node in xml.findall("sm:url/sm:loc", ns)]
 assert len(locs) == len(set(locs)), "Duplicate URL in sitemap"
 assert locs and all(url.startswith(base_url) for url in locs), "Sitemap contains an off-site URL"
-assert not any("/preview/" in url or "YOURDOMAIN" in url for url in locs), "Preview/placeholder URL in sitemap"
+assert not any("YOURDOMAIN" in url for url in locs), "Placeholder URL in sitemap"
 for slug in required:
     assert f"{base_url}{slug}/" in locs, f"Sitemap missing {slug}"
 
@@ -125,12 +124,9 @@ extra_presets = [
 for preset in extra_presets:
     assert f'href="../?sound={preset}#ambient-sounds"' in sound_hub, f"Sound hub does not expose preset {preset}"
 
-# The static site is deployed only as a noindex preview below /preview/.
-assert not (root / "static-site" / "robots.txt").exists(), "Do not ship a misleading nested preview robots.txt"
-assert not (root / "static-site" / "sitemap.xml").exists(), "Do not ship a placeholder preview sitemap"
 
 # Public-facing pages must never expose direct repository or issue-tracker links.
-public_files = [root / "index.html", root / "src/components/Footer.tsx"] + [public / slug / "index.html" for slug in required] + list((root / "static-site").rglob("*.html"))
+public_files = [root / "index.html", root / "src/components/Footer.tsx"] + [public / slug / "index.html" for slug in required]
 for path in public_files:
     body = path.read_text(encoding="utf-8")
     assert "https://github.com/" not in body, f"Direct repository/tracker URL found in {path}"

@@ -91,11 +91,13 @@ export const PreferencesDrawer: React.FC<PreferencesDrawerProps> = ({
             min="5"
             max="45"
             step="1"
+            aria-label="Time to fall asleep, in minutes"
+            aria-valuetext={`${latencyMinutes} minutes`}
             value={latencyMinutes}
             onChange={(e) => onChangeLatency(Number(e.target.value))}
             className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-600 dark:accent-emerald-400"
           />
-          <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+          <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 font-mono">
             <span>5 min</span>
             <span>25 min</span>
             <span>45 min</span>
@@ -116,11 +118,13 @@ export const PreferencesDrawer: React.FC<PreferencesDrawerProps> = ({
             min="75"
             max="110"
             step="5"
+            aria-label="Assumed sleep cycle length, in minutes"
+            aria-valuetext={`${cycleLength} minutes`}
             value={cycleLength}
             onChange={(e) => onChangeCycleLength(Number(e.target.value))}
             className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-600 dark:accent-emerald-400"
           />
-          <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+          <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 font-mono">
             <span>75 min</span>
             <span>90 min (Example)</span>
             <span>110 min</span>

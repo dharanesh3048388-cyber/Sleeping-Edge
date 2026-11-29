@@ -56,24 +56,17 @@ jobs:
           GA4_MEASUREMENT_ID: ${{ vars.GA4_MEASUREMENT_ID }}
         run: python3 scripts/prepare-google-integrations.py dist
 
-      - name: Package isolated static-site preview
-        run: |
-          set -euo pipefail
-          mkdir -p dist/preview
-          cp -R static-site/. dist/preview/
-          rm -f dist/preview/robots.txt dist/preview/sitemap.xml dist/preview/_headers
-          python3 scripts/prepare-pages-preview.py dist/preview
-
       - name: Validate required static pages and assets
         run: |
           set -euo pipefail
-          test -s static-site/index.html
-          for page in sleep-calculator caffeine-calculator nap-calculator sleep-debt-calculator sleep-stages about privacy terms contact; do
-            test -s "static-site/$page/index.html"
+          test -s index.html
+          for page in sleep-calculator caffeine-calculator nap-calculator sleep-debt-calculator sleep-stages sleep-sounds sleep-tools about methodology privacy terms contact affiliate-disclosure; do
+            test -s "public/$page/index.html"
           done
-          test -s static-site/css/style.css
-          test -s static-site/js/main.js
-          test -s static-site/js/calculators.js
+          test -s public/site-info.css
+          test -s public/site-analytics.js
+          test -s public/favicon.svg
+          test -s public/apple-touch-icon.png
 
       - name: Guard against placeholders and unconfigured integrations
         run: |
@@ -81,8 +74,8 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          pages = list(Path("static-site").rglob("*.html"))
-          assert len(pages) >= 9, f"Expected all core pages, found {len(pages)}"
+          pages = [Path("index.html")] + list(Path("public").rglob("*.html"))
+          assert len(pages) >= 20, f"Expected all core pages, found {len(pages)}"
           forbidden = [
               "YOURDOMAIN", "YOUR_FORMSPREE_ID", "B0XXXXXXXX",
               "YOUR_AMAZON_TAG", "CONTACT@YOURDOMAIN", "INSERT YOUR"
@@ -97,19 +90,13 @@ jobs:
           print(f"Placeholder/integration guard passed for {len(pages)} pages.")
           PY
 
-      - name: Check static JavaScript syntax
-        run: |
-          set -euo pipefail
-          node --check static-site/js/main.js
-          node --check static-site/js/calculators.js
-
       - name: Check static HTML local references
         run: |
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
           import re, sys
-          root = Path("static-site")
+          root = Path("public")
           failures = []
           for page in root.rglob("*.html"):
               html = page.read_text(encoding="utf-8")
@@ -122,30 +109,13 @@ jobs:
           print("All root-relative local HTML references resolve.")
           PY
 
-      - name: Smoke-test preview packaging
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          root = Path("dist/preview")
-          pages = list(root.rglob("*.html"))
-          assert pages, "No preview pages were packaged"
-          for page in pages:
-              html = page.read_text(encoding="utf-8")
-              assert re.search(r'<meta name="robots" content="noindex,nofollow">', html), f"Missing noindex on {page}"
-              for target in re.findall(r'''(?:href|src|action)=["'](/[^"'#?]*)["']''', html, flags=re.I):
-                  assert target.startswith("/Sleeping-Edge/preview/"), f"Unprefixed path in {page}: {target}"
-          print(f"Preview package passed for {len(pages)} pages.")
-          PY
-
       - name: Install isolated browser-test runner
         run: npm install --no-save --package-lock=false --legacy-peer-deps @playwright/test
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Serve built app and static preview for browser tests
+      - name: Serve built app for browser tests
         run: |
           set -euo pipefail
           mkdir -p /tmp/sleepingedge-www/Sleeping-Edge

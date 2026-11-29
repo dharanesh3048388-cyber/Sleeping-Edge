@@ -5,11 +5,15 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: process.env.GITHUB_ACTIONS ? '/Sleeping-Edge/' : '/',
+    // Explicit and environment-independent. Previously this was keyed off
+    // GITHUB_ACTIONS, so any build outside CI emitted root-relative asset
+    // paths and shipped a blank page. Override with SITE_BASE=/ when moving
+    // to a custom domain.
+    base: process.env.SITE_BASE ?? '/Sleeping-Edge/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {
