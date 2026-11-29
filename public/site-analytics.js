@@ -1,7 +1,8 @@
 /* Optional SleepingEdge GA4 integration.
  * Google Analytics is not loaded until a visitor actively accepts.
+ * Fixed-name product interaction events may also be sent after opt-in.
  * No calculator values, sleep schedules, caffeine inputs or result contents
- * are read or sent. Only the standard page-view event is configured.
+ * are read or sent. Advertising measurement remains disabled.
  */
 (() => {
   'use strict';
@@ -195,6 +196,29 @@
     button.addEventListener('click', openPreferences);
     footer.appendChild(button);
   }
+
+  const allowedEvents = new Set([
+    'sleep_calculator_mode_change',
+    'nap_alarm_copied',
+    'caffeine_preset_selected',
+    'sleep_debt_tool_opened',
+    'sound_play',
+    'sound_pause',
+    'sound_selected',
+    'sound_layer_added',
+    'sound_layer_removed',
+    'sound_timer_changed'
+  ]);
+
+  // App events contain only a fixed event name. They are ignored unless GA4
+  // is configured, the visitor opted in, and the analytics tag is active.
+  window.addEventListener('sleepingedge:analytics', (event) => {
+    if (!loaded || getChoice() !== 'accepted' || typeof window.gtag !== 'function') return;
+    const eventName = event?.detail?.eventName;
+    if (typeof eventName === 'string' && allowedEvents.has(eventName)) {
+      window.gtag('event', eventName);
+    }
+  });
 
   const choice = getChoice();
   if (choice === 'accepted') {
