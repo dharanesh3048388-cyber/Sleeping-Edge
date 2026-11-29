@@ -16,6 +16,7 @@ import { PreferencesDrawer } from './components/PreferencesDrawer';
 import { AmbientAudioBar } from './components/AmbientAudioBar';
 import { Footer } from './components/Footer';
 import { sleepAudio, AmbientSoundType, SOUND_PROFILES } from './utils/audioEngine';
+import { trackSleepingEdgeEvent } from './utils/analytics';
 
 const readPreference = (key: string): string | null => {
   try { return window.localStorage.getItem(key); } catch { return null; }
@@ -185,9 +186,11 @@ export default function App() {
 
   const handleToggleAudio = (volume = 0.05) => {
     if (isAudioPlaying) {
+      trackSleepingEdgeEvent('sound_pause');
       sleepAudio.stop();
       setIsAudioPlaying(false);
     } else {
+      trackSleepingEdgeEvent('sound_play');
       setIsAudioOpen(true);
       sleepAudio.play(selectedSound, volume);
       setIsAudioPlaying(true);
@@ -195,6 +198,7 @@ export default function App() {
   };
 
   const handleSelectSound = (type: AmbientSoundType, volume: number) => {
+    trackSleepingEdgeEvent('sound_selected');
     setSelectedSound(type);
     setIsAudioOpen(true);
     sleepAudio.play(type, volume);

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { trackSleepingEdgeEvent } from '../utils/analytics';
 import { Coffee, AlertCircle, CheckCircle2, Sliders } from 'lucide-react';
 import {
   CAFFEINE_PRESETS,
@@ -28,6 +29,7 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
   const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
 
   const handleSelectPreset = (presetId: string) => {
+    trackSleepingEdgeEvent('caffeine_preset_selected');
     setSelectedPresetId(presetId);
     const p = CAFFEINE_PRESETS.find((x) => x.id === presetId);
     if (p) {
