@@ -733,7 +733,7 @@ class SleepAudioEngine {
     const currentSeconds = this.isRunning && this.autoOffDeadlineMs !== null
       ? Math.max(0, Math.ceil((this.autoOffDeadlineMs - Date.now()) / 1000))
       : this.autoOffMinutes * 60;
-    const extendedSeconds = currentSeconds + extraSeconds;
+    const extendedSeconds = Math.min(720 * 60, currentSeconds + extraSeconds);
     this.autoOffMinutes = Math.ceil(extendedSeconds / 60);
     if (this.isRunning) {
       this.startAutoOffTick(extendedSeconds);
@@ -746,7 +746,7 @@ class SleepAudioEngine {
   }
 
   public setAutoOff(minutes: number) {
-    this.autoOffMinutes = Math.max(0, minutes);
+    this.autoOffMinutes = Math.max(0, Math.min(720, Math.round(minutes)));
     if (this.isRunning) {
       this.startAutoOffTick();
       this.setVolume(this.masterVolume);
