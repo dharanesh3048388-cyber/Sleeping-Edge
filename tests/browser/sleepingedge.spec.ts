@@ -309,7 +309,7 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
   test('sleep sounds hub links to every other available player preset', async ({ page }) => {
     await page.goto(baseURL + '/sleep-sounds/');
     for (const preset of ['campfire_woods', 'fireplace_hearth', 'glowing_embers', 'rainy_cabin_fire', 'binaural_delta']) {
-      await expect(page.locator('a[href="../?sound=' + preset + '#ambient-sounds"]')).toBeVisible();
+      await expect(page.locator('a[href="../?sound=' + preset + '#ambient-sounds"]').first()).toBeVisible();
     }
   });
   test('Sleep Sounds navigation is the only header entry and retains the complete player', async ({ page }) => {
