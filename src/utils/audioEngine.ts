@@ -475,7 +475,14 @@ class SleepAudioEngine {
    * to the destination graph after their source has ended.
    */
   private disconnectAfterEnded(source: AudioScheduledSourceNode, nodes: AudioNode[] = []) {
+    // Register one-shot nodes with stop() too, so switching/stopping a preset
+    // immediately silences any transient event that is still in progress.
+    this.activeNodes.push(source, ...nodes);
+
     source.addEventListener('ended', () => {
+      this.activeNodes = this.activeNodes.filter(
+        (node) => node !== source && !nodes.includes(node)
+      );
       try {
         source.disconnect();
       } catch {
