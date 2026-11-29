@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { trackSleepingEdgeEvent } from '../utils/analytics';
 import {
   Sunrise,
   Moon,
@@ -124,7 +125,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
         <div className="flex flex-col sm:flex-row p-1 bg-slate-100/90 dark:bg-slate-900/90 rounded-xl border border-slate-200/80 dark:border-white/10 gap-1 mb-6 sm:mb-8">
           <button
             type="button"
-            onClick={() => setMode('wake_at')}
+            onClick={() => { trackSleepingEdgeEvent('sleep_calculator_mode_change'); setMode('wake_at'); }}
             className={`flex-1 min-h-[42px] py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               mode === 'wake_at'
                 ? 'bg-sky-600 text-white font-bold shadow-sm dark:bg-emerald-500 dark:text-slate-950'
@@ -137,7 +138,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
 
           <button
             type="button"
-            onClick={() => setMode('sleep_now')}
+            onClick={() => { trackSleepingEdgeEvent('sleep_calculator_mode_change'); setMode('sleep_now'); }}
             className={`flex-1 min-h-[42px] py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               mode === 'sleep_now'
                 ? 'bg-sky-600 text-white font-bold shadow-sm dark:bg-emerald-500 dark:text-slate-950'
@@ -150,7 +151,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
 
           <button
             type="button"
-            onClick={() => setMode('sleep_at')}
+            onClick={() => { trackSleepingEdgeEvent('sleep_calculator_mode_change'); setMode('sleep_at'); }}
             className={`flex-1 min-h-[42px] py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               mode === 'sleep_at'
                 ? 'bg-sky-600 text-white font-bold shadow-sm dark:bg-emerald-500 dark:text-slate-950'
