@@ -690,18 +690,19 @@ class SleepAudioEngine {
     this.emitStateChange();
   }
 
-  private startAutoOffTick() {
+  private startAutoOffTick(durationSeconds?: number) {
     if (this.autoOffTickId !== null) {
       window.clearInterval(this.autoOffTickId);
       this.autoOffTickId = null;
     }
-    if (this.autoOffMinutes <= 0 || !this.isRunning) {
+    const duration = durationSeconds ?? this.autoOffMinutes * 60;
+    if (duration <= 0 || !this.isRunning) {
       this.autoOffDeadlineMs = null;
       this.remainingSeconds = null;
       return;
     }
-    this.autoOffDeadlineMs = Date.now() + this.autoOffMinutes * 60 * 1000;
-    this.remainingSeconds = this.autoOffMinutes * 60;
+    this.autoOffDeadlineMs = Date.now() + duration * 1000;
+    this.remainingSeconds = Math.ceil(duration);
 
     this.autoOffTickId = window.setInterval(() => {
       if (!this.isRunning || this.autoOffDeadlineMs === null) return;
@@ -724,6 +725,24 @@ class SleepAudioEngine {
       }
       this.emitStateChange();
     }, 1000);
+  }
+
+  /** Adds time to the current countdown without restarting playback. */
+  public extendAutoOff(minutes: number = 10) {
+    const extraSeconds = Math.max(1, Math.round(minutes)) * 60;
+    const currentSeconds = this.isRunning && this.autoOffDeadlineMs !== null
+      ? Math.max(0, Math.ceil((this.autoOffDeadlineMs - Date.now()) / 1000))
+      : this.autoOffMinutes * 60;
+    const extendedSeconds = currentSeconds + extraSeconds;
+    this.autoOffMinutes = Math.ceil(extendedSeconds / 60);
+    if (this.isRunning) {
+      this.startAutoOffTick(extendedSeconds);
+      this.setVolume(this.masterVolume);
+    } else {
+      this.autoOffDeadlineMs = null;
+      this.remainingSeconds = extendedSeconds;
+    }
+    this.emitStateChange();
   }
 
   public setAutoOff(minutes: number) {
