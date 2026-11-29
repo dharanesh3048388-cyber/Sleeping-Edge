@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { trackSleepingEdgeEvent } from '../utils/analytics';
 import { BatteryCharging, Compass, AlertCircle, CheckCircle, Sunrise, Sunset, Moon, Brain } from 'lucide-react';
 import { calculateSleepDebt } from '../utils/sleepScience';
 
@@ -90,7 +91,7 @@ export const SleepDebtPlanner: React.FC = () => {
         <div className="flex flex-col sm:flex-row w-full sm:w-auto p-1 bg-slate-100/90 dark:bg-slate-900/90 rounded-xl border border-slate-200/80 dark:border-white/10 shadow-xs gap-1 sm:gap-0">
           <button
             type="button"
-            onClick={() => setActiveTab('debt')}
+            onClick={() => { trackSleepingEdgeEvent('sleep_debt_tool_opened'); setActiveTab('debt'); }}
             className={`flex-1 px-4 sm:px-5 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer min-h-[38px] ${
               activeTab === 'debt'
                 ? 'bg-sky-600 text-white shadow-sm dark:bg-emerald-500 dark:text-slate-950 font-bold'
