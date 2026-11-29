@@ -118,7 +118,7 @@ for slug, preset in sound_targets.items():
 sound_hub = (public / "sleep-sounds" / "index.html").read_text(encoding="utf-8")
 for slug in sound_targets:
     assert f'../{slug}/' in sound_hub, f"Sound hub does not link to {slug}"
-extra_presets = ["arctic_wind", "solar_storm", "celestial_drone", "binaural_delta"]
+extra_presets = ["campfire_woods", "fireplace_hearth", "glowing_embers", "rainy_cabin_fire", "binaural_delta"]
 for preset in extra_presets:
     assert f'href="../?sound={preset}#ambient-sounds"' in sound_hub, f"Sound hub does not expose preset {preset}"
 

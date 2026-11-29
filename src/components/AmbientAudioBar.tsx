@@ -33,8 +33,9 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
   };
 
   const handleVolumeChange = (newVol: number) => {
-    setVolume(newVol);
-    sleepAudio.setVolume(newVol);
+    const stepped = Math.round(Math.max(0, Math.min(1, newVol)) * 100) / 100;
+    setVolume(stepped);
+    sleepAudio.setVolume(stepped);
   };
 
   const handleTimerChange = (min: number) => {
@@ -178,13 +179,14 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
               type="range"
               min="0"
               max="1"
-              step="0.05"
+              step="0.01"
               value={volume}
               onChange={(e) => handleVolumeChange(Number(e.target.value))}
               aria-label="Volume level"
+              aria-valuetext={`${Math.round(volume * 100)}%`}
               className="flex-1 h-1.5 bg-slate-200 dark:bg-slate-800 rounded appearance-none cursor-pointer accent-sky-600 dark:accent-emerald-400"
             />
-            <span className="w-8 text-right text-slate-800 dark:text-slate-200 font-bold">
+            <span className="w-9 text-right text-slate-800 dark:text-slate-200 font-bold">
               {Math.round(volume * 100)}%
             </span>
           </div>

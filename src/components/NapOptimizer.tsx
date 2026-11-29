@@ -40,13 +40,13 @@ export const NapOptimizer: React.FC<NapOptimizerProps> = ({
       className="w-full py-12 sm:py-16 px-3 sm:px-6 lg:px-8 max-w-5xl mx-auto relative z-10 scroll-mt-20"
     >
       <div className="text-center mb-6 sm:mb-8">
-        <div className="text-xs font-semibold tracking-widest uppercase text-sky-700 dark:text-emerald-400 mb-2">
+        <div className="text-xs font-semibold tracking-widest uppercase text-white dark:text-emerald-400 mb-2 [text-shadow:0_1px_5px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
           Targeted Circadian Boost
         </div>
-        <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white mb-2 sm:mb-3">
+        <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white dark:text-white mb-2 sm:mb-3 [text-shadow:0_2px_8px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
           Nap Optimizer
         </h2>
-        <p className="max-w-2xl mx-auto text-xs sm:text-base text-slate-600 dark:text-slate-300">
+        <p className="max-w-2xl mx-auto text-xs sm:text-base text-white dark:text-slate-300 font-semibold leading-relaxed [text-shadow:0_1px_3px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
           Compare a brief or longer nap opportunity. Actual sleep onset, sleep stages and post-nap alertness vary.
         </p>
       </div>
@@ -63,9 +63,9 @@ export const NapOptimizer: React.FC<NapOptimizerProps> = ({
       )}
 
       {/* Live Current Time Subheader */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-slate-500 dark:text-slate-400 mb-4 px-1 font-mono">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-white dark:text-slate-400 font-semibold mb-4 px-1 font-mono [text-shadow:0_1px_3px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
         <span className="flex items-center gap-1.5">
-          <Clock className="w-3.5 h-3.5 text-sky-600 dark:text-emerald-400 shrink-0" />
+          <Clock className="w-3.5 h-3.5 text-white dark:text-emerald-400 shrink-0 drop-shadow-[0_1px_3px_rgba(2,12,27,0.95)] dark:drop-shadow-none" />
           <span>If falling asleep right now ({formatTimeDisplay(currentTime, is24Hour)})</span>
         </span>
         <span>Latency buffer: +{napLatency} min</span>

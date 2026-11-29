@@ -104,16 +104,16 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
     >
       {/* Title & Tagline */}
       <div className="text-center mb-8 sm:mb-10">
-        <div className="text-xs font-semibold tracking-widest uppercase text-white dark:text-emerald-400 mb-2 [text-shadow:0_1px_5px_rgba(2,12,27,0.95)]">
+        <div className="text-xs font-semibold tracking-widest uppercase text-white dark:text-emerald-400 mb-2 [text-shadow:0_1px_5px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
           Master Your Sleep Architecture
         </div>
-        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white dark:text-white mb-3 sm:mb-4 [text-shadow:0_2px_8px_rgba(2,12,27,0.95)]">
+        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white dark:text-white mb-3 sm:mb-4 [text-shadow:0_2px_8px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
           Plan your sleep timing.{' '}
-          <span className="text-white dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-r dark:from-emerald-300 dark:via-teal-200 dark:to-cyan-300 [text-shadow:0_2px_8px_rgba(2,12,27,0.95)]">
+          <span className="text-white dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-r dark:from-emerald-300 dark:via-teal-200 dark:to-cyan-300 [text-shadow:0_2px_8px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
             With realistic estimates.
           </span>
         </h1>
-        <p data-testid="sleep-cycle-disclaimer" className="max-w-2xl mx-auto text-sm sm:text-lg text-white dark:text-slate-200 font-semibold leading-relaxed [text-shadow:0_1px_3px_rgba(2,12,27,0.95)]">
+        <p data-testid="sleep-cycle-disclaimer" className="max-w-2xl mx-auto text-sm sm:text-lg text-white dark:text-slate-200 font-semibold leading-relaxed [text-shadow:0_1px_3px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
           Sleep cycles vary from person to person and from night to night. SleepingEdge provides flexible timing estimates, not predictions of sleep stages or guarantees about how refreshed you will feel.
         </p>
       </div>

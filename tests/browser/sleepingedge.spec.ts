@@ -128,6 +128,50 @@ test.describe('SleepingEdge production app', () => {
         expect(styles.color).toBe('rgb(255, 255, 255)');
         expect(styles.textShadow).not.toBe('none');
       }
+
+      // Switch back to Dark Mode and ensure the gradient accent has no text-shadow bleeding through transparent fill.
+      await themeSwitch.click();
+      await expect(page.locator('html')).toHaveClass(/dark/);
+      const darkAccentShadow = await titleAccent.evaluate(node => getComputedStyle(node).textShadow);
+      expect(darkAccentShadow).toBe('none');
+    }
+  });
+
+  test('section headings and descriptions remain readable over the light-mode background on mobile and desktop', async ({ page }) => {
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1365, height: 900 }]) {
+      await page.setViewportSize(viewport);
+      await page.goto(baseURL + '/');
+      const themeSwitch = page.getByRole('switch');
+      if (await themeSwitch.getAttribute('aria-checked') === 'true') {
+        await themeSwitch.click();
+      }
+      await expect(page.locator('html')).not.toHaveClass(/dark/);
+
+      const elements = [
+        page.locator('#naps').getByText('Targeted Circadian Boost', { exact: true }),
+        page.locator('#naps').getByRole('heading', { name: 'Nap Optimizer' }),
+        page.locator('#naps').getByText(/Compare a brief or longer nap opportunity/i),
+        page.locator('#naps').getByText(/If falling asleep right now/i),
+        page.locator('#caffeine').getByText('Caffeine Timing & Clearance', { exact: true }),
+        page.locator('#caffeine').getByRole('heading', { name: 'Caffeine Calculator' }),
+        page.locator('#caffeine').getByText(/Caffeine is cleared gradually/i),
+        page.locator('#recovery').getByText('Weekly Sleep Comparison', { exact: true }),
+        page.locator('#recovery').getByRole('heading', { name: 'Sleep Debt & Rhythm' }),
+        page.locator('#recovery').getByText(/Compare your reported sleep with a personal weekly target/i),
+        page.locator('#science').getByText('Sleep Stages', { exact: true }),
+        page.locator('#science').getByRole('heading', { name: 'How Sleep Cycles Work' }),
+        page.locator('#science').getByText(/Sleep alternates between NREM and REM stages/i)
+      ];
+
+      for (const element of elements) {
+        await expect(element).toBeVisible();
+        const styles = await element.evaluate(node => {
+          const computed = getComputedStyle(node);
+          return { color: computed.color, textShadow: computed.textShadow };
+        });
+        expect(styles.color).toBe('rgb(255, 255, 255)');
+        expect(styles.textShadow).not.toBe('none');
+      }
     }
   });
 
@@ -264,7 +308,7 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
 
   test('sleep sounds hub links to every other available player preset', async ({ page }) => {
     await page.goto(baseURL + '/sleep-sounds/');
-    for (const preset of ['arctic_wind', 'solar_storm', 'celestial_drone', 'binaural_delta']) {
+    for (const preset of ['campfire_woods', 'fireplace_hearth', 'glowing_embers', 'rainy_cabin_fire', 'binaural_delta']) {
       await expect(page.locator('a[href="../?sound=' + preset + '#ambient-sounds"]')).toBeVisible();
     }
   });
@@ -318,6 +362,43 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     await expect(player).toBeVisible();
     await expect(player.getByText('Pure Pink Noise')).toBeVisible();
     await expect(player.getByRole('button', { name: 'Play sleep sounds' })).toBeVisible();
+  });
+
+  test('natural sleep soundscapes and fire themes adjust volume in 1% increments without premium labels', async ({ page }) => {
+    await page.goto(baseURL + '/?sound=forest_rain#ambient-sounds');
+    const player = page.getByRole('region', { name: 'Sleep sounds player' });
+    await expect(player).toBeVisible();
+    await expect(player.getByText('Rain on Forest Leaves').first()).toBeVisible();
+    await expect(player.getByRole('button', { name: 'Play sleep sounds' })).toBeVisible();
+
+    const volumeSlider = player.getByLabel('Volume level');
+    await expect(volumeSlider).toHaveAttribute('step', '0.01');
+    await volumeSlider.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(player.getByText('36%')).toBeVisible();
+
+    for (const label of [
+      'Rain on Forest Leaves',
+      'Rain on Canvas Tent',
+      'Gentle Rain & Distant Thunder',
+      'Coastal Shoreline Surf',
+      'Misty Woodland Waterfall',
+      'Babbling Woodland Stream',
+      'Night Campfire',
+      'Warm Crackling Hearth',
+      'Glowing Embers',
+      'Rainy Cabin Fireplace',
+      'Warm Night Meadow',
+      'Quiet Lakeside Night',
+      'Breeze & Bamboo Chimes',
+      'Morning Drizzle & Birds'
+    ]) {
+      await expect(player.getByRole('button', { name: label })).toBeVisible();
+    }
+
+    const playerText = (await player.textContent())?.toLowerCase() ?? '';
+    expect(playerText).not.toContain('premium');
+    expect(playerText).not.toMatch(/\bpro\b/);
   });
 });
 
