@@ -2,6 +2,20 @@ import { test, expect } from '@playwright/test';
 
 const baseURL = process.env.SLEEPINGEDGE_BASE_URL ?? 'http://127.0.0.1:4173/Sleeping-Edge';
 
+// Once GA4 is configured the consent banner renders for any visitor who has not
+// chosen yet, fixed to the bottom of the viewport and over the page's controls.
+// Record a prior choice so these tests exercise the app rather than the banner.
+// The consent test clears this key itself and is unaffected.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('sleepingedge_analytics_consent_v1', 'rejected');
+    } catch {
+      /* Private mode: the banner shows and that test handles it. */
+    }
+  });
+});
+
 test.describe('SleepingEdge production app', () => {
   test('in-page navigation does not leave a section hash; refresh returns to top', async ({ page }) => {
     await page.setViewportSize({ width: 1365, height: 900 });
