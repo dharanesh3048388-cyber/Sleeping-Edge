@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { trackSleepingEdgeEvent } from '../utils/analytics';
 import {
   Volume2,
   X,
@@ -140,6 +141,7 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
         }
         return;
       }
+      trackSleepingEdgeEvent('sound_layer_removed');
       const next = mixLayers.filter((l) => l.id !== type);
       setMixLayers(next);
       if (isPlaying) {
@@ -149,6 +151,7 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
       return;
     }
 
+    trackSleepingEdgeEvent('sound_layer_added');
     const nextLayer: ActiveLayerInfo = { id: type, volume: 0.7 };
     const next = [...mixLayers, nextLayer];
     setMixLayers(next);
@@ -175,6 +178,7 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
   };
 
   const handleTimerChange = (min: number) => {
+    trackSleepingEdgeEvent('sound_timer_changed');
     setTimerMinutes(min);
     sleepAudio.setAutoOff(min);
     setAnnouncement(min === 0 ? 'Auto-off timer turned off' : `Auto-off timer set to ${min} minutes`);
