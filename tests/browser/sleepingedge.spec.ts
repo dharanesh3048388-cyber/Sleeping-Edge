@@ -383,8 +383,9 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     await player.getByRole('button', { name: 'Pause sleep sounds' }).click();
     await expect(player.getByRole('button', { name: 'Play sleep sounds' })).toBeVisible();
 
+    // Selecting a different preset intentionally starts it immediately.
     await player.getByRole('button', { name: 'Breeze & Bamboo Chimes' }).click();
-    await player.getByRole('button', { name: 'Play sleep sounds' }).click();
+    await expect(player.getByRole('button', { name: 'Pause sleep sounds' })).toBeVisible();
     await page.waitForTimeout(900);
     await player.getByRole('button', { name: 'Pause sleep sounds' }).click();
 
