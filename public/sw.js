@@ -22,6 +22,8 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Do not cache byte-range responses: media clients may request partial MP3 data.
+  if (request.headers.has('range')) return;
 
   // Cache-first for /sounds/ audio files and manifest so saved mixes keep working offline
   if (url.pathname.includes('/sounds/') && (url.pathname.endsWith('.mp3') || url.pathname.endsWith('/manifest.json'))) {
@@ -31,7 +33,8 @@ self.addEventListener('fetch', (event) => {
         if (cached) return cached;
 
         const networkResponse = await fetch(request);
-        if (networkResponse.ok) {
+        // Cache only complete successful responses, never partial (206) content.
+        if (networkResponse.status === 200) {
           cache.put(request, networkResponse.clone());
         }
         return networkResponse;
