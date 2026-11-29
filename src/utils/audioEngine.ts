@@ -455,6 +455,42 @@ class SleepAudioEngine {
     return ctx.createGain();
   }
 
+  /**
+   * Tracks only pending timers. Fired timers are removed immediately so a long
+   * listening session cannot grow the cleanup list without bound.
+   */
+  private scheduleTrackedTimeout(callback: () => void, delayMs: number): number {
+    let timeoutId = 0;
+    timeoutId = window.setTimeout(() => {
+      this.activeTimeouts = this.activeTimeouts.filter((id) => id !== timeoutId);
+      callback();
+    }, delayMs);
+    this.activeTimeouts.push(timeoutId);
+    return timeoutId;
+  }
+
+  /**
+   * One-shot Web Audio nodes must be disconnected after playback. They are
+   * created repeatedly by natural soundscapes and otherwise remain connected
+   * to the destination graph after their source has ended.
+   */
+  private disconnectAfterEnded(source: AudioScheduledSourceNode, nodes: AudioNode[] = []) {
+    source.addEventListener('ended', () => {
+      try {
+        source.disconnect();
+      } catch {
+        // The node may already have been disconnected during stop().
+      }
+      nodes.forEach((node) => {
+        try {
+          node.disconnect();
+        } catch {
+          // Safe cleanup for nodes already disconnected.
+        }
+      });
+    }, { once: true });
+  }
+
   private scheduleRecurringEvent(
     sessionId: number,
     minDelayMs: number,
@@ -464,12 +500,14 @@ class SleepAudioEngine {
     const scheduleNext = () => {
       if (!this.isRunning || sessionId !== this.playbackSessionId) return;
       const delay = minDelayMs + Math.random() * (maxDelayMs - minDelayMs);
-      const tid = window.setTimeout(() => {
+      this.scheduleTrackedTimeout(() => {
         if (!this.isRunning || !this.ctx || !this.masterGain || sessionId !== this.playbackSessionId) return;
-        fn();
-        scheduleNext();
+        try {
+          fn();
+        } finally {
+          scheduleNext();
+        }
       }, delay);
-      this.activeTimeouts.push(tid);
     };
     scheduleNext();
   }
@@ -517,6 +555,7 @@ class SleepAudioEngine {
     env.connect(panner);
     panner.connect(this.masterGain);
 
+    this.disconnectAfterEnded(src, [bp, env, panner]);
     src.start(now);
     src.stop(now + 0.06);
   }
@@ -546,6 +585,7 @@ class SleepAudioEngine {
     env.connect(panner);
     panner.connect(this.masterGain);
 
+    this.disconnectAfterEnded(osc, [env, panner]);
     osc.start(now);
     osc.stop(now + 0.055);
   }
@@ -1156,11 +1196,11 @@ class SleepAudioEngine {
       src.stop(now + 6.6);
     };
 
-    const initialTid = window.setTimeout(() => {
+    this.scheduleTrackedTimeout(() => {
+      if (!this.isRunning || sessionId !== this.playbackSessionId) return;
       triggerThunder();
       this.scheduleRecurringEvent(sessionId, 13000, 22000, triggerThunder);
     }, 2200);
-    this.activeTimeouts.push(initialTid);
 
     this.activeNodes.push(rain, rainFilter, rainGain);
   }
@@ -1283,11 +1323,11 @@ class SleepAudioEngine {
       }
     };
 
-    const initId = window.setTimeout(() => {
+    this.scheduleTrackedTimeout(() => {
+      if (!this.isRunning || sessionId !== this.playbackSessionId) return;
       triggerPondCall();
       this.scheduleRecurringEvent(sessionId, 1600, 3800, triggerPondCall);
     }, 900);
-    this.activeTimeouts.push(initId);
 
     this.activeNodes.push(water, waterFilter, waterGain, lapLfo, lapDepth);
   }
@@ -1355,11 +1395,11 @@ class SleepAudioEngine {
       overtone.stop(now + 0.9);
     };
 
-    const initId = window.setTimeout(() => {
+    this.scheduleTrackedTimeout(() => {
+      if (!this.isRunning || sessionId !== this.playbackSessionId) return;
       triggerChime();
       this.scheduleRecurringEvent(sessionId, 2600, 5600, triggerChime);
     }, 600);
-    this.activeTimeouts.push(initId);
 
     this.activeNodes.push(air, airFilter, airGain);
   }
@@ -1419,11 +1459,11 @@ class SleepAudioEngine {
       }
     };
 
-    const initId = window.setTimeout(() => {
+    this.scheduleTrackedTimeout(() => {
+      if (!this.isRunning || sessionId !== this.playbackSessionId) return;
       triggerBirdPhrase();
       this.scheduleRecurringEvent(sessionId, 3200, 6500, triggerBirdPhrase);
     }, 800);
-    this.activeTimeouts.push(initId);
 
     this.activeNodes.push(drizzle, drizzleFilter, drizzleGain);
   }
