@@ -309,7 +309,7 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
   test('sleep sounds hub links to every other available player preset', async ({ page }) => {
     await page.goto(baseURL + '/sleep-sounds/');
     for (const preset of ['campfire_woods', 'fireplace_hearth', 'glowing_embers', 'rainy_cabin_fire', 'binaural_delta']) {
-      await expect(page.locator('a[href="../?sound=' + preset + '#ambient-sounds"]')).toBeVisible();
+      await expect(page.locator('a[href="../?sound=' + preset + '#ambient-sounds"]').first()).toBeVisible();
     }
   });
   test('Sleep Sounds navigation is the only header entry and retains the complete player', async ({ page }) => {
@@ -362,6 +362,34 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     await expect(player).toBeVisible();
     await expect(player.getByText('Pure Pink Noise')).toBeVisible();
     await expect(player.getByRole('button', { name: 'Play sleep sounds' })).toBeVisible();
+  });
+
+  test('recurring soundscape timers remain stable through playback, switching and stopping', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+
+    await page.goto(baseURL + '/?sound=forest_rain#ambient-sounds');
+    const player = page.getByRole('region', { name: 'Sleep sounds player' });
+
+    await player.getByRole('button', { name: 'Play sleep sounds' }).click();
+    await expect(player.getByRole('button', { name: 'Pause sleep sounds' })).toBeVisible();
+    // Allow several short recurring rain/drop events to fire.
+    await page.waitForTimeout(900);
+
+    await player.getByRole('button', { name: 'Quiet Lakeside Night' }).click();
+    await expect(player.getByText('Quiet Lakeside Night').first()).toBeVisible();
+    await page.waitForTimeout(1200);
+
+    await player.getByRole('button', { name: 'Pause sleep sounds' }).click();
+    await expect(player.getByRole('button', { name: 'Play sleep sounds' })).toBeVisible();
+
+    // Selecting a different preset intentionally starts it immediately.
+    await player.getByRole('button', { name: 'Breeze & Bamboo Chimes' }).click();
+    await expect(player.getByRole('button', { name: 'Pause sleep sounds' })).toBeVisible();
+    await page.waitForTimeout(900);
+    await player.getByRole('button', { name: 'Pause sleep sounds' }).click();
+
+    expect(pageErrors, 'audio playback and timer callbacks should not throw').toEqual([]);
   });
 
   test('natural sleep soundscapes and fire themes adjust volume in 1% increments without premium labels', async ({ page }) => {
