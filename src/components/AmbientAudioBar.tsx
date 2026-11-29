@@ -464,10 +464,12 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
                   onClick={() => handleTimerChange(m)}
                   aria-pressed={timerMinutes === m}
                   aria-label={m === 0 ? 'Turn sleep timer off' : `Set sleep timer to ${m} minutes`}
-                  className={`min-h-[36px] px-3 py-1.5 rounded-md text-[11px] font-mono cursor-pointer touch-manipulation transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:focus-visible:ring-emerald-400 ${
+                  className={`min-h-[36px] px-3 py-1.5 rounded-lg border text-[11px] font-semibold font-mono cursor-pointer touch-manipulation transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:focus-visible:ring-emerald-400 ${
                     timerMinutes === m
-                      ? 'bg-sky-600 text-white dark:bg-emerald-500 dark:text-slate-950 font-bold shadow-sm ring-1 ring-sky-700/20 dark:ring-emerald-300/30'
-                      : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
+                      ? m === 0
+                        ? 'bg-slate-800 text-white border-slate-800 dark:bg-white dark:text-slate-900 dark:border-white shadow-sm'
+                        : 'bg-sky-600 text-white border-sky-600 dark:bg-emerald-400 dark:text-slate-950 dark:border-emerald-400 shadow-sm'
+                      : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:border-white/10 dark:hover:bg-slate-800'
                   }`}>
                   {m === 0 ? 'Off' : `${m} min`}
                 </button>
