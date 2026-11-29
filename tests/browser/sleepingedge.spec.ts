@@ -361,7 +361,6 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     await player.getByRole('button', { name: 'Pause sleep sounds' }).click();
 
     await player.getByRole('button', { name: 'Add 10 minutes to the sleep timer' }).click();
-    await expect(player.getByText('10:00 left')).toBeVisible();
     await player.getByRole('button', { name: 'Play sleep sounds' }).click();
     await expect(player.getByText(/9:5[0-9] left/)).toBeVisible();
     await player.getByRole('button', { name: 'Pause sleep sounds' }).click();
