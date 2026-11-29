@@ -601,6 +601,11 @@ test.describe('optional Google Analytics consent', () => {
     await expect.poll(() => page.evaluate(() =>
       localStorage.getItem('sleepingedge_analytics_consent_v1')
     )).toBe('rejected');
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('sleepingedge:analytics', {
+      detail: { eventName: 'sound_play' }
+    })));
+    const rejectedEvents = await page.evaluate(() => ((window as any).dataLayer || []).filter((entry: any) => entry[0] === 'event').length);
+    expect(rejectedEvents, 'Interaction events must not be sent after rejection').toBe(0);
     expect(googleTagRequests, 'Rejecting must not load Google Analytics').toBe(0);
 
     await page.getByRole('button', { name: 'Analytics preferences' }).click();
@@ -608,6 +613,12 @@ test.describe('optional Google Analytics consent', () => {
     await page.getByRole('button', { name: 'Accept optional analytics' }).click();
     await expect.poll(() => googleTagRequests).toBe(1);
     await expect.poll(() => page.evaluate(() => (window as any).__sleepingEdgeFakeGoogleTagLoaded)).toBe(true);
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('sleepingedge:analytics', {
+      detail: { eventName: 'sound_play' }
+    })));
+    const sentEvents = await page.evaluate(() => ((window as any).dataLayer || []).filter((entry: any) => entry[0] === 'event'));
+    expect(sentEvents.some((entry: any) => entry[1] === 'sound_play')).toBe(true);
+    expect(sentEvents.some((entry: any) => entry.length > 2)).toBe(false);
 
     const granted = await page.evaluate(() => {
       const entries = ((window as any).dataLayer || []).filter((entry: any) =>
