@@ -59,7 +59,6 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
   const [announcement, setAnnouncement] = useState<string>('');
 
   useEffect(() => {
-    sleepAudio.setAutoOff(45);
     const syncFromEngine = () => {
       const state = sleepAudio.getState();
       setLoadingSounds(state.loadingSounds);
@@ -459,7 +458,20 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
             </div>
             <div className="flex flex-wrap gap-1.5">
               {[15, 30, 45, 60, 90, 120, 180, 240, 360, 0].map((m) => (
-                <button key={m} type="button" onClick={() => handleTimerChange(m)} aria-pressed={timerMinutes === m} className="min-h-[30px] px-2.5 py-1 rounded-md text-[10px] font-mono bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300">
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => handleTimerChange(m)}
+                  aria-pressed={timerMinutes === m}
+                  title={m === 0 ? 'Turn sleep timer off' : `Set sleep timer to ${m} minutes`}
+                  className={`min-h-[36px] px-3 py-1.5 rounded-lg border text-[11px] font-semibold font-mono cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:focus-visible:ring-emerald-400 ${
+                    timerMinutes === m
+                      ? m === 0
+                        ? 'bg-slate-800 text-white border-slate-800 dark:bg-white dark:text-slate-900 dark:border-white shadow-sm'
+                        : 'bg-sky-600 text-white border-sky-600 dark:bg-emerald-400 dark:text-slate-950 dark:border-emerald-400 shadow-sm'
+                      : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:border-white/10 dark:hover:bg-slate-800'
+                  }`}
+                >
                   {m === 0 ? 'Off' : `${m} min`}
                 </button>
               ))}
