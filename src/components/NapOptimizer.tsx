@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { trackSleepingEdgeEvent } from '../utils/analytics';
 import { AlertTriangle, Copy, Check, Clock } from 'lucide-react';
 import { calculateNapOptions, NapOption, formatTimeDisplay } from '../utils/sleepScience';
 
@@ -27,6 +28,7 @@ export const NapOptimizer: React.FC<NapOptimizerProps> = ({
   const isLateAfternoon = currentHour >= 16;
 
   const handleCopy = (nap: NapOption) => {
+    trackSleepingEdgeEvent('nap_alarm_copied');
     const text = `SleepingEdge Nap: Wake at ${nap.wakeTimeStr} (${nap.name} · ${nap.durationMinutes} min).`;
     navigator.clipboard.writeText(text);
     setCopiedId(nap.id);
