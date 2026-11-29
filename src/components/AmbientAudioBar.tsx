@@ -47,6 +47,7 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
 }) => {
   const [volume, setVolume] = useState<number>(0.05);
   const [timerMinutes, setTimerMinutes] = useState<number>(45);
+  const [customTimerInput, setCustomTimerInput] = useState<string>('120');
   const [isMinimized, setIsMinimized] = useState<boolean>(false);
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<'all' | 'soundscapes' | 'noise'>('all');
   const [mixLayers, setMixLayers] = useState<ActiveLayerInfo[]>(() => [
@@ -63,6 +64,7 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
       const state = sleepAudio.getState();
       setLoadingSounds(state.loadingSounds);
       setRemainingSeconds(state.remainingSeconds);
+      setTimerMinutes(state.autoOffMinutes);
       if (state.isPlaying && state.activeLayers.length > 0) {
         setMixLayers(state.activeLayers);
       }
@@ -178,10 +180,30 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
   };
 
   const handleTimerChange = (min: number) => {
+    const safeMinutes = Math.max(0, Math.min(720, Math.round(min)));
     trackSleepingEdgeEvent('sound_timer_changed');
-    setTimerMinutes(min);
-    sleepAudio.setAutoOff(min);
-    setAnnouncement(min === 0 ? 'Auto-off timer turned off' : `Auto-off timer set to ${min} minutes`);
+    setTimerMinutes(safeMinutes);
+    sleepAudio.setAutoOff(safeMinutes);
+    setAnnouncement(safeMinutes === 0 ? 'Auto-off timer turned off' : `Auto-off timer set to ${safeMinutes} minutes`);
+  };
+
+  const handleExtendTimer = () => {
+    sleepAudio.extendAutoOff(10);
+    const state = sleepAudio.getState();
+    setTimerMinutes(state.autoOffMinutes);
+    setRemainingSeconds(state.remainingSeconds);
+    trackSleepingEdgeEvent('sound_timer_changed');
+    setAnnouncement('Added 10 minutes to the sleep sound timer');
+  };
+
+  const handleCustomTimer = () => {
+    const minutes = Number(customTimerInput);
+    if (!Number.isFinite(minutes) || minutes < 1 || minutes > 720) {
+      setAnnouncement('Enter a timer between 1 and 720 minutes');
+      return;
+    }
+    handleTimerChange(minutes);
+    setAnnouncement(`Custom sleep timer set to ${Math.round(minutes)} minutes`);
   };
 
   const handleMasterToggle = () => {
@@ -423,35 +445,34 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
             </span>
           </div>
 
-          {/* Auto-off Sleep Timer */}
-          <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-white/5 gap-1">
-            <div className="flex items-center gap-1.5 shrink-0">
-              <Timer className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300" />
-              <span>Auto-off Timer:</span>
-              {countdownText && (
-                <span className="font-mono text-[10px] text-sky-700 dark:text-emerald-400 font-semibold">
-                  {countdownText}
-                </span>
-              )}
+          {/* Simple sleep timer controls */}
+          <div className="pt-2 border-t border-slate-200 dark:border-white/5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <Timer className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300 shrink-0" />
+                <span className="font-semibold text-slate-800 dark:text-slate-200">Sleep timer</span>
+                {countdownText && <span className="font-mono text-[11px] text-sky-700 dark:text-emerald-400 font-bold">{countdownText} left</span>}
+              </div>
+              <button type="button" onClick={handleExtendTimer} className="inline-flex items-center justify-center gap-1 min-h-[36px] px-3 rounded-lg bg-sky-600 text-white dark:bg-emerald-500 dark:text-slate-950 font-bold text-[11px] shadow-sm" aria-label="Add 10 minutes to the sleep timer">
+                <Plus className="w-3.5 h-3.5" /> +10 min
+              </button>
             </div>
-            <div className="flex flex-wrap justify-end gap-1">
-              {[15, 30, 45, 60, 90, 0].map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => handleTimerChange(m)}
-                  className={`px-1.5 py-0.5 rounded text-[10px] font-mono cursor-pointer transition-colors ${
-                    timerMinutes === m
-                      ? 'bg-sky-600 text-white dark:bg-emerald-500 dark:text-slate-950 font-bold'
-                      : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  {m === 0 ? 'Off' : `${m}m`}
+            <div className="flex flex-wrap gap-1.5">
+              {[15, 30, 45, 60, 90, 120, 180, 240, 360, 0].map((m) => (
+                <button key={m} type="button" onClick={() => handleTimerChange(m)} aria-pressed={timerMinutes === m} className="min-h-[30px] px-2.5 py-1 rounded-md text-[10px] font-mono bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300">
+                  {m === 0 ? 'Off' : `${m} min`}
                 </button>
               ))}
             </div>
+            <div className="flex items-end gap-2">
+              <label className="flex-1 min-w-0 text-[10px] text-slate-600 dark:text-slate-400">
+                Custom time (1–720 minutes)
+                <input type="number" inputMode="numeric" min="1" max="720" step="1" value={customTimerInput} onChange={(event) => setCustomTimerInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') handleCustomTimer(); }} aria-label="Custom sleep timer in minutes" className="mt-1 w-full min-h-[36px] rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900 px-2.5 text-xs text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-sky-500 dark:focus:ring-emerald-400" />
+              </label>
+              <button type="button" onClick={handleCustomTimer} className="min-h-[36px] px-3 rounded-lg border border-slate-300 dark:border-white/15 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-[11px] font-semibold">Set timer</button>
+            </div>
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">Choose a preset, set your own time, or add 10 minutes while listening.</p>
           </div>
-
           {/* Subtle safe volume disclosure */}
           <div className="pt-1 border-t border-slate-200/60 dark:border-white/5">
             <button
