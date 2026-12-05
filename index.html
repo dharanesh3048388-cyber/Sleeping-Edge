@@ -80,7 +80,13 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Loaded without blocking the first paint. As a plain stylesheet this sat on the
+         critical path: nothing rendered until a third-party host answered, which on a
+         slow connection was most of the time to first paint. media="print" keeps it off
+         that path and the onload handler promotes it once it arrives. Weight 300 is no
+         longer requested because nothing uses it. -->
+    <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" /></noscript>
   </head>
   <body class="bg-slate-50 dark:bg-[#07090e] text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-sky-500/30 dark:selection:bg-emerald-500/30">
     <div id="root"></div>

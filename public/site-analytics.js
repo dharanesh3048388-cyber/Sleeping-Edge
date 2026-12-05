@@ -225,8 +225,11 @@
         'font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'
       ].join(';');
       description.style.cssText = 'margin:0 0 10px;color:' + palette.muted;
+      // inline-flex + min-height so the link clears a 24px target (WCAG 2.5.8);
+      // it rendered 17px tall as plain inline text.
       privacy.style.cssText =
-        'color:' + palette.link + ';text-decoration:underline;text-underline-offset:3px';
+        'display:inline-flex;align-items:center;min-height:24px;color:' + palette.link +
+        ';text-decoration:underline;text-underline-offset:3px';
       close.style.cssText =
         'min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid ' +
         palette.control + ';background:transparent;color:' + palette.quiet +

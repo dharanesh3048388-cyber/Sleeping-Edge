@@ -52,7 +52,7 @@ export const Footer: React.FC = () => {
           </div>
           <nav aria-label="Legal and information" className="flex flex-wrap gap-x-5 gap-y-3 border-t border-slate-200/70 dark:border-white/10 pt-5">
             {informationLinks.map((item) => (
-              <a key={item.path} href={`${import.meta.env.BASE_URL}${item.path}`} className="underline underline-offset-4 hover:text-slate-950 dark:hover:text-white">
+              <a key={item.path} href={`${import.meta.env.BASE_URL}${item.path}`} className="inline-flex items-center min-h-[24px] underline underline-offset-4 hover:text-slate-950 dark:hover:text-white">
                 {item.label}
               </a>
             ))}

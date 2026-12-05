@@ -21,3 +21,20 @@
 main h3{font-size:1.02rem;margin:1.25rem 0 .35rem}
 main ul,main ol{padding-left:1.4rem}
 main li{padding:.12rem 0}
+
+/* A 34-character contact address is a single unbreakable token, which pushed the
+   privacy and contact pages into horizontal scrolling at a 320px viewport. */
+body{overflow-wrap:break-word}
+.sound-cta{max-width:100%}
+
+/* WCAG 2.5.8 target size: these links rendered 16px tall, which is a poor target
+   for someone reading on a phone in the dark. Spacing is unchanged; only the
+   hit area grows. */
+nav a,footer a{display:inline-flex;align-items:center;min-height:24px}
+/* Card headings and their call-to-action links are navigation, not prose, so they
+   get a real target too. Links sitting inline inside a sentence are left alone:
+   WCAG 2.5.8 exempts those, and padding them would break the text flow. */
+.tool-grid h2 a,.tool-grid article>a,.sound-grid h3 a,.sound-grid article>a,.sound-cta,.breadcrumbs a{display:inline-flex;align-items:center;min-height:24px}
+/* A list item whose entire content is a link is a navigation target, not prose,
+   so the inline exemption does not apply to it. */
+li>a:only-child{display:inline-flex;align-items:center;min-height:24px}
