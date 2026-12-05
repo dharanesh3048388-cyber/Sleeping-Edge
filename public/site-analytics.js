@@ -95,12 +95,49 @@
     document.head.appendChild(tag);
   }
 
+  let themeWatcher = null;
+
   function removeBanner() {
+    if (themeWatcher) {
+      themeWatcher.disconnect();
+      themeWatcher = null;
+    }
     if (banner) {
       banner.remove();
       banner = null;
     }
   }
+
+  // The 19 static pages pin color-scheme:dark in site-info.css and have no
+  // toggle, so the banner stays dark there. The home page is rendered by the
+  // app, which flips a .dark class on <html>, and the banner used to ignore it
+  // entirely: a hard-coded dark panel sat over the light theme.
+  function isDarkTheme() {
+    const root = document.documentElement;
+    if (root.classList.contains('dark')) return true;
+    try {
+      const scheme = window.getComputedStyle(root).colorScheme || '';
+      return scheme.indexOf('dark') !== -1 && scheme.indexOf('light') === -1;
+    } catch (error) {
+      return true;
+    }
+  }
+
+  // Both palettes clear WCAG AA against their own surface.
+  const PALETTES = {
+    dark: {
+      surface: '#101827', text: '#f8fafc', muted: '#d1d5db', link: '#a7f3d0',
+      edge: 'rgba(148,163,184,.45)', control: '#64748b', accept: '#065f46',
+      reject: '#1e293b', onAccent: '#fff', quiet: '#e2e8f0',
+      shadow: '0 16px 48px rgba(0,0,0,.35)'
+    },
+    light: {
+      surface: '#ffffff', text: '#0f172a', muted: '#334155', link: '#0369a1',
+      edge: 'rgba(15,23,42,.18)', control: '#94a3b8', accept: '#047857',
+      reject: '#1e293b', onAccent: '#fff', quiet: '#334155',
+      shadow: '0 16px 48px rgba(2,12,27,.18)'
+    }
+  };
 
   function applyChoice(choice) {
     saveChoice(choice);
@@ -112,20 +149,24 @@
     removeBanner();
   }
 
-  function makeButton(label, choice, primary) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = label;
+  function paintButton(button, primary, palette) {
     button.style.cssText = [
       'min-height:40px',
       'padding:9px 14px',
       'border-radius:10px',
-      'border:1px solid #64748b',
-      'background:' + (primary ? '#065f46' : '#1e293b'),
-      'color:#fff',
+      'border:1px solid ' + palette.control,
+      'background:' + (primary ? palette.accept : palette.reject),
+      'color:' + palette.onAccent,
       'font:600 13px system-ui,sans-serif',
       'cursor:pointer'
     ].join(';');
+  }
+
+  function makeButton(label, choice, primary) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.dataset.primary = primary ? '1' : '';
     button.addEventListener('click', () => applyChoice(choice));
     return button;
   }
@@ -138,23 +179,6 @@
     banner.setAttribute('role', 'dialog');
     banner.setAttribute('aria-modal', 'false');
     banner.setAttribute('aria-labelledby', 'sleepingedge-consent-title');
-    banner.style.cssText = [
-      'position:fixed',
-      'z-index:9999',
-      'left:16px',
-      'right:16px',
-      'bottom:16px',
-      'max-width:760px',
-      'margin:0 auto',
-      'padding:18px',
-      'border:1px solid rgba(148,163,184,.45)',
-      'border-radius:16px',
-      'background:#101827',
-      'color:#f8fafc',
-      'box-shadow:0 16px 48px rgba(0,0,0,.35)',
-      'font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'
-    ].join(';');
-
     const heading = document.createElement('strong');
     heading.id = 'sleepingedge-consent-title';
     heading.textContent = 'Your privacy choices';
@@ -162,13 +186,11 @@
 
     const description = document.createElement('p');
     description.textContent = 'With your permission, SleepingEdge uses Google Analytics to count page visits and understand which pages are useful. Analytics is optional and is not loaded unless you accept. Calculator inputs and results are never sent. Advertising measurement and personalised advertising remain disabled.';
-    description.style.cssText = 'margin:0 0 10px;color:#d1d5db';
 
     const privacy = document.createElement('a');
     privacy.href = privacyUrl;
     privacy.textContent = 'Read the Privacy Policy';
     privacy.rel = 'noopener';
-    privacy.style.cssText = 'color:#a7f3d0;text-decoration:underline;text-underline-offset:3px';
 
     const actions = document.createElement('div');
     actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:12px';
@@ -181,9 +203,49 @@
     const close = document.createElement('button');
     close.type = 'button';
     close.textContent = 'Close';
-    close.style.cssText = 'min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid #64748b;background:transparent;color:#e2e8f0;font:600 13px system-ui;cursor:pointer';
     close.addEventListener('click', removeBanner);
     actions.append(close);
+
+    function paint() {
+      const palette = PALETTES[isDarkTheme() ? 'dark' : 'light'];
+      banner.style.cssText = [
+        'position:fixed',
+        'z-index:9999',
+        'left:16px',
+        'right:16px',
+        'bottom:16px',
+        'max-width:760px',
+        'margin:0 auto',
+        'padding:18px',
+        'border:1px solid ' + palette.edge,
+        'border-radius:16px',
+        'background:' + palette.surface,
+        'color:' + palette.text,
+        'box-shadow:' + palette.shadow,
+        'font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'
+      ].join(';');
+      description.style.cssText = 'margin:0 0 10px;color:' + palette.muted;
+      privacy.style.cssText =
+        'color:' + palette.link + ';text-decoration:underline;text-underline-offset:3px';
+      close.style.cssText =
+        'min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid ' +
+        palette.control + ';background:transparent;color:' + palette.quiet +
+        ';font:600 13px system-ui;cursor:pointer';
+      actions.querySelectorAll('button').forEach((button) => {
+        if (button !== close) paintButton(button, button.dataset.primary === '1', palette);
+      });
+    }
+
+    paint();
+
+    // Repaint if the reader flips the theme while the banner is open.
+    if (typeof MutationObserver === 'function') {
+      themeWatcher = new MutationObserver(paint);
+      themeWatcher.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style']
+      });
+    }
 
     banner.append(heading, description, privacy, actions);
     document.body.appendChild(banner);
