@@ -49,10 +49,10 @@ test.describe('SleepingEdge production app', () => {
     await page.getByRole('button', { name: 'Save Preferences' }).click();
 
     await expect(page.getByLabel('Bed hour')).toHaveValue('11');
-    await expect(page.getByRole('button', { name: 'PM', exact: true })).toHaveClass(/bg-sky-600/);
+    await expect(page.getByRole('button', { name: 'PM', exact: true })).toHaveClass(/bg-sky-700/);
     await page.getByRole('button', { name: /I need to wake up at/ }).click();
     await expect(page.getByLabel('Wake hour')).toHaveValue('7');
-    await expect(page.getByRole('button', { name: 'AM', exact: true })).toHaveClass(/bg-sky-600/);
+    await expect(page.getByRole('button', { name: 'AM', exact: true })).toHaveClass(/bg-sky-700/);
   });
 
   test('fixed header stays visible and its spacer prevents content overlap on mobile and desktop', async ({ page }) => {
@@ -324,7 +324,7 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     const sixty = player.getByRole('button', { name: 'Set sleep timer to 60 minutes' });
     await sixty.click();
     await expect(sixty).toHaveAttribute('aria-pressed', 'true');
-    await expect(sixty).toHaveClass(/bg-sky-600/);
+    await expect(sixty).toHaveClass(/bg-sky-700/);
     await player.getByRole('button', { name: 'Play sleep sounds' }).click();
     await expect(player.getByText(/59:5[0-9] left/)).toBeVisible();
     await player.getByRole('button', { name: 'Pause sleep sounds' }).click();

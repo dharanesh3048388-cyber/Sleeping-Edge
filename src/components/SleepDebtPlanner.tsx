@@ -94,7 +94,7 @@ export const SleepDebtPlanner: React.FC = () => {
             onClick={() => { trackSleepingEdgeEvent('sleep_debt_tool_opened'); setActiveTab('debt'); }}
             className={`flex-1 px-4 sm:px-5 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer min-h-[38px] ${
               activeTab === 'debt'
-                ? 'bg-sky-600 text-white shadow-sm dark:bg-emerald-500 dark:text-slate-950 font-bold'
+                ? 'bg-sky-700 text-white shadow-sm dark:bg-emerald-500 dark:text-slate-950 font-bold'
                 : 'text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
             }`}
           >
@@ -105,7 +105,7 @@ export const SleepDebtPlanner: React.FC = () => {
             onClick={() => setActiveTab('chronotype')}
             className={`flex-1 px-4 sm:px-5 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer min-h-[38px] ${
               activeTab === 'chronotype'
-                ? 'bg-sky-600 text-white shadow-sm dark:bg-emerald-500 dark:text-slate-950 font-bold'
+                ? 'bg-sky-700 text-white shadow-sm dark:bg-emerald-500 dark:text-slate-950 font-bold'
                 : 'text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
             }`}
           >
@@ -123,10 +123,10 @@ export const SleepDebtPlanner: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Weekly Sleep Log</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Adjust hours slept for each night this past week</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">Adjust hours slept for each night this past week</p>
                 </div>
                 <div className="flex items-center gap-2 text-xs font-mono">
-                  <span className="text-slate-500 dark:text-slate-400">Daily Target:</span>
+                  <span className="text-slate-600 dark:text-slate-400">Daily Target:</span>
                   <select
                     value={targetHours}
                     aria-label="Daily sleep target, in hours"
@@ -163,7 +163,7 @@ export const SleepDebtPlanner: React.FC = () => {
                       <span className="w-14 font-mono text-right text-slate-900 dark:text-white font-bold">{hours}h</span>
                       <span
                         className={`w-14 text-right font-mono text-[11px] font-semibold ${
-                          diff >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+                          diff >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
                         }`}
                       >
                         {diff >= 0 ? `+${diff.toFixed(1)}h` : `${diff.toFixed(1)}h`}
@@ -177,7 +177,7 @@ export const SleepDebtPlanner: React.FC = () => {
             {/* Right 5 cols: Debt Telemetry */}
             <div className="lg:col-span-5 bg-slate-50/95 dark:bg-slate-950/70 border border-slate-200/90 dark:border-white/15 rounded-xl p-5 flex flex-col justify-between h-full shadow-sm">
               <div>
-                <div className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-1">
+                <div className="text-xs uppercase tracking-wider text-slate-600 dark:text-slate-400 font-semibold mb-1">
                   Weekly Difference from Target
                 </div>
                 <div className="text-4xl sm:text-5xl font-mono font-bold text-slate-900 dark:text-white tracking-tight tabular-nums mb-1">
@@ -194,7 +194,7 @@ export const SleepDebtPlanner: React.FC = () => {
                 {/* Science Recovery Protocol */}
                 <div className="p-4 rounded-xl bg-sky-50/90 dark:bg-slate-900/60 border border-sky-200/80 dark:border-white/10 mb-4 shadow-xs">
                   <div className="flex items-center gap-2 text-xs font-semibold text-sky-800 dark:text-emerald-300 mb-2">
-                    <BatteryCharging className="w-4 h-4 text-sky-600 dark:text-emerald-400" />
+                    <BatteryCharging className="w-4 h-4 text-sky-700 dark:text-emerald-400" />
                     <span>How to interpret this estimate</span>
                   </div>
                   <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -205,7 +205,7 @@ export const SleepDebtPlanner: React.FC = () => {
 
               </div>
 
-              <div className="pt-4 border-t border-slate-200 dark:border-white/10 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              <div className="pt-4 border-t border-slate-200 dark:border-white/10 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
                 If you have ongoing daytime sleepiness or difficulty sleeping, consider discussing it with a healthcare professional.
               </div>
             </div>
@@ -227,19 +227,19 @@ export const SleepDebtPlanner: React.FC = () => {
                   onClick={() => setSelectedChronotype(type)}
                   className={`p-3 sm:p-4 rounded-xl border text-left transition-all cursor-pointer shadow-xs ${
                     isSelected
-                      ? 'bg-sky-600 text-white font-semibold border-sky-500 shadow-md ring-1 ring-sky-400/40 dark:bg-emerald-500/15 dark:border-emerald-400 dark:text-white dark:ring-emerald-400/30'
+                      ? 'bg-sky-700 text-white font-semibold border-sky-500 shadow-md ring-1 ring-sky-400/40 dark:bg-emerald-500/15 dark:border-emerald-400 dark:text-white dark:ring-emerald-400/30'
                       : 'bg-slate-100/80 border-slate-200/90 text-slate-700 hover:border-slate-300 hover:text-slate-950 dark:bg-slate-900/60 dark:border-white/10 dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white'
                   }`}
                 >
                   <div
                     className={`text-xs font-bold uppercase tracking-wider mb-1 ${
-                      isSelected ? 'text-sky-100 dark:text-emerald-400' : 'text-sky-700 dark:text-emerald-400'
+                      isSelected ? 'text-white dark:text-emerald-400' : 'text-sky-700 dark:text-emerald-400'
                     }`}
                   >
                     {type}
                   </div>
                   <div className="text-sm font-semibold mb-1">{p.name.split(' ')[0]}</div>
-                  <div className={`text-[11px] ${isSelected ? 'text-sky-100 dark:text-slate-400' : 'text-slate-500 dark:text-slate-400'}`}>{p.pattern}</div>
+                  <div className={`text-[11px] ${isSelected ? 'text-white dark:text-slate-400' : 'text-slate-600 dark:text-slate-400'}`}>{p.pattern}</div>
                 </button>
               );
             })}
@@ -269,7 +269,7 @@ export const SleepDebtPlanner: React.FC = () => {
 
                   <div className="flex items-center justify-between p-3 rounded-lg bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/5">
                     <span className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
-                      <Brain className="w-4 h-4 text-sky-600 dark:text-emerald-400" />
+                      <Brain className="w-4 h-4 text-sky-700 dark:text-emerald-400" />
                       <span>Alertness pattern</span>
                     </span>
                     <span className="text-slate-900 dark:text-white font-bold">

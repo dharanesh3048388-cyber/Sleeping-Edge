@@ -68,7 +68,7 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
           {/* Left Column: Preset selection and dose slider */}
           <div className="lg:col-span-7 space-y-6">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
                 1. Select Beverage or Dose
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -81,14 +81,14 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
                       onClick={() => handleSelectPreset(b.id)}
                       className={`p-2.5 rounded-lg border text-left text-xs transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-sky-600 text-white font-semibold border-sky-500 shadow-sm dark:bg-emerald-500/15 dark:border-emerald-400 dark:text-white'
+                          ? 'bg-sky-700 text-white font-semibold border-sky-500 shadow-sm dark:bg-emerald-500/15 dark:border-emerald-400 dark:text-white'
                           : 'bg-slate-100/80 text-slate-700 border-slate-200/90 hover:bg-slate-200 hover:text-slate-950 dark:bg-slate-900/60 dark:border-white/10 dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white'
                       }`}
                     >
                       <div className="font-semibold">{b.name}</div>
                       <div
                         className={`text-[11px] font-mono mt-0.5 ${
-                          isSelected ? 'text-sky-100 dark:text-slate-400' : 'text-slate-500 dark:text-slate-400'
+                          isSelected ? 'text-white dark:text-slate-400' : 'text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         {b.defaultMg} mg
@@ -119,7 +119,7 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
                 }}
                 className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-600 dark:accent-emerald-400"
               />
-              <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-1">
+              <div className="flex justify-between text-[10px] text-slate-600 dark:text-slate-400 font-mono mt-1">
                 <span>20 mg (Tea)</span>
                 <span>200 mg (Cold Brew)</span>
                 <span>400 mg (FDA reference for most healthy adults)</span>
@@ -129,7 +129,7 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
             {/* Timing Inputs */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-2 border-t border-slate-200 dark:border-white/10">
               <div>
-                <label htmlFor="caffeine-bed-hour" className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                <label htmlFor="caffeine-bed-hour" className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
                   Your Target Bedtime
                 </label>
                 <select
@@ -151,7 +151,7 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
               </div>
 
               <div>
-                <label htmlFor="caffeine-intake-hour" className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                <label htmlFor="caffeine-intake-hour" className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
                   Intake / Last Cup Time
                 </label>
                 <select
@@ -180,7 +180,7 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
                 onClick={() => setShowAdvanced(!showAdvanced)}
                 className="inline-flex items-center gap-1.5 min-h-[24px] py-1 text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer font-medium"
               >
-                <Sliders className="w-3.5 h-3.5 text-sky-600 dark:text-emerald-400" />
+                <Sliders className="w-3.5 h-3.5 text-sky-700 dark:text-emerald-400" />
                 <span>Adjust Individual Metabolism ({halfLife}h half-life)</span>
               </button>
 
@@ -201,7 +201,7 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
                     onChange={(e) => setHalfLife(Number(e.target.value))}
                     className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-600 dark:accent-emerald-400"
                   />
-                  <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                  <div className="flex justify-between text-[10px] text-slate-600 dark:text-slate-400 font-mono">
                     <span>4.0h (Shorter assumption)</span>
                     <span>5.5h (Default assumption)</span>
                     <span>8.0h (Longer assumption)</span>
@@ -214,7 +214,7 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
           {/* Right Column: Clearance Telemetry Card */}
           <div className="lg:col-span-5 bg-slate-50/95 dark:bg-slate-950/70 border border-slate-200/90 dark:border-white/15 rounded-xl p-5 flex flex-col justify-between h-full shadow-sm">
             <div>
-              <div className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-1">
+              <div className="text-xs uppercase tracking-wider text-slate-600 dark:text-slate-400 font-semibold mb-1">
                 Estimated Cutoff for 25 mg Reference
               </div>
               <div className="text-3xl sm:text-4xl font-mono font-bold text-slate-900 dark:text-white tracking-tight tabular-nums mb-1">
@@ -233,12 +233,12 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
 
                 {cutoffResult.isBelowIllustrativeReference ? (
                   <div className="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-300 font-medium">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <span>Below the illustrative reference; sleep effects can still occur.</span>
                   </div>
                 ) : (
                   <div className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-300 font-medium">
-                    <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                    <AlertCircle className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
                     <span>Above the illustrative reference; individual sleep effects cannot be predicted.</span>
                   </div>
                 )}
@@ -261,7 +261,7 @@ export const CaffeineCutoff: React.FC<CaffeineCutoffProps> = ({ is24Hour }) => {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-200 dark:border-white/10 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            <div className="pt-4 border-t border-slate-200 dark:border-white/10 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
               Tiredness builds up naturally during the day. Caffeine temporarily blocks your brain's tiredness receptors rather than providing real energy.
             </div>
           </div>
