@@ -257,7 +257,7 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
           <button
             type="button"
             onClick={() => setIsMinimized(!isMinimized)}
-            className="min-w-[34px] min-h-[34px] flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            className="min-w-[34px] min-h-[34px] flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
             title={isMinimized ? 'Expand controls' : 'Minimize player'}
             aria-label={isMinimized ? 'Expand player' : 'Minimize player'}
           >
@@ -275,7 +275,7 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[34px] min-h-[34px] flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            className="min-w-[34px] min-h-[34px] flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
             title="Close sleep sounds player"
             aria-label="Close sleep sounds player"
           >
@@ -312,7 +312,7 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
           {/* Layer balance controls (shown only when combining 2+ sounds) */}
           {mixLayers.length > 1 && (
             <div className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-900/40 p-2 space-y-1.5">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Active Mix Layers
               </div>
               {mixLayers.map((layer) => {
@@ -369,7 +369,7 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
               onClick={() => setActiveCategoryFilter('soundscapes')}
               className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
                 activeCategoryFilter === 'soundscapes'
-                  ? 'bg-sky-600 text-white dark:bg-emerald-500 dark:text-slate-950 font-bold shadow-xs'
+                  ? 'bg-sky-700 text-white dark:bg-emerald-500 dark:text-slate-950 font-bold shadow-xs'
                   : 'bg-slate-100 text-slate-600 hover:text-slate-900 dark:bg-slate-900 dark:text-slate-400 hover:dark:text-white'
               }`}
             >
@@ -380,7 +380,7 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
               onClick={() => setActiveCategoryFilter('noise')}
               className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
                 activeCategoryFilter === 'noise'
-                  ? 'bg-sky-600 text-white dark:bg-emerald-500 dark:text-slate-950 font-bold shadow-xs'
+                  ? 'bg-sky-700 text-white dark:bg-emerald-500 dark:text-slate-950 font-bold shadow-xs'
                   : 'bg-slate-100 text-slate-600 hover:text-slate-900 dark:bg-slate-900 dark:text-slate-400 hover:dark:text-white'
               }`}
             >
@@ -398,7 +398,7 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
                   key={p.id}
                   className={`flex items-stretch rounded-lg border transition-all overflow-hidden ${
                     isInMix || isFocused
-                      ? 'bg-sky-600 text-white border-sky-500 shadow-sm dark:bg-emerald-500/25 dark:border-emerald-400 dark:text-white'
+                      ? 'bg-sky-700 text-white border-sky-500 shadow-sm dark:bg-emerald-500/25 dark:border-emerald-400 dark:text-white'
                       : 'bg-slate-100/70 dark:bg-slate-900/60 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60'
                   }`}
                 >
@@ -452,7 +452,7 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
                 <span className="font-semibold text-slate-800 dark:text-slate-200">Sleep timer</span>
                 {countdownText && <span className="font-mono text-[11px] text-sky-700 dark:text-emerald-400 font-bold">{countdownText} left</span>}
               </div>
-              <button type="button" onClick={handleExtendTimer} className="inline-flex items-center justify-center gap-1 min-h-[36px] px-3 rounded-lg bg-sky-600 text-white dark:bg-emerald-500 dark:text-slate-950 font-bold text-[11px] shadow-sm" aria-label="Add 10 minutes to the sleep timer">
+              <button type="button" onClick={handleExtendTimer} className="inline-flex items-center justify-center gap-1 min-h-[36px] px-3 rounded-lg bg-sky-700 text-white dark:bg-emerald-500 dark:text-slate-950 font-bold text-[11px] shadow-sm" aria-label="Add 10 minutes to the sleep timer">
                 <Plus className="w-3.5 h-3.5" /> +10 min
               </button>
             </div>
@@ -468,7 +468,7 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
                     timerMinutes === m
                       ? m === 0
                         ? 'bg-slate-800 text-white border-slate-800 dark:bg-white dark:text-slate-900 dark:border-white shadow-sm'
-                        : 'bg-sky-600 text-white border-sky-600 dark:bg-emerald-400 dark:text-slate-950 dark:border-emerald-400 shadow-sm'
+                        : 'bg-sky-700 text-white border-sky-600 dark:bg-emerald-400 dark:text-slate-950 dark:border-emerald-400 shadow-sm'
                       : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:border-white/10 dark:hover:bg-slate-800'
                   }`}>
                   {m === 0 ? 'Off' : `${m} min`}
@@ -482,14 +482,14 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
               </label>
               <button type="button" onClick={handleCustomTimer} className="min-h-[36px] px-3 rounded-lg border border-slate-300 dark:border-white/15 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-[11px] font-semibold">Set timer</button>
             </div>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400">Choose a preset, set your own time, or add 10 minutes while listening.</p>
+            <p className="text-[10px] text-slate-600 dark:text-slate-400">Choose a preset, set your own time, or add 10 minutes while listening.</p>
           </div>
           {/* Subtle safe volume disclosure */}
           <div className="pt-1 border-t border-slate-200/60 dark:border-white/5">
             <button
               type="button"
               onClick={() => setShowAboutNotes((prev) => !prev)}
-              className="flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+              className="flex items-center gap-1.5 text-[10px] text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
             >
               <Info className="w-3 h-3" />
               <span>Safe volume note</span>
@@ -509,7 +509,7 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
           <span className="text-slate-800 dark:text-slate-200 font-semibold truncate">
             {mixLayers.length > 1 ? `${mixLayers.length} sounds mixed` : activeProfile.name}
           </span>
-          <span className="text-slate-500 dark:text-slate-400 font-mono">
+          <span className="text-slate-600 dark:text-slate-400 font-mono">
             {Math.round(volume * 100)}%
             {countdownText ? ` · ${countdownText}` : ''}
           </span>

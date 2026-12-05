@@ -82,12 +82,12 @@ export const SleepArchitectureSection: React.FC = () => {
                 onClick={() => setSelectedStage(s.id)}
                 className={`p-3 rounded-xl border text-left transition-all cursor-pointer shadow-xs ${
                   isSelected
-                    ? 'bg-sky-600 text-white border-sky-500 shadow-sm dark:bg-slate-800 dark:border-white/30 dark:text-white'
+                    ? 'bg-sky-700 text-white border-sky-500 shadow-sm dark:bg-slate-800 dark:border-white/30 dark:text-white'
                     : 'bg-slate-100/80 border-slate-200/90 text-slate-700 hover:text-slate-950 hover:bg-slate-200 dark:bg-slate-900/50 dark:border-white/10 dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 <div className="text-xs font-bold">{s.name.split(' (')[0]}</div>
-                <div className={`text-[11px] font-mono mt-0.5 ${isSelected ? 'text-sky-100 dark:text-slate-400' : 'text-slate-500 dark:text-slate-400'}`}>
+                <div className={`text-[11px] font-mono mt-0.5 ${isSelected ? 'text-white dark:text-slate-400' : 'text-slate-600 dark:text-slate-400'}`}>
                   {s.pattern}
                 </div>
               </button>
@@ -117,7 +117,7 @@ export const SleepArchitectureSection: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div className="p-3 rounded-lg bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-white/5 shadow-2xs">
-              <span className="text-slate-500 dark:text-slate-400 font-medium">When cut short: </span>
+              <span className="text-slate-600 dark:text-slate-400 font-medium">When cut short: </span>
               <span className="text-slate-900 dark:text-slate-200 font-normal">
                 {activeStage.id === 'rem'
                   ? 'Sleep supports mood and cognitive function, but effects vary.'
@@ -127,7 +127,7 @@ export const SleepArchitectureSection: React.FC = () => {
               </span>
             </div>
             <div className="p-3 rounded-lg bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-white/5 shadow-2xs">
-              <span className="text-slate-500 dark:text-slate-400 font-medium">Waking experience: </span>
+              <span className="text-slate-600 dark:text-slate-400 font-medium">Waking experience: </span>
               <span className="text-slate-900 dark:text-slate-200 font-normal">
                 {activeStage.id === 'n3'
                   ? 'Waking experience varies; no clock-based calculator can identify this stage.'

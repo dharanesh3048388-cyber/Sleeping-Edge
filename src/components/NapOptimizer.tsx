@@ -56,7 +56,7 @@ export const NapOptimizer: React.FC<NapOptimizerProps> = ({
       {/* Circadian Warning Banner if late */}
       {isLateAfternoon && (
         <div className="mb-6 p-4 rounded-xl bg-amber-100/90 border border-amber-300 dark:bg-amber-950/40 dark:border-amber-500/30 flex items-start gap-3 text-amber-900 dark:text-amber-200 text-xs shadow-xs">
-          <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
           <div>
             <span className="font-semibold text-amber-950 dark:text-amber-300">Late Afternoon Reminder: </span>
             It is past 4:00 PM ({formatTimeDisplay(currentTime, is24Hour)}). A late nap may make it harder to fall asleep at your usual bedtime. Consider your schedule and how naps affect you.
@@ -99,18 +99,18 @@ export const NapOptimizer: React.FC<NapOptimizerProps> = ({
                   >
                     {nap.name}
                   </span>
-                  <span className="font-mono text-slate-500 dark:text-slate-400 font-semibold">{nap.durationMinutes} min sleep</span>
+                  <span className="font-mono text-slate-600 dark:text-slate-400 font-semibold">{nap.durationMinutes} min sleep</span>
                 </div>
 
                 {/* Wake Time Readout */}
                 <div className="mb-4">
-                  <div className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-1">
+                  <div className="text-xs uppercase tracking-wider text-slate-600 dark:text-slate-400 font-semibold mb-1">
                     Set Alarm For
                   </div>
                   <div className="text-3xl sm:text-4xl font-bold font-mono text-slate-900 dark:text-white tracking-tight tabular-nums">
                     {nap.wakeTimeStr}
                   </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-1">
+                  <div className="text-xs text-slate-600 dark:text-slate-400 font-mono mt-1">
                     {nap.durationMinutes + napLatency} min total rest window
                   </div>
                 </div>
@@ -140,12 +140,12 @@ export const NapOptimizer: React.FC<NapOptimizerProps> = ({
                 >
                   {copiedId === nap.id ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                       <span className="text-emerald-700 dark:text-emerald-300 font-bold">Copied</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5 text-slate-500" />
+                      <Copy className="w-3.5 h-3.5 text-slate-600" />
                       <span>Copy Alarm</span>
                     </>
                   )}

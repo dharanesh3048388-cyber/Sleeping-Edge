@@ -128,7 +128,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
             onClick={() => { trackSleepingEdgeEvent('sleep_calculator_mode_change'); setMode('wake_at'); }}
             className={`flex-1 min-h-[42px] py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               mode === 'wake_at'
-                ? 'bg-sky-600 text-white font-bold shadow-sm dark:bg-emerald-500 dark:text-slate-950'
+                ? 'bg-sky-700 text-white font-bold shadow-sm dark:bg-emerald-500 dark:text-slate-950'
                 : 'text-slate-700 hover:text-slate-950 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/5'
             }`}
           >
@@ -141,7 +141,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
             onClick={() => { trackSleepingEdgeEvent('sleep_calculator_mode_change'); setMode('sleep_now'); }}
             className={`flex-1 min-h-[42px] py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               mode === 'sleep_now'
-                ? 'bg-sky-600 text-white font-bold shadow-sm dark:bg-emerald-500 dark:text-slate-950'
+                ? 'bg-sky-700 text-white font-bold shadow-sm dark:bg-emerald-500 dark:text-slate-950'
                 : 'text-slate-700 hover:text-slate-950 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/5'
             }`}
           >
@@ -154,7 +154,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
             onClick={() => { trackSleepingEdgeEvent('sleep_calculator_mode_change'); setMode('sleep_at'); }}
             className={`flex-1 min-h-[42px] py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               mode === 'sleep_at'
-                ? 'bg-sky-600 text-white font-bold shadow-sm dark:bg-emerald-500 dark:text-slate-950'
+                ? 'bg-sky-700 text-white font-bold shadow-sm dark:bg-emerald-500 dark:text-slate-950'
                 : 'text-slate-700 hover:text-slate-950 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/5'
             }`}
           >
@@ -166,7 +166,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
         {/* Primary Interactive Time Input Area */}
         {mode === 'wake_at' && (
           <div className="flex flex-col items-center justify-center py-2 sm:py-4 mb-6 sm:mb-8">
-            <label className="text-xs font-semibold tracking-wider uppercase text-slate-500 dark:text-slate-400 mb-2 sm:mb-3">
+            <label className="text-xs font-semibold tracking-wider uppercase text-slate-600 dark:text-slate-400 mb-2 sm:mb-3">
               Target Wake Time
             </label>
             <div className="flex items-center gap-1.5 sm:gap-3 bg-slate-50/90 dark:bg-slate-950/70 border border-slate-300/80 dark:border-white/15 px-3 py-2.5 sm:px-5 sm:py-4 rounded-2xl shadow-inner max-w-full">
@@ -211,7 +211,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                     onClick={() => setWakeHour(wakeHour % 12)}
                     className={`px-2 sm:px-3 py-1 text-xs sm:text-sm font-semibold rounded cursor-pointer transition-colors ${
                       wakeHour < 12
-                        ? 'bg-sky-600 text-white font-bold dark:bg-emerald-500 dark:text-slate-950'
+                        ? 'bg-sky-700 text-white font-bold dark:bg-emerald-500 dark:text-slate-950'
                         : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                     }`}
                   >
@@ -222,7 +222,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                     onClick={() => setWakeHour((wakeHour % 12) + 12)}
                     className={`px-2 sm:px-3 py-1 text-xs sm:text-sm font-semibold rounded cursor-pointer transition-colors ${
                       wakeHour >= 12
-                        ? 'bg-sky-600 text-white font-bold dark:bg-emerald-500 dark:text-slate-950'
+                        ? 'bg-sky-700 text-white font-bold dark:bg-emerald-500 dark:text-slate-950'
                         : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                     }`}
                   >
@@ -234,7 +234,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
 
             {/* Quick Preset Buttons */}
             <div className="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs">
-              <span className="text-slate-500 dark:text-slate-400">Quick presets:</span>
+              <span className="text-slate-600 dark:text-slate-400">Quick presets:</span>
               {[
                 { label: '6:00 AM', h: 6, m: 0 },
                 { label: '6:30 AM', h: 6, m: 30 },
@@ -274,7 +274,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
 
         {mode === 'sleep_at' && (
           <div className="flex flex-col items-center justify-center py-2 sm:py-4 mb-6 sm:mb-8">
-            <label className="text-xs font-semibold tracking-wider uppercase text-slate-500 dark:text-slate-400 mb-2 sm:mb-3">
+            <label className="text-xs font-semibold tracking-wider uppercase text-slate-600 dark:text-slate-400 mb-2 sm:mb-3">
               Planned Bedtime
             </label>
             <div className="flex items-center gap-1.5 sm:gap-3 bg-slate-50/90 dark:bg-slate-950/70 border border-slate-300/80 dark:border-white/15 px-3 py-2.5 sm:px-5 sm:py-4 rounded-2xl shadow-inner max-w-full">
@@ -316,7 +316,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                     onClick={() => setBedHour(bedHour % 12)}
                     className={`px-2 sm:px-3 py-1 text-xs sm:text-sm font-semibold rounded cursor-pointer transition-colors ${
                       bedHour < 12
-                        ? 'bg-sky-600 text-white font-bold dark:bg-emerald-500 dark:text-slate-950'
+                        ? 'bg-sky-700 text-white font-bold dark:bg-emerald-500 dark:text-slate-950'
                         : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                     }`}
                   >
@@ -327,7 +327,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                     onClick={() => setBedHour((bedHour % 12) + 12)}
                     className={`px-2 sm:px-3 py-1 text-xs sm:text-sm font-semibold rounded cursor-pointer transition-colors ${
                       bedHour >= 12
-                        ? 'bg-sky-600 text-white font-bold dark:bg-emerald-500 dark:text-slate-950'
+                        ? 'bg-sky-700 text-white font-bold dark:bg-emerald-500 dark:text-slate-950'
                         : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                     }`}
                   >
@@ -338,7 +338,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs">
-              <span className="text-slate-500 dark:text-slate-400">Quick presets:</span>
+              <span className="text-slate-600 dark:text-slate-400">Quick presets:</span>
               {[
                 { label: '10:00 PM', h: 22, m: 0 },
                 { label: '10:30 PM', h: 22, m: 30 },
@@ -373,7 +373,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                 {subPrompt}
               </p>
             </div>
-            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono">
+            <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 font-mono">
               <span>Latency: {latencyMinutes}m</span>
               <span>·</span>
               <span>Assumed interval: {cycleLength}m</span>
@@ -412,7 +412,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                     >
                       {res.label}
                     </span>
-                    <span className="font-mono text-slate-500 dark:text-slate-400 font-semibold">
+                    <span className="font-mono text-slate-600 dark:text-slate-400 font-semibold">
                       {res.cycles} cycles
                     </span>
                   </div>
@@ -423,7 +423,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                       {res.timeStr}
                     </div>
 
-                    <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono">
+                    <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 font-mono">
                       <span>{formatDurationHoursMinutes(res.sleepMinutes)} asleep</span>
                       <span aria-hidden="true">·</span>
                       <span>{formatDurationHoursMinutes(res.totalBedMinutes)} in bed</span>
@@ -445,18 +445,18 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                     >
                       {copiedIndex === index ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                          <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                           <span className="text-emerald-700 dark:text-emerald-300 font-bold">Copied</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3.5 h-3.5 text-slate-500" />
+                          <Copy className="w-3.5 h-3.5 text-slate-600" />
                           <span>Copy</span>
                         </>
                       )}
                     </button>
 
-                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-semibold">
+                    <span className="text-[11px] font-mono text-slate-600 dark:text-slate-400 font-semibold">
                       {mode === 'wake_at' ? 'Bedtime' : 'Alarm'}
                     </span>
                   </div>
@@ -473,7 +473,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
               className="flex items-center justify-between w-full text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 transition-colors py-1 cursor-pointer"
             >
               <div className="flex items-center gap-2">
-                <Info className="w-4 h-4 text-sky-600 dark:text-emerald-400" />
+                <Info className="w-4 h-4 text-sky-700 dark:text-emerald-400" />
                 <span>How the timing estimate works</span>
               </div>
               {showFormula ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -489,7 +489,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                 <p className="leading-relaxed text-slate-600 dark:text-slate-300">
                   This calculator adds or subtracts a selected interval and your estimated time to fall asleep. Sleep cycles are not fixed at 90 minutes: research describes typical cycles of roughly 80–100 minutes, with variation across the night and between people. These estimates cannot identify your sleep stage or guarantee an easier wake-up.
                 </p>
-                <div className="flex flex-wrap gap-4 text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-white/5 font-mono text-[11px]">
+                <div className="flex flex-wrap gap-4 text-slate-600 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-white/5 font-mono text-[11px]">
                   <span>1 cycle = {cycleLength} min</span>
                   <span>·</span>
                   <span>Onset latency buffer = {latencyMinutes} min</span>

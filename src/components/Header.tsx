@@ -95,7 +95,7 @@ export const Header: React.FC<HeaderProps> = ({
           className="group flex items-center text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:focus-visible:ring-emerald-400 rounded-md cursor-pointer select-none"
         >
           <span className="tracking-tight text-slate-900 dark:text-white">
-            Sleeping<span className="text-sky-600 dark:text-emerald-400 font-semibold">Edge</span>
+            Sleeping<span className="text-sky-700 dark:text-emerald-400 font-semibold">Edge</span>
           </span>
         </a>
 
@@ -163,7 +163,7 @@ export const Header: React.FC<HeaderProps> = ({
               className={`flex items-center justify-center w-7 h-7 rounded-full transition-all duration-200 ${
                 isDark
                   ? 'bg-emerald-500 text-slate-950 font-bold shadow-[0_0_10px_rgba(16,185,129,0.4)] scale-105'
-                  : 'text-slate-500 hover:text-slate-700'
+                  : 'text-slate-600 hover:text-slate-700'
               }`}
             >
               <Moon className="w-4 h-4" />
@@ -182,7 +182,7 @@ export const Header: React.FC<HeaderProps> = ({
           const Icon = item.icon;
           const className = `inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer min-h-[38px] ${
             isActive
-              ? 'bg-sky-600 text-white shadow-sm dark:bg-emerald-500 dark:text-slate-950'
+              ? 'bg-sky-700 text-white shadow-sm dark:bg-emerald-500 dark:text-slate-950'
               : 'bg-slate-100/90 text-slate-700 hover:bg-slate-200 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-white/10'
           }`;
           return (
