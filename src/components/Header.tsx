@@ -17,6 +17,7 @@ export const Header: React.FC<HeaderProps> = ({
   onNavigate,
 }) => {
   const headerRef = useRef<HTMLElement>(null);
+  const mobileNavRef = useRef<HTMLDivElement>(null);
   const [headerHeight, setHeaderHeight] = useState<number>(0);
 
   useEffect(() => {
@@ -39,12 +40,37 @@ export const Header: React.FC<HeaderProps> = ({
     }
   }, []);
 
+  // The mobile nav is a horizontal strip wider than the screen, so the active
+  // chip is frequently scrolled out of sight. Without this the highlight moves
+  // to a chip the reader cannot see and the bar looks detached from the page.
+  useEffect(() => {
+    const scroller = mobileNavRef.current;
+    if (!scroller) return;
+    const chip = scroller.querySelector<HTMLElement>(`[data-nav-id="${activeSection}"]`);
+    if (!chip) return;
+
+    // scrollIntoView is avoided deliberately: it also scrolls ancestors, which
+    // would yank the page itself while the reader is scrolling.
+    const target = chip.offsetLeft - (scroller.clientWidth - chip.offsetWidth) / 2;
+    const max = scroller.scrollWidth - scroller.clientWidth;
+    const left = Math.max(0, Math.min(target, max));
+    if (Math.abs(scroller.scrollLeft - left) < 2) return;
+
+    const reduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scroller.scrollTo({ left, behavior: reduced ? 'auto' : 'smooth' });
+  }, [activeSection]);
+
   // Each id is the real DOM id of its target, so every href below resolves to an
   // element that exists. Previously these pointed at ids nothing rendered.
+  // Listed in the order the sections actually appear on the page. Nap Optimizer
+  // sits above Caffeine Calculator in the document, so listing Caffeine second
+  // sent the reader backwards then forwards when working down the menu.
   const navItems = [
     { id: 'sleep-calculator', label: 'Sleep Calculator', icon: Bed },
-    { id: 'caffeine-calculator', label: 'Caffeine Calculator', icon: Coffee },
     { id: 'nap-optimizer', label: 'Nap Optimizer', icon: Clock },
+    { id: 'caffeine-calculator', label: 'Caffeine Calculator', icon: Coffee },
     { id: 'sleep-debt', label: 'Sleep Debt', icon: BatteryCharging },
     { id: 'sleep-stages', label: 'Sleep Stages', icon: Brain },
     { id: 'ambient-sounds', label: 'Sleep Sounds', icon: Volume2 }
@@ -54,7 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
     <>
       <header
         ref={headerRef}
-        className="fixed top-0 left-0 right-0 z-40 w-full backdrop-blur-md bg-white/90 dark:bg-[#07090e]/90 border-b border-slate-200/80 dark:border-white/10 transition-colors duration-300 shadow-sm dark:shadow-none"
+        className="fixed top-0 left-0 right-0 z-40 w-full backdrop-blur-xl bg-white/85 dark:bg-[#07090e]/80 border-b border-slate-200/80 dark:border-white/10 transition-colors duration-300 shadow-sm dark:shadow-none"
       >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Zone 1: Brand Wordmark (Tap to refresh page) */}
@@ -147,7 +173,10 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Mobile Quick-Navigation Scrollable Bar */}
-      <div className="lg:hidden px-3 py-2 border-t border-slate-200/70 dark:border-white/5 overflow-x-auto scrollbar-none flex items-center gap-1.5 touch-pan-x">
+      <div
+        ref={mobileNavRef}
+        className="lg:hidden px-3 py-2 border-t border-slate-200/70 dark:border-white/5 overflow-x-auto scrollbar-none flex items-center gap-1.5 touch-pan-x"
+      >
         {navItems.map((item) => {
           const isActive = activeSection === item.id;
           const Icon = item.icon;
@@ -160,6 +189,7 @@ export const Header: React.FC<HeaderProps> = ({
             <a
               key={item.id}
               href={`#${item.id}`}
+              data-nav-id={item.id}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate(item.id);
