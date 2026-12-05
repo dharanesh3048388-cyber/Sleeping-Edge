@@ -17,6 +17,7 @@ export const Header: React.FC<HeaderProps> = ({
   onNavigate,
 }) => {
   const headerRef = useRef<HTMLElement>(null);
+  const mobileNavRef = useRef<HTMLDivElement>(null);
   const [headerHeight, setHeaderHeight] = useState<number>(0);
 
   useEffect(() => {
@@ -38,6 +39,28 @@ export const Header: React.FC<HeaderProps> = ({
       return () => window.removeEventListener('resize', updateHeight);
     }
   }, []);
+
+  // The mobile nav is a horizontal strip wider than the screen, so the active
+  // chip is frequently scrolled out of sight. Without this the highlight moves
+  // to a chip the reader cannot see and the bar looks detached from the page.
+  useEffect(() => {
+    const scroller = mobileNavRef.current;
+    if (!scroller) return;
+    const chip = scroller.querySelector<HTMLElement>(`[data-nav-id="${activeSection}"]`);
+    if (!chip) return;
+
+    // scrollIntoView is avoided deliberately: it also scrolls ancestors, which
+    // would yank the page itself while the reader is scrolling.
+    const target = chip.offsetLeft - (scroller.clientWidth - chip.offsetWidth) / 2;
+    const max = scroller.scrollWidth - scroller.clientWidth;
+    const left = Math.max(0, Math.min(target, max));
+    if (Math.abs(scroller.scrollLeft - left) < 2) return;
+
+    const reduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scroller.scrollTo({ left, behavior: reduced ? 'auto' : 'smooth' });
+  }, [activeSection]);
 
   // Each id is the real DOM id of its target, so every href below resolves to an
   // element that exists. Previously these pointed at ids nothing rendered.
@@ -147,7 +170,10 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Mobile Quick-Navigation Scrollable Bar */}
-      <div className="lg:hidden px-3 py-2 border-t border-slate-200/70 dark:border-white/5 overflow-x-auto scrollbar-none flex items-center gap-1.5 touch-pan-x">
+      <div
+        ref={mobileNavRef}
+        className="lg:hidden px-3 py-2 border-t border-slate-200/70 dark:border-white/5 overflow-x-auto scrollbar-none flex items-center gap-1.5 touch-pan-x"
+      >
         {navItems.map((item) => {
           const isActive = activeSection === item.id;
           const Icon = item.icon;
@@ -160,6 +186,7 @@ export const Header: React.FC<HeaderProps> = ({
             <a
               key={item.id}
               href={`#${item.id}`}
+              data-nav-id={item.id}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate(item.id);

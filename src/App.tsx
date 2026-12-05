@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useLayoutEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, Suspense, lazy } from 'react';
 import { Header } from './components/Header';
 import { HeroCalculator } from './components/HeroCalculator';
 import { NapOptimizer } from './components/NapOptimizer';
@@ -94,6 +94,83 @@ export default function App() {
   });
 
   const [activeSection, setActiveSection] = useState<string>('sleep-calculator');
+
+  // While a click-driven smooth scroll is in flight the page passes through
+  // every section in between, so the spy below stands down until it settles.
+  const spyPausedUntilRef = useRef<number>(0);
+
+  // Keep the header's active item in step with what is actually on screen.
+  // Previously activeSection only changed on click, so scrolling left the
+  // header pointing at a section the reader had long since passed.
+  useEffect(() => {
+    // #ambient-sounds is deliberately absent: it is a zero-height anchor for a
+    // fixed overlay, not a region of the page that can be scrolled through.
+    const sectionIds = [
+      'sleep-calculator',
+      'caffeine-calculator',
+      'nap-optimizer',
+      'sleep-debt',
+      'sleep-stages',
+    ];
+
+    let frame = 0;
+
+    const pickSection = () => {
+      frame = 0;
+      if (Date.now() < spyPausedUntilRef.current) return;
+
+      // A quarter of the way down the viewport clears the fixed header at every
+      // breakpoint (118px tall at its tallest), so it tracks what is being read
+      // rather than what is tucked behind the bar.
+      const probe = window.innerHeight * 0.25;
+      const doc = document.documentElement;
+      const atBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 2;
+
+      // Matched on real document position, never on the order of the list
+      // above: the header's nav order and the page's visual order are not the
+      // same (Nap Optimizer sits above Caffeine Calculator on the page), so
+      // trusting list order would light the wrong item.
+      const tops: Array<{ id: string; top: number }> = [];
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el) tops.push({ id, top: el.getBoundingClientRect().top });
+      }
+      if (!tops.length) return;
+
+      // The section nearest the probe line from above is the one being read.
+      let current = '';
+      let best = -Infinity;
+      for (const { id, top } of tops) {
+        if (top <= probe && top > best) {
+          best = top;
+          current = id;
+        }
+      }
+
+      // The final section is often too short to reach the probe line, so anchor
+      // to whichever section sits lowest once the page can scroll no further.
+      if (atBottom) {
+        current = tops.reduce((a, b) => (b.top > a.top ? b : a)).id;
+      }
+
+      if (!current) return;
+      setActiveSection((prev) => (prev === current ? prev : current));
+    };
+
+    // Coalesce to one read per frame; scroll fires far more often than that.
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(pickSection);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
 
   // Sync dark class on html tag
   useEffect(() => {
@@ -211,6 +288,8 @@ export default function App() {
     }
     if (target) {
       setActiveSection(target);
+      // The deep-link scroll is deferred and smooth, so cover both.
+      spyPausedUntilRef.current = Date.now() + 2000;
       let cancelled = false;
       let highlightTimer = 0;
 
@@ -275,6 +354,8 @@ export default function App() {
 
   const handleNavigate = (section: string) => {
     setActiveSection(section);
+    // Hold the chosen item lit until the smooth scroll lands.
+    spyPausedUntilRef.current = Date.now() + 1200;
     if (section === 'ambient-sounds') {
       setIsAudioOpen(true);
       window.scrollTo(0, 0);
