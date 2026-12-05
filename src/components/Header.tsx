@@ -64,10 +64,13 @@ export const Header: React.FC<HeaderProps> = ({
 
   // Each id is the real DOM id of its target, so every href below resolves to an
   // element that exists. Previously these pointed at ids nothing rendered.
+  // Listed in the order the sections actually appear on the page. Nap Optimizer
+  // sits above Caffeine Calculator in the document, so listing Caffeine second
+  // sent the reader backwards then forwards when working down the menu.
   const navItems = [
     { id: 'sleep-calculator', label: 'Sleep Calculator', icon: Bed },
-    { id: 'caffeine-calculator', label: 'Caffeine Calculator', icon: Coffee },
     { id: 'nap-optimizer', label: 'Nap Optimizer', icon: Clock },
+    { id: 'caffeine-calculator', label: 'Caffeine Calculator', icon: Coffee },
     { id: 'sleep-debt', label: 'Sleep Debt', icon: BatteryCharging },
     { id: 'sleep-stages', label: 'Sleep Stages', icon: Brain },
     { id: 'ambient-sounds', label: 'Sleep Sounds', icon: Volume2 }
@@ -77,7 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
     <>
       <header
         ref={headerRef}
-        className="fixed top-0 left-0 right-0 z-40 w-full backdrop-blur-md bg-white/90 dark:bg-[#07090e]/90 border-b border-slate-200/80 dark:border-white/10 transition-colors duration-300 shadow-sm dark:shadow-none"
+        className="fixed top-0 left-0 right-0 z-40 w-full backdrop-blur-xl bg-white/85 dark:bg-[#07090e]/80 border-b border-slate-200/80 dark:border-white/10 transition-colors duration-300 shadow-sm dark:shadow-none"
       >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Zone 1: Brand Wordmark (Tap to refresh page) */}

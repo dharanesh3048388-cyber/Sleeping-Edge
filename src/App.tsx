@@ -107,8 +107,8 @@ export default function App() {
     // fixed overlay, not a region of the page that can be scrolled through.
     const sectionIds = [
       'sleep-calculator',
-      'caffeine-calculator',
       'nap-optimizer',
+      'caffeine-calculator',
       'sleep-debt',
       'sleep-stages',
     ];
