@@ -10,8 +10,8 @@ This is an operational checklist for the current GitHub Pages release. It is not
 - Affiliates: no affiliate programme, tracking ID or commission-generating link is active.
 - Analytics: optional GA4 code is inactive until the owner configures `GA4_MEASUREMENT_ID`. When configured, it loads only after an affirmative analytics choice. The analytics preferences control is injected into the footer by the analytics script only when GA4 is configured. A fixed allowlist of interaction events is supported (sound play/pause/selection/layer/timer actions and calculator interactions); no calculator inputs, sleep schedules, caffeine quantities, selected times, slider values or result contents are sent.
 - Calculator privacy: calculator inputs and results are not intentionally sent to a SleepingEdge application server or GA4.
-- Contact: direct visitor-initiated mailto to the owner-supplied `IndianCreativeStudios@outlook.com`; no contact form, web form, message database or paid form service.
-- Operator identity: supplied. SleepingEdge is operated by an individual, Dharanesh V, from India, contactable at IndianCreativeStudios@outlook.com. No company is registered and no business address exists, so none is published. Legal review of the policy wording, and the governing-law/forum clause, are still outstanding.
+- Contact: direct visitor-initiated mailto to the owner-supplied `hello@sleepingedge.com`; no contact form, web form, message database or paid form service.
+- Operator identity: supplied. SleepingEdge is operated by an individual, Dharanesh V, from India, contactable at hello@sleepingedge.com. No company is registered and no business address exists, so none is published. Legal review of the policy wording, and the governing-law/forum clause, are still outstanding.
 - No paid recurring tools, paid trials that auto-convert, pay-as-you-go APIs, paid SEO platforms, paid analytics platforms or paid CAPTCHA products are permitted by the project requirement.
 
 ## What is already in place
