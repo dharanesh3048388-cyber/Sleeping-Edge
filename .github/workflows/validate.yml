@@ -4,6 +4,20 @@ name: Validate SleepingEdge
 # removed static-site/ duplicate alongside the real app; everything here is the
 # part that covers what actually ships.
 on:
+  push:
+    branches: [main]
+    paths:
+      - "public/**"
+      - "scripts/**"
+      - "src/**"
+      - "tests/**"
+      - "index.html"
+      - "playwright.config.*"
+      - "package.json"
+      - "bun.lock"
+      - "bun.lockb"
+      - "vite.config.*"
+      - ".github/workflows/validate.yml"
   pull_request:
     paths:
       - "public/**"
