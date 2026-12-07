@@ -6,6 +6,8 @@ import xml.etree.ElementTree as ET
 root = Path(__file__).resolve().parents[1]
 public = root / "public"
 base_url = "https://sleepingedge.com/"
+assert not (public / "CNAME").exists(), "GitHub Pages CNAME must not be published with the Cloudflare Pages build"
+assert not (root / ".github" / "workflows" / "deploy.yml").exists(), "GitHub Pages deployment workflow must remain retired"
 
 trust_pages = ["about", "methodology", "privacy", "terms", "contact", "affiliate-disclosure"]
 sound_pages = [
@@ -129,6 +131,8 @@ for preset in extra_presets:
 public_files = [root / "index.html", root / "src/components/Footer.tsx"] + [public / slug / "index.html" for slug in required]
 for path in public_files:
     body = path.read_text(encoding="utf-8")
+    assert "dharanesh3048388-cyber.github.io" not in body, f"Legacy GitHub Pages URL found in {path}"
+    assert "/Sleeping-Edge/" not in body, f"Legacy GitHub Pages subpath found in {path}"
     assert "https://github.com/" not in body, f"Direct repository/tracker URL found in {path}"
     assert "Project repository" not in body, f"Repository promotion found in {path}"
     assert "issue tracker" not in body.lower(), f"Public issue tracker reference found in {path}"
