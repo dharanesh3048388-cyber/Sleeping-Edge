@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1]
 public = root / "public"
 base_url = "https://sleepingedge.com/"
 ci_workflow = (root / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8")
-assert "\\n  push:\\n" in ci_workflow and "branches: [main]" in ci_workflow, "Main pushes must run the validation workflow"
+assert "\n  push:\n" in ci_workflow and "branches: [main]" in ci_workflow, "Main pushes must run the validation workflow"
 assert not (public / "CNAME").exists(), "GitHub Pages CNAME must not be published with the Cloudflare Pages build"
 assert not (root / ".github" / "workflows" / "deploy.yml").exists(), "GitHub Pages deployment workflow must remain retired"
 
