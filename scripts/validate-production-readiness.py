@@ -143,6 +143,9 @@ assert "opens the email application" in contact.lower(), "Contact page must expl
 assert "<form" not in contact.lower(), "Contact must not introduce a website form"
 assert "does not collect the message through a website form" in contact.lower(), "Contact privacy explanation is missing"
 assert "recipient mailbox at hello@sleepingedge.com" in privacy, "Privacy policy must disclose email routing"
+assert "The website is delivered through Cloudflare Pages." in privacy, "Privacy policy must identify the production host"
+assert "Google Analytics 4 is configured for production" in privacy, "Privacy policy must match the configured production analytics integration"
+assert "GitHub Pages" not in privacy, "Stale GitHub Pages hosting disclosure remains"
 assert "opens your configured email application" in terms, "Terms must explain email contact"
 assert "no contact form" in readiness.lower(), "Zero-cost contact approach must remain documented"
 assert "public github issue tracker is provided" not in readiness.lower()
