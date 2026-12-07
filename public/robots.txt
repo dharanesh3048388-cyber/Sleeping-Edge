@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dharanesh3048388-cyber.github.io/Sleeping-Edge/sitemap.xml
+Sitemap: https://sleepingedge.com/sitemap.xml

@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[1]
 public = root / "public"
-base_url = "https://dharanesh3048388-cyber.github.io/Sleeping-Edge/"
+base_url = "https://sleepingedge.com/"
 
 trust_pages = ["about", "methodology", "privacy", "terms", "contact", "affiliate-disclosure"]
 sound_pages = [
@@ -162,7 +162,7 @@ for phrase in ["Google-certified CMP", "IAB Transparency and Consent Framework",
     assert phrase.lower() in readiness.lower(), f"Monetisation checklist missing: {phrase}"
 
 home = (root / "index.html").read_text(encoding="utf-8")
-assert f'"https://dharanesh3048388-cyber.github.io/Sleeping-Edge/"' in home
+assert f'"https://sleepingedge.com/"' in home
 assert "YOURDOMAIN" not in home
 # Sleep evidence page must stay accurate about provenance and its lack of clinician review.
 methodology = (public / "methodology" / "index.html").read_text(encoding="utf-8")

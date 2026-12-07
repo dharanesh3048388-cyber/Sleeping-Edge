@@ -118,12 +118,12 @@ jobs:
       - name: Serve built app for browser tests
         run: |
           set -euo pipefail
-          mkdir -p /tmp/sleepingedge-www/Sleeping-Edge
-          cp -R dist/. /tmp/sleepingedge-www/Sleeping-Edge/
+          mkdir -p /tmp/sleepingedge-www
+          cp -R dist/. /tmp/sleepingedge-www/
           python3 -m http.server 4173 --directory /tmp/sleepingedge-www > /tmp/sleepingedge-http.log 2>&1 &
           echo $! > /tmp/sleepingedge-http.pid
           for attempt in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:4173/Sleeping-Edge/ > /dev/null; then
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
               exit 0
             fi
             sleep 1
@@ -133,7 +133,7 @@ jobs:
 
       - name: Run browser regression suite before deployment
         env:
-          SLEEPINGEDGE_BASE_URL: http://127.0.0.1:4173/Sleeping-Edge
+          SLEEPINGEDGE_BASE_URL: http://127.0.0.1:4173
         run: npx playwright test tests/browser --reporter=line
 
       - name: Stop browser-test server

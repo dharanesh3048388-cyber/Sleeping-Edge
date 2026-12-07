@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const baseURL = process.env.SLEEPINGEDGE_BASE_URL ?? 'http://127.0.0.1:4173/Sleeping-Edge';
+const baseURL = process.env.SLEEPINGEDGE_BASE_URL ?? 'http://127.0.0.1:4173';
 
 // Once GA4 is configured the consent banner renders for any visitor who has not
 // chosen yet, fixed to the bottom of the viewport and over the page's controls.
@@ -604,7 +604,7 @@ test.describe('optional Google Analytics consent', () => {
       (window as any).SLEEPINGEDGE_GA4_ID = 'G-TEST12345';
       await new Promise<void>((resolve, reject) => {
         const loader = document.createElement('script');
-        loader.src = '/Sleeping-Edge/site-analytics.js';
+        loader.src = '/site-analytics.js';
         loader.onload = () => resolve();
         loader.onerror = () => reject(new Error('Local analytics loader failed'));
         document.head.appendChild(loader);

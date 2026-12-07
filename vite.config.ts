@@ -7,9 +7,10 @@ export default defineConfig(() => {
   return {
     // Explicit and environment-independent. Previously this was keyed off
     // GITHUB_ACTIONS, so any build outside CI emitted root-relative asset
-    // paths and shipped a blank page. Override with SITE_BASE=/ when moving
-    // to a custom domain.
-    base: process.env.SITE_BASE ?? '/Sleeping-Edge/',
+    // paths and shipped a blank page. The site is served from the apex of
+    // sleepingedge.com, so the base is the web root. Override with SITE_BASE
+    // only if the site is ever served from a subpath again.
+    base: process.env.SITE_BASE ?? '/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
