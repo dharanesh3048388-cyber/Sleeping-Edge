@@ -5,7 +5,9 @@ import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[1]
 public = root / "public"
-base_url = "https://dharanesh3048388-cyber.github.io/Sleeping-Edge/"
+base_url = "https://sleepingedge.com/"
+assert not (public / "CNAME").exists(), "GitHub Pages CNAME must not be published with the Cloudflare Pages build"
+assert not (root / ".github" / "workflows" / "deploy.yml").exists(), "GitHub Pages deployment workflow must remain retired"
 
 trust_pages = ["about", "methodology", "privacy", "terms", "contact", "affiliate-disclosure"]
 sound_pages = [
@@ -129,6 +131,8 @@ for preset in extra_presets:
 public_files = [root / "index.html", root / "src/components/Footer.tsx"] + [public / slug / "index.html" for slug in required]
 for path in public_files:
     body = path.read_text(encoding="utf-8")
+    assert "dharanesh3048388-cyber.github.io" not in body, f"Legacy GitHub Pages URL found in {path}"
+    assert "/Sleeping-Edge/" not in body, f"Legacy GitHub Pages subpath found in {path}"
     assert "https://github.com/" not in body, f"Direct repository/tracker URL found in {path}"
     assert "Project repository" not in body, f"Repository promotion found in {path}"
     assert "issue tracker" not in body.lower(), f"Public issue tracker reference found in {path}"
@@ -143,6 +147,9 @@ assert "opens the email application" in contact.lower(), "Contact page must expl
 assert "<form" not in contact.lower(), "Contact must not introduce a website form"
 assert "does not collect the message through a website form" in contact.lower(), "Contact privacy explanation is missing"
 assert "recipient mailbox at hello@sleepingedge.com" in privacy, "Privacy policy must disclose email routing"
+assert "The website is delivered through Cloudflare Pages." in privacy, "Privacy policy must identify the production host"
+assert "Google Analytics 4 is configured for production" in privacy, "Privacy policy must match the configured production analytics integration"
+assert "GitHub Pages" not in privacy, "Stale GitHub Pages hosting disclosure remains"
 assert "opens your configured email application" in terms, "Terms must explain email contact"
 assert "no contact form" in readiness.lower(), "Zero-cost contact approach must remain documented"
 assert "public github issue tracker is provided" not in readiness.lower()
@@ -162,7 +169,7 @@ for phrase in ["Google-certified CMP", "IAB Transparency and Consent Framework",
     assert phrase.lower() in readiness.lower(), f"Monetisation checklist missing: {phrase}"
 
 home = (root / "index.html").read_text(encoding="utf-8")
-assert f'"https://dharanesh3048388-cyber.github.io/Sleeping-Edge/"' in home
+assert f'"https://sleepingedge.com/"' in home
 assert "YOURDOMAIN" not in home
 # Sleep evidence page must stay accurate about provenance and its lack of clinician review.
 methodology = (public / "methodology" / "index.html").read_text(encoding="utf-8")
