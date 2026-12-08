@@ -210,4 +210,25 @@ assert "getChoice() !== 'accepted'" in analytics, "Interaction analytics must re
 assert "window.gtag('event', eventName);" in analytics, "Analytics events must not include user-provided parameters"
 assert "calculator values" in privacy.lower() and "slider values" in privacy.lower(), "Privacy notice must explain that tool inputs are not sent"
 
+# The project's own *.pages.dev hostname serves the identical site, which is
+# duplicate content on a second host. _headers marks those hostnames noindex;
+# losing the file would silently reopen that, and scoping it to the custom
+# domain by mistake would deindex the real site.
+headers_file = public / "_headers"
+assert headers_file.exists(), "public/_headers is missing: *.pages.dev would become indexable"
+headers_text = headers_file.read_text(encoding="utf-8")
+assert "X-Robots-Tag" in headers_text, "_headers must send X-Robots-Tag for *.pages.dev"
+assert ":project.pages.dev" in headers_text, "_headers must scope the noindex rule to pages.dev"
+# Only rule lines matter here. The file's own comments name the custom domain
+# while explaining why it is excluded, which a plain substring check would
+# have flagged.
+headers_rules = [
+    line.strip()
+    for line in headers_text.splitlines()
+    if line.strip() and not line.strip().startswith("#")
+]
+assert not any(
+    line.startswith("https://") and "pages.dev" not in line for line in headers_rules
+), "_headers must only target pages.dev hostnames, never the custom domain"
+
 print(f"Production SEO/trust validation passed: {len(trust_pages)} trust pages, {len(sound_pages)} sound pages, {len(tool_pages)} tool pages and {len(locs)} sitemap URLs.")
