@@ -21,6 +21,7 @@ interface Comet {
   alpha: number;
   decay: number;
   sparkles: { x: number; y: number; alpha: number; size: number }[];
+  natural: boolean;
 }
 
 export const NorthernLightsCanvas: React.FC = () => {
@@ -61,13 +62,23 @@ export const NorthernLightsCanvas: React.FC = () => {
     }
 
     // Comets and pointer tracking
+    // Caps how many natural shooting stars may share the sky. Three keeps the
+    // ~1/second cadence visible without multiplying per-frame streak and
+    // sparkle drawing beyond what the aurora already costs.
+    const MAX_NATURAL_COMETS = 3;
     const comets: Comet[] = [];
     const particles: Particle[] = [];
     let lastPointerX = 0;
     let lastPointerY = 0;
     let lastPointerTime = performance.now();
 
-    const spawnComet = (startX: number, startY: number, targetVx?: number, targetVy?: number) => {
+    const spawnComet = (
+      startX: number,
+      startY: number,
+      targetVx?: number,
+      targetVy?: number,
+      natural = false
+    ) => {
       const angle = targetVx !== undefined && targetVy !== undefined
         ? Math.atan2(targetVy, targetVx)
         : (Math.PI / 4) + (Math.random() * 0.4 - 0.2); // ~45 deg downward streak
@@ -81,7 +92,8 @@ export const NorthernLightsCanvas: React.FC = () => {
         length: Math.random() * 70 + 60,
         alpha: 0.95,
         decay: 0.012 + Math.random() * 0.008,
-        sparkles: []
+        sparkles: [],
+        natural
       });
     };
 
@@ -93,7 +105,7 @@ export const NorthernLightsCanvas: React.FC = () => {
       const startY = edge === 0 ? 0 : edge === 1 ? Math.random() * height : edge === 2 ? height : Math.random() * height;
       const targetX = width * (0.15 + Math.random() * 0.7);
       const targetY = height * (0.12 + Math.random() * 0.7);
-      spawnComet(startX, startY, targetX - startX, targetY - startY);
+      spawnComet(startX, startY, targetX - startX, targetY - startY, true);
     };
     let lastCometFrameTime = performance.now();
 
@@ -147,10 +159,22 @@ export const NorthernLightsCanvas: React.FC = () => {
         time += 0.004 * frameScale;
       }
 
-      // Keep one natural shooting star active at a time; launch every 2.4-3.6 seconds.
-      if (!prefersReducedMotion && comets.length === 0 && now >= nextNaturalCometTime) {
+      // Roughly one natural shooting star per second, from any viewport edge.
+      //
+      // The previous gate was comets.length === 0, which capped the sky at one
+      // star and made the interval misleading: a new one could not appear until
+      // the last had fully faded, and a comet lives about a second. Pointer
+      // comets counted toward that same gate, so moving the mouse starved the
+      // natural ones entirely. Naturals are now counted separately and several
+      // may be in flight at once.
+      const naturalCometsInFlight = comets.reduce((n, c) => (c.natural ? n + 1 : n), 0);
+      if (
+        !prefersReducedMotion &&
+        naturalCometsInFlight < MAX_NATURAL_COMETS &&
+        now >= nextNaturalCometTime
+      ) {
         spawnNaturalComet();
-        nextNaturalCometTime = now + (Math.random() * 1200 + 2400);
+        nextNaturalCometTime = now + (Math.random() * 500 + 750);
       }
 
       // Clear with deep space obsidian gradient
