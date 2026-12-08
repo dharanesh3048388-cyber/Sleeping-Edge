@@ -55,6 +55,10 @@ for slug in required:
         assert re.search(r'<meta\s+property="og:title"', html), f"Missing Open Graph title: {slug}"
         assert re.search(r'<meta\s+property="og:description"', html), f"Missing Open Graph description: {slug}"
         assert re.search(r'<meta\s+name="twitter:card"', html), f"Missing Twitter card metadata: {slug}"
+        # A shared link without an image renders as a bare text card, so the
+        # social image is treated as required metadata rather than a nicety.
+        assert 'property="og:image"' in html, f"Missing og:image: {slug}"
+        assert 'content="summary_large_image"' in html, f"Twitter card should be summary_large_image: {slug}"
         scripts = re.findall(r'<script\s+type="application/ld\+json">(.*?)</script>', html, re.I | re.S)
         assert scripts, f"Missing JSON-LD: {slug}"
         parsed = [json.loads(script) for script in scripts]

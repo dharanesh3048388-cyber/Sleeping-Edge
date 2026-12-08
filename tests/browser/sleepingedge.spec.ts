@@ -445,10 +445,10 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
 
     const volumeSlider = player.getByLabel('Volume level');
     await expect(volumeSlider).toHaveAttribute('step', '0.01');
-    await expect(player.getByText('5%')).toBeVisible();
+    await expect(player.getByText('50%')).toBeVisible();
     await volumeSlider.focus();
     await page.keyboard.press('ArrowRight');
-    await expect(player.getByText('6%')).toBeVisible();
+    await expect(player.getByText('51%')).toBeVisible();
 
     for (const label of [
       'Gentle Rain',
@@ -542,7 +542,7 @@ test.describe('indexable sleep tool landing pages', () => {
       const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
       expect(canonical).toContain(path);
       await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
-      await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary');
+      await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
       await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible();
 
       const structuredData = await page.locator('script[type="application/ld+json"]').first().textContent();
