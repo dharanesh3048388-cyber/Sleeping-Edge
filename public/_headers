@@ -1,3 +1,63 @@
+# Response headers for the production site.
+#
+# Two concerns live here, kept apart deliberately:
+#   1. /*  -- security headers for every response
+#   2. the *.pages.dev hostnames -- keeping the duplicate copy out of search
+#
+# Reverting this file in full restores the previous behaviour on the next
+# deploy. No header set here is sticky in the browser: HSTS is deliberately
+# NOT set here, because once a browser has seen it, it keeps enforcing it
+# long after the header is withdrawn, which would make a revert incomplete.
+# Enable HSTS in the Cloudflare dashboard instead, where it can be switched
+# off centrally.
+
+/*
+  # Clickjacking. Nothing on this site is meant to be framed, and nothing
+  # frames itself, so both the modern and legacy directives deny it outright.
+  X-Frame-Options: DENY
+
+  # Stops the browser second-guessing a declared Content-Type. Without it a
+  # file served as text/plain can be re-interpreted as script.
+  X-Content-Type-Options: nosniff
+
+  # Send the full URL to ourselves, only the origin to third parties, and
+  # nothing at all when downgrading to HTTP. Keeps query strings and deep
+  # paths out of other people's logs without breaking analytics attribution.
+  Referrer-Policy: strict-origin-when-cross-origin
+
+  # Switch off device APIs the site never uses, so a compromised third-party
+  # script cannot reach for them.
+  Permissions-Policy: accelerometer=(), ambient-light-sensor=(), autoplay=(self), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=(), xr-spatial-tracking=()
+
+  # Isolates this browsing context from windows it opens or is opened by.
+  Cross-Origin-Opener-Policy: same-origin
+
+  # Other origins cannot embed our assets as a subresource. Our own audio is
+  # fetched same-origin, so this does not affect playback.
+  Cross-Origin-Resource-Policy: same-origin
+
+  # Content Security Policy.
+  #
+  # 'unsafe-inline' is present for script-src and style-src, and that is a
+  # considered trade-off rather than an oversight. Every page carries inline
+  # JSON-LD structured data, and index.html additionally carries the dark-mode
+  # pre-paint script and the GA4 id. Across 21 pages that is roughly 60 inline
+  # blocks, all build-generated. Hash-pinning them would add ~3.5KB to every
+  # response, would need regenerating on any content edit, and a single missed
+  # hash would silently drop structured data or blank a page in production.
+  #
+  # The exposure that buys is small here: there is no innerHTML or
+  # dangerouslySetInnerHTML anywhere in src/, no user-generated content is
+  # rendered, there are no forms, no accounts and no server. React's default
+  # escaping is intact, so there is no reflected-XSS sink for 'unsafe-inline'
+  # to amplify.
+  #
+  # Everything that is free to lock down is locked down: no 'unsafe-eval'
+  # (nothing calls eval or new Function), object-src and form-action and
+  # frame-ancestors are none, and base-uri is self so an injected <base> tag
+  # cannot repoint relative URLs at an attacker.
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self'; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+
 # Keep the project's own *.pages.dev hostnames out of search results.
 #
 # sleepingedge.pages.dev serves the identical site to sleepingedge.com, which
@@ -9,11 +69,6 @@
 # X-Robots-Tag is a directive, so this closes the gap. The rules are scoped to
 # the pages.dev hostnames by name: requests to sleepingedge.com match neither
 # pattern and are returned untouched.
-#
-# The second pattern covers the per-deployment hostnames
-# (<hash>.sleepingedge.pages.dev). Cloudflare already adds noindex to preview
-# deployments by default; it does not add it to the production pages.dev URL,
-# which is the one that matters here.
 
 https://:project.pages.dev/*
   X-Robots-Tag: noindex, nofollow
