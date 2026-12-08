@@ -445,10 +445,14 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
 
     const volumeSlider = player.getByLabel('Volume level');
     await expect(volumeSlider).toHaveAttribute('step', '0.01');
-    await expect(player.getByText('50%')).toBeVisible();
+    // The bar opens at full volume, so nudge down to prove the slider responds;
+    // ArrowRight would be a no-op against the maximum and prove nothing.
+    await expect(player.getByText('100%')).toBeVisible();
     await volumeSlider.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(player.getByText('99%')).toBeVisible();
     await page.keyboard.press('ArrowRight');
-    await expect(player.getByText('51%')).toBeVisible();
+    await expect(player.getByText('100%')).toBeVisible();
 
     for (const label of [
       'Gentle Rain',
