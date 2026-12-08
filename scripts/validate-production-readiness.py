@@ -210,13 +210,69 @@ assert "getChoice() !== 'accepted'" in analytics, "Interaction analytics must re
 assert "window.gtag('event', eventName);" in analytics, "Analytics events must not include user-provided parameters"
 assert "calculator values" in privacy.lower() and "slider values" in privacy.lower(), "Privacy notice must explain that tool inputs are not sent"
 
+# Security headers. These are the live site's only defence-in-depth layer --
+# it is a static site with no server to enforce anything -- so a silent
+# weakening here would not surface anywhere else.
+headers_file = public / "_headers"
+assert headers_file.exists(), "public/_headers is missing: security headers and the pages.dev noindex would both be lost"
+headers_text = headers_file.read_text(encoding="utf-8")
+
+for header in (
+    "X-Frame-Options: DENY",
+    "X-Content-Type-Options: nosniff",
+    "Referrer-Policy: strict-origin-when-cross-origin",
+    "Cross-Origin-Opener-Policy: same-origin",
+    "Content-Security-Policy:",
+    "Permissions-Policy:",
+):
+    assert header in headers_text, f"Required security header missing from _headers: {header}"
+
+csp_line = next(
+    (l.strip() for l in headers_text.splitlines() if l.strip().startswith("Content-Security-Policy:")),
+    "",
+)
+
+# Directives that cost nothing here and must never be relaxed: the site has no
+# forms, no iframes, and calls neither eval nor new Function.
+for directive in (
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'none'",
+    "frame-ancestors 'none'",
+    "default-src 'self'",
+):
+    assert directive in csp_line, f"CSP must keep {directive}"
+
+assert "'unsafe-eval'" not in csp_line, "CSP must never allow unsafe-eval"
+assert "script-src" in csp_line and "*" not in csp_line.split("script-src")[1].split(";")[0], \
+    "CSP script-src must not use a wildcard origin"
+
+# Every third-party origin the pages actually load from has to be in the CSP.
+# Without this, adding a CDN script would be silently blocked in production
+# while passing every other check -- the failure would only appear to visitors.
+origin_pattern = re.compile(r'<(?:script|link)\b[^>]*?(?:src|href)="(https://[^"/]+)', re.I)
+scanned_pages = [root / "index.html"] + sorted(public.glob("*/index.html"))
+own_origin = base_url.rstrip("/")
+loaded_origins = {
+    origin
+    for page in scanned_pages
+    for origin in origin_pattern.findall(page.read_text(encoding="utf-8"))
+    # The site's own origin appears in rel="canonical" links. Those are not
+    # subresource loads, and in production the document is served from that
+    # origin anyway, so default-src 'self' already covers it.
+    if origin != own_origin
+}
+for origin in sorted(loaded_origins):
+    assert origin in csp_line, (
+        f"{origin} is loaded by the site but absent from the CSP; "
+        "add it to _headers or the browser will block it in production"
+    )
+
 # The project's own *.pages.dev hostname serves the identical site, which is
 # duplicate content on a second host. _headers marks those hostnames noindex;
 # losing the file would silently reopen that, and scoping it to the custom
 # domain by mistake would deindex the real site.
 headers_file = public / "_headers"
-assert headers_file.exists(), "public/_headers is missing: *.pages.dev would become indexable"
-headers_text = headers_file.read_text(encoding="utf-8")
 assert "X-Robots-Tag" in headers_text, "_headers must send X-Robots-Tag for *.pages.dev"
 assert ":project.pages.dev" in headers_text, "_headers must scope the noindex rule to pages.dev"
 # Only rule lines matter here. The file's own comments name the custom domain
