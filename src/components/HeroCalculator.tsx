@@ -430,11 +430,41 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">Sleep stages are not estimated from this timing calculation.</p>
-
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                    {res.summary}
-                  </p>
+                  {/*
+                    Every card used to repeat two full sentences: an identical
+                    line about sleep stages, and a paragraph of duration
+                    guidance. Four cards side by side turned that into a wall
+                    of near-identical text. The per-card judgement is now a
+                    chip, and the sentence it stands for is written once below
+                    the grid. The chip text is the accessible name, so a screen
+                    reader hears "Below recommended" once per card rather than
+                    the full paragraph four times; title carries the long
+                    wording on hover.
+                  */}
+                  <div className="mb-4">
+                    <span
+                      title={res.summary}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                        res.quality === 'short'
+                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-400/10 dark:text-amber-300'
+                          : res.quality === 'sufficient'
+                          ? 'bg-slate-100 text-slate-700 dark:bg-white/5 dark:text-slate-300'
+                          : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-300'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          res.quality === 'short'
+                            ? 'bg-amber-600 dark:bg-amber-400'
+                            : res.quality === 'sufficient'
+                            ? 'bg-slate-500 dark:bg-slate-400'
+                            : 'bg-emerald-600 dark:bg-emerald-400'
+                        }`}
+                      />
+                      {res.verdict}
+                    </span>
+                  </div>
 
                   {/* Action row */}
                   <div className="pt-2 border-t border-slate-200 dark:border-white/5 flex items-center justify-between">
@@ -464,6 +494,26 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
               );
             })}
           </div>
+
+          {/*
+            Stated once for the whole grid rather than repeated inside every
+            card. The chips above are the per-option judgement; this is the
+            caveat and the key that applies to all of them equally.
+          */}
+          <p className="mt-4 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            These are timing options only — sleep stages are not estimated from this
+            calculation.{' '}
+            <span className="whitespace-nowrap">
+              <span aria-hidden="true" className="inline-block w-1.5 h-1.5 rounded-full align-middle bg-emerald-600 dark:bg-emerald-400" />{' '}
+              in recommended range
+            </span>{' '}
+            and{' '}
+            <span className="whitespace-nowrap">
+              <span aria-hidden="true" className="inline-block w-1.5 h-1.5 rounded-full align-middle bg-amber-600 dark:bg-amber-400" />{' '}
+              below it
+            </span>{' '}
+            refer to commonly cited adult sleep-duration guidance. Individual needs vary.
+          </p>
 
           {/* Interactive Formula Math Drawer */}
           <div className="mt-8 pt-5 border-t border-slate-200 dark:border-white/10">
