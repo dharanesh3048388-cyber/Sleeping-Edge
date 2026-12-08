@@ -31,7 +31,6 @@ on:
       - "bun.lockb"
       - "vite.config.*"
       - ".github/workflows/validate.yml"
-      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 permissions:
