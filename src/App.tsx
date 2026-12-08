@@ -365,7 +365,22 @@ export default function App() {
     // otherwise a browser refresh restores the previous section instead of the page top.
     const element = document.getElementById(section);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+      // Calculate the document scroll position explicitly. scrollIntoView can
+      // choose an unexpected ancestor when the app has horizontal overflow
+      // clipping, which makes header taps appear to do nothing on some browsers.
+      // Measuring the fixed header keeps the destination visible on mobile and
+      // desktop even when the two-row mobile header changes height.
+      const header = document.querySelector('header');
+      const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+      const targetTop = window.scrollY + element.getBoundingClientRect().top - headerBottom - 12;
+      const prefersReducedMotion =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      window.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: prefersReducedMotion ? 'instant' : 'smooth',
+      });
     }
   };
 

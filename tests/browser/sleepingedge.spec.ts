@@ -664,3 +664,39 @@ test.describe('optional Google Analytics consent', () => {
     expect(googleTagRequests, 'Consent updates must not reload the Google tag').toBe(1);
   });
 });
+
+test.describe('header section navigation', () => {
+  test('header taps navigate to the correct section below the fixed header on mobile and desktop', async ({ page }) => {
+    const destinations = [
+      { id: 'sleep-calculator', label: 'Sleep Calculator' },
+      { id: 'nap-optimizer', label: 'Nap Optimizer' },
+      { id: 'caffeine-calculator', label: 'Caffeine Calculator' },
+      { id: 'sleep-debt', label: 'Sleep Debt' },
+      { id: 'sleep-stages', label: 'Sleep Stages' }
+    ];
+
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1365, height: 900 }]) {
+      await page.setViewportSize(viewport);
+      await page.goto(baseURL + '/');
+
+      for (const destination of destinations) {
+        const link = page.locator('header a[href="#' + destination.id + '"]:visible').first();
+        await expect(link, destination.label + ' navigation link should be visible').toBeVisible();
+        await link.click();
+
+        await expect.poll(async () => page.locator('#' + destination.id).evaluate((element) => {
+          const header = document.querySelector('header');
+          const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+          return element.getBoundingClientRect().top - headerBottom;
+        }), { message: destination.label + ' should land just below the fixed header', timeout: 5000 })
+          .toBeGreaterThanOrEqual(-2);
+        await expect.poll(async () => page.locator('#' + destination.id).evaluate((element) => {
+          const header = document.querySelector('header');
+          const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+          return element.getBoundingClientRect().top - headerBottom;
+        }), { message: destination.label + ' should not remain far below the header', timeout: 5000 })
+          .toBeLessThan(48);
+      }
+    }
+  });
+});
