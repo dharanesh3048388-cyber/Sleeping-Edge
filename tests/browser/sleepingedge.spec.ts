@@ -542,7 +542,7 @@ test.describe('indexable sleep tool landing pages', () => {
       const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
       expect(canonical).toContain(path);
       await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
-      await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary');
+      await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
       await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible();
 
       const structuredData = await page.locator('script[type="application/ld+json"]').first().textContent();
