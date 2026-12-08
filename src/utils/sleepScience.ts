@@ -16,6 +16,7 @@ export interface CycleResult {
   quality: 'optimal' | 'recommended' | 'sufficient' | 'minimum' | 'short';
   label: string;
   summary: string;
+  verdict: string;
 }
 
 export interface NapOption {
@@ -105,12 +106,19 @@ function describeSleepOpportunity(sleepMinutes: number): {
   quality: CycleResult['quality'];
   label: string;
   summary: string;
+  /**
+   * Two or three words saying the same thing as `summary`. The cards show this
+   * and the full sentence is stated once beneath the grid, because repeating a
+   * paragraph in every card made four cards read as one wall of text.
+   */
+  verdict: string;
 } {
   const label = `${formatDurationHoursMinutes(sleepMinutes)} sleep opportunity`;
   if (sleepMinutes < 420) {
     return {
       quality: 'short',
       label,
+      verdict: 'Below recommended',
       summary: 'Below the usual adult recommendation when obtained regularly. It should not be treated as a regular target.'
     };
   }
@@ -118,12 +126,14 @@ function describeSleepOpportunity(sleepMinutes: number): {
     return {
       quality: 'recommended',
       label,
+      verdict: 'In recommended range',
       summary: 'Within a commonly recommended adult sleep-duration range for many people. Individual needs vary.'
     };
   }
   return {
     quality: 'sufficient',
     label,
+    verdict: 'Longer than typical',
     summary: 'A longer sleep opportunity may suit some people. Individual needs vary.'
   };
 }
@@ -151,7 +161,7 @@ export function calculateBedtimesForWake(
     const totalBedMinutes = sleepMinutes + latencyMinutes;
     const bedtime = new Date(wakeDate.getTime() - totalBedMinutes * 60 * 1000);
 
-    const { quality, label, summary } = describeSleepOpportunity(sleepMinutes);
+    const { quality, label, summary, verdict } = describeSleepOpportunity(sleepMinutes);
 
     results.push({
       cycles,
@@ -161,7 +171,8 @@ export function calculateBedtimesForWake(
       totalBedMinutes,
       quality,
       label,
-      summary
+      summary,
+      verdict
     });
   });
 
@@ -189,7 +200,7 @@ export function calculateWakeTimesForBed(
     const totalBedMinutes = sleepMinutes + latencyMinutes;
     const wakeTime = new Date(bedDate.getTime() + totalBedMinutes * 60 * 1000);
 
-    const { quality, label, summary } = describeSleepOpportunity(sleepMinutes);
+    const { quality, label, summary, verdict } = describeSleepOpportunity(sleepMinutes);
 
     results.push({
       cycles,
@@ -199,7 +210,8 @@ export function calculateWakeTimesForBed(
       totalBedMinutes,
       quality,
       label,
-      summary
+      summary,
+      verdict
     });
   });
 
