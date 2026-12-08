@@ -1,0 +1,22 @@
+# Keep the project's own *.pages.dev hostnames out of search results.
+#
+# sleepingedge.pages.dev serves the identical site to sleepingedge.com, which
+# is duplicate content on a second hostname. Every page already carries a
+# canonical and an og:url pointing at the custom domain, and both robots.txt
+# and the sitemap reference only that domain, but a canonical is a hint rather
+# than a directive and the pages.dev copy still answers "index,follow".
+#
+# X-Robots-Tag is a directive, so this closes the gap. The rules are scoped to
+# the pages.dev hostnames by name: requests to sleepingedge.com match neither
+# pattern and are returned untouched.
+#
+# The second pattern covers the per-deployment hostnames
+# (<hash>.sleepingedge.pages.dev). Cloudflare already adds noindex to preview
+# deployments by default; it does not add it to the production pages.dev URL,
+# which is the one that matters here.
+
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
