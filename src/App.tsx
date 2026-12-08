@@ -325,7 +325,7 @@ export default function App() {
     }
   }, []);
 
-  const handleToggleAudio = (volume = 0.05) => {
+  const handleToggleAudio = (volume = 0.5) => {
     if (isAudioPlaying) {
       trackSleepingEdgeEvent('sound_pause');
       sleepAudio.stop();

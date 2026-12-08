@@ -45,7 +45,7 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
   onTogglePlay,
   onClose
 }) => {
-  const [volume, setVolume] = useState<number>(0.05);
+  const [volume, setVolume] = useState<number>(0.5);
   const [timerMinutes, setTimerMinutes] = useState<number>(45);
   const [customTimerInput, setCustomTimerInput] = useState<string>('120');
   const [isMinimized, setIsMinimized] = useState<boolean>(false);

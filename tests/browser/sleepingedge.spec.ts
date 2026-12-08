@@ -445,10 +445,10 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
 
     const volumeSlider = player.getByLabel('Volume level');
     await expect(volumeSlider).toHaveAttribute('step', '0.01');
-    await expect(player.getByText('5%')).toBeVisible();
+    await expect(player.getByText('50%')).toBeVisible();
     await volumeSlider.focus();
     await page.keyboard.press('ArrowRight');
-    await expect(player.getByText('6%')).toBeVisible();
+    await expect(player.getByText('51%')).toBeVisible();
 
     for (const label of [
       'Gentle Rain',

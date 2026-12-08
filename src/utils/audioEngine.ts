@@ -291,7 +291,7 @@ class SleepAudioEngine {
   private static readonly BUFFER_IDLE_MS = 120000;
   private stateListeners = new Set<() => void>();
   private playbackSessionId: number = 0;
-  private masterVolume: number = 0.05;
+  private masterVolume: number = 0.5;
   private autoOffMinutes: number = 45;
   private autoOffDeadlineMs: number | null = null;
   private remainingSeconds: number | null = null;
