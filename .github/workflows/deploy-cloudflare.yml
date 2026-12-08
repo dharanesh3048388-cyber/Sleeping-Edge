@@ -102,6 +102,7 @@ jobs:
         env:
           GSC_VERIFICATION_TOKEN: ${{ secrets.GSC_VERIFICATION_TOKEN }}
           GA4_MEASUREMENT_ID: ${{ vars.GA4_MEASUREMENT_ID }}
+          ADSENSE_PUBLISHER_ID: ${{ vars.ADSENSE_PUBLISHER_ID }}
         run: python3 scripts/prepare-google-integrations.py dist
 
       - name: Validate the built output before publishing
