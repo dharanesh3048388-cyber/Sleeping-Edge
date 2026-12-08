@@ -1,8 +1,16 @@
 # Security policy
 
-SleepingEdge is a static website. It has no server, no user accounts, no
-login, and no database. It does not collect personal data: the calculators
-run entirely in the browser and the values entered are never transmitted.
+SleepingEdge is a static website. It has no application server, user accounts,
+login or server-side calculator-history database. Calculator inputs and results
+are processed in the visitor's browser and are not intentionally transmitted
+to a SleepingEdge application server.
+
+Optional Google Analytics 4 is configured for production and loads only after
+a visitor affirmatively accepts analytics. When enabled, it processes limited
+page-view, fixed-name interaction and technical usage information. Hosting
+infrastructure may also process technical request information such as IP
+addresses and request logs. See the Privacy Policy for the current data
+practices and visitor choices.
 
 ## Reporting a vulnerability
 
