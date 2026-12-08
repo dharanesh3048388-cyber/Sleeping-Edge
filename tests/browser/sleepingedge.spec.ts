@@ -680,7 +680,7 @@ test.describe('header section navigation', () => {
       await page.goto(baseURL + '/');
 
       for (const destination of destinations) {
-        const link = page.locator('header a[href="#' + destination.id + '"]').first();
+        const link = page.locator('header a[href="#' + destination.id + '"]:visible').first();
         await expect(link, destination.label + ' navigation link should be visible').toBeVisible();
         await link.click();
 
