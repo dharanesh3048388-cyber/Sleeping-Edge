@@ -294,8 +294,13 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     const player = page.getByRole('region', { name: 'Sleep sounds player' });
     await expect(player).toBeVisible();
     await expect(player.getByText('Fan Noise', { exact: true })).toBeVisible();
-    await expect(player.getByRole('button', { name: 'Play sleep sounds' })).toBeVisible();
+    const play = player.getByRole('button', { name: 'Play sleep sounds' });
+    await expect(play).toBeVisible();
     await expect(player.getByRole('button', { name: 'Pause sleep sounds' })).toHaveCount(0);
+    await play.click();
+    const pause = player.getByRole('button', { name: 'Pause sleep sounds' });
+    await expect(pause).toBeVisible();
+    await pause.click();
   });
 
   test('Sleep Sounds navigation is the only header entry and retains the complete player', async ({ page }) => {
