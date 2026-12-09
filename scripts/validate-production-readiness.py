@@ -210,6 +210,30 @@ assert "getChoice() !== 'accepted'" in analytics, "Interaction analytics must re
 assert "window.gtag('event', eventName);" in analytics, "Analytics events must not include user-provided parameters"
 assert "calculator values" in privacy.lower() and "slider values" in privacy.lower(), "Privacy notice must explain that tool inputs are not sent"
 
+# The sitemap is hand-maintained, so a new page can be added and silently never
+# submitted to search engines. Nothing else catches that: the page builds, ships
+# and simply never gets discovered. This compares what the site actually serves
+# against what the sitemap claims.
+sitemap_text = (public / "sitemap.xml").read_text(encoding="utf-8")
+sitemap_paths = {
+    loc.removeprefix(base_url.rstrip("/")).rstrip("/") or "/"
+    for loc in re.findall(r"<loc>([^<]+)</loc>", sitemap_text)
+}
+served_paths = {"/"} | {
+    "/" + page.parent.relative_to(public).as_posix()
+    for page in public.glob("*/index.html")
+}
+missing_from_sitemap = sorted(served_paths - sitemap_paths)
+assert not missing_from_sitemap, (
+    "These pages are served but absent from sitemap.xml, so search engines will "
+    f"not be told about them: {missing_from_sitemap}"
+)
+stale_in_sitemap = sorted(sitemap_paths - served_paths)
+assert not stale_in_sitemap, (
+    "sitemap.xml lists paths the site no longer serves, which wastes crawl budget "
+    f"and can report errors in Search Console: {stale_in_sitemap}"
+)
+
 # Security headers. These are the live site's only defence-in-depth layer --
 # it is a static site with no server to enforce anything -- so a silent
 # weakening here would not surface anywhere else.
