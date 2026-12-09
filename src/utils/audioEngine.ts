@@ -1414,8 +1414,8 @@ class SleepAudioEngine {
     slowDrift.connect(driftDepth);
     driftDepth.connect(airflowGain.gain);
 
-    // Quiet 50 Hz mains-related motor hum and its second harmonic.
-    // Kept well below the airflow so it reads as body, not an electrical buzz.
+    // Quiet low motor tone and its second harmonic, used as a subtle design cue.
+    // This is an illustrative synthesis choice, not a universal fan/mains specification.
     const motorFundamental = ctx.createOscillator();
     motorFundamental.type = 'sine';
     motorFundamental.frequency.setValueAtTime(50, now);
