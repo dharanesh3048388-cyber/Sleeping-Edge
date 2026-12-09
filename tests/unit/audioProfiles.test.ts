@@ -38,7 +38,8 @@ describe('Sleep audio presets', () => {
     const fanProfile = SOUND_PROFILES.find((p) => p.id === 'fan_noise');
     expect(fanProfile?.category).toBe('Soundscape');
     expect(fanProfile?.audioFile).toBeUndefined();
-    expect(fanProfile?.spectrum).toContain('Filtered pink noise');
+    expect(fanProfile?.spectrum).toContain('motor harmonics');
+    expect(fanProfile?.tagline).toContain('blade rhythm');
 
     for (const mp3Id of ['gentle_rain', 'studio_campfire', 'breathing_tide'] as const) {
       const profile = SOUND_PROFILES.find((p) => p.id === mp3Id);

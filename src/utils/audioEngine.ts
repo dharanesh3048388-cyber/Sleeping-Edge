@@ -254,10 +254,10 @@ export const SOUND_PROFILES: SoundProfile[] = [
   {
     id: 'fan_noise',
     name: 'Fan Noise',
-    tagline: 'Steady, low airflow-like background sound',
+    tagline: 'Layered ceiling-fan hum, blade rhythm & airflow',
     category: 'Soundscape',
-    recommendedFor: 'A consistent, low-passed airflow texture for listeners who prefer a fan-like sound.',
-    spectrum: 'Filtered pink noise with subtle modulation'
+    recommendedFor: 'A softly layered, fan-inspired ambience with low motor harmonics, a subtle blade-pass pulse and steady airflow.',
+    spectrum: 'Synthesized motor harmonics, blade pulse & filtered airflow'
   },
   {
     id: 'binaural_delta',
@@ -1339,48 +1339,116 @@ class SleepAudioEngine {
     layer.nodes.push(source, subCut, airShelf, topCut);
   }
 
-  // --- 9. Fan-like Airflow Noise ---
-  // Filtered pink noise with very gentle slow modulation creates a steady,
-  // low-passed airflow texture without pretending to be a physical fan recording.
+  // --- 9. Layered ceiling-fan ambience ---
+  // A deliberately disclosed synthesis model: filtered airflow, a very subtle
+  // three-blade passage pulse, low motor harmonics and soft mechanical body.
+  // It is not presented as a field recording or a sample of a physical fan.
   private startFanNoise(layer: LayerRuntime) {
     if (!this.ctx) return;
     const ctx = this.ctx;
+    const now = ctx.currentTime;
 
-    const source = ctx.createBufferSource();
-    source.buffer = this.createSeamlessStereoBuffer('pink', 11);
-    source.loop = true;
+    // Continuous turbulent air, with the low rumble and harsh top end restrained.
+    const airflow = ctx.createBufferSource();
+    airflow.buffer = this.createSeamlessStereoBuffer('pink', 13);
+    airflow.loop = true;
 
-    const lowCut = ctx.createBiquadFilter();
-    lowCut.type = 'highpass';
-    lowCut.frequency.setValueAtTime(55, ctx.currentTime);
+    const airflowHighPass = ctx.createBiquadFilter();
+    airflowHighPass.type = 'highpass';
+    airflowHighPass.frequency.setValueAtTime(72, now);
+    airflowHighPass.Q.setValueAtTime(0.55, now);
 
-    const airBand = ctx.createBiquadFilter();
-    airBand.type = 'lowpass';
-    airBand.frequency.setValueAtTime(2400, ctx.currentTime);
-    airBand.Q.setValueAtTime(0.65, ctx.currentTime);
+    const airflowLowPass = ctx.createBiquadFilter();
+    airflowLowPass.type = 'lowpass';
+    airflowLowPass.frequency.setValueAtTime(2250, now);
+    airflowLowPass.Q.setValueAtTime(0.62, now);
 
     const airflowGain = ctx.createGain();
-    airflowGain.gain.setValueAtTime(0.965, ctx.currentTime);
+    airflowGain.gain.setValueAtTime(0.66, now);
 
-    const modulation = ctx.createOscillator();
-    modulation.type = 'sine';
-    modulation.frequency.setValueAtTime(0.08, ctx.currentTime);
-
-    const modulationDepth = ctx.createGain();
-    modulationDepth.gain.setValueAtTime(0.035, ctx.currentTime);
-
-    source.connect(lowCut);
-    lowCut.connect(airBand);
-    airBand.connect(airflowGain);
+    airflow.connect(airflowHighPass);
+    airflowHighPass.connect(airflowLowPass);
+    airflowLowPass.connect(airflowGain);
     airflowGain.connect(layer.gainNode);
 
-    modulation.connect(modulationDepth);
-    modulationDepth.connect(airflowGain.gain);
+    // Soft lower-frequency air/body resonance, separate from the motor tone.
+    const body = ctx.createBufferSource();
+    body.buffer = this.createSeamlessStereoBuffer('brown', 13);
+    body.loop = true;
 
-    source.start();
-    modulation.start();
+    const bodyHighPass = ctx.createBiquadFilter();
+    bodyHighPass.type = 'highpass';
+    bodyHighPass.frequency.setValueAtTime(34, now);
 
-    layer.nodes.push(source, lowCut, airBand, airflowGain, modulation, modulationDepth);
+    const bodyLowPass = ctx.createBiquadFilter();
+    bodyLowPass.type = 'lowpass';
+    bodyLowPass.frequency.setValueAtTime(285, now);
+    bodyLowPass.Q.setValueAtTime(0.72, now);
+
+    const bodyGain = ctx.createGain();
+    bodyGain.gain.setValueAtTime(0.19, now);
+
+    body.connect(bodyHighPass);
+    bodyHighPass.connect(bodyLowPass);
+    bodyLowPass.connect(bodyGain);
+    bodyGain.connect(layer.gainNode);
+
+    // Three blades passing the listener create a faint, fast repeating air pulse.
+    // At roughly 250 RPM, three blades pass about 12.5 times per second.
+    const bladePulse = ctx.createOscillator();
+    bladePulse.type = 'sine';
+    bladePulse.frequency.setValueAtTime(12.5, now);
+
+    const bladeDepth = ctx.createGain();
+    bladeDepth.gain.setValueAtTime(0.012, now);
+    bladePulse.connect(bladeDepth);
+    bladeDepth.connect(airflowGain.gain);
+
+    // A very small slow drift avoids an unnaturally frozen noise bed.
+    const slowDrift = ctx.createOscillator();
+    slowDrift.type = 'sine';
+    slowDrift.frequency.setValueAtTime(0.075, now);
+
+    const driftDepth = ctx.createGain();
+    driftDepth.gain.setValueAtTime(0.009, now);
+    slowDrift.connect(driftDepth);
+    driftDepth.connect(airflowGain.gain);
+
+    // Quiet low motor tone and its second harmonic, used as a subtle design cue.
+    // This is an illustrative synthesis choice, not a universal fan/mains specification.
+    const motorFundamental = ctx.createOscillator();
+    motorFundamental.type = 'sine';
+    motorFundamental.frequency.setValueAtTime(50, now);
+
+    const motorFundamentalGain = ctx.createGain();
+    motorFundamentalGain.gain.setValueAtTime(0.009, now);
+
+    const motorSecondHarmonic = ctx.createOscillator();
+    motorSecondHarmonic.type = 'sine';
+    motorSecondHarmonic.frequency.setValueAtTime(100, now);
+
+    const motorSecondGain = ctx.createGain();
+    motorSecondGain.gain.setValueAtTime(0.0035, now);
+
+    motorFundamental.connect(motorFundamentalGain);
+    motorFundamentalGain.connect(layer.gainNode);
+    motorSecondHarmonic.connect(motorSecondGain);
+    motorSecondGain.connect(layer.gainNode);
+
+    airflow.start(now);
+    body.start(now);
+    bladePulse.start(now);
+    slowDrift.start(now);
+    motorFundamental.start(now);
+    motorSecondHarmonic.start(now);
+
+    layer.nodes.push(
+      airflow, airflowHighPass, airflowLowPass, airflowGain,
+      body, bodyHighPass, bodyLowPass, bodyGain,
+      bladePulse, bladeDepth, slowDrift, driftDepth,
+      motorFundamental, motorFundamentalGain,
+      motorSecondHarmonic, motorSecondGain
+    );
   }
 
   // --- 10. Binaural Delta ---
