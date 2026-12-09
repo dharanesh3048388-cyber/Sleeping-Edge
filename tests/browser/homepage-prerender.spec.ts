@@ -3,16 +3,21 @@ import { test, expect } from '@playwright/test';
 const baseURL = process.env.SLEEPINGEDGE_BASE_URL ?? 'http://127.0.0.1:4173';
 
 test.describe('homepage initial HTML and hydration', () => {
-  test('serves meaningful homepage content and navigation without JavaScript', async ({ page }) => {
-    await page.context().setJavaScriptEnabled(false);
-    const response = await page.goto(baseURL + '/');
+  test('serves meaningful homepage content and navigation without JavaScript', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    try {
+      const response = await page.goto(baseURL + '/');
 
-    expect(response?.status()).toBe(200);
-    await expect(page.getByRole('heading', { level: 1, name: 'Plan your sleep timing' })).toBeVisible();
-    await expect(page.getByText(/Free sleep calculators and browser-generated ambient sounds/i)).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Sleep & bedtime calculator' })).toHaveAttribute('href', '/sleep-calculator/');
-    await expect(page.getByRole('link', { name: 'Explore all sleep sounds' })).toHaveAttribute('href', '/sleep-sounds/');
-    await expect(page.getByRole('link', { name: 'Ceiling fan-style noise' })).toHaveAttribute('href', '/fan-noise-for-sleep/');
+      expect(response?.status()).toBe(200);
+      await expect(page.getByRole('heading', { level: 1, name: 'Plan your sleep timing' })).toBeVisible();
+      await expect(page.getByText(/Free sleep calculators and browser-generated ambient sounds/i)).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Sleep & bedtime calculator' })).toHaveAttribute('href', '/sleep-calculator/');
+      await expect(page.getByRole('link', { name: 'Explore all sleep sounds' })).toHaveAttribute('href', '/sleep-sounds/');
+      await expect(page.getByRole('link', { name: 'Ceiling fan-style noise' })).toHaveAttribute('href', '/fan-noise-for-sleep/');
+    } finally {
+      await context.close();
+    }
   });
 
   test('React replaces the static fallback with the interactive app without duplicate homepage content', async ({ page }) => {
