@@ -45,7 +45,7 @@ const whenIdle = (cb: () => void, timeout = 1500): (() => void) => {
   const handle = window.setTimeout(cb, 200);
   return () => window.clearTimeout(handle);
 };
-import { sleepAudio, AmbientSoundType, SOUND_PROFILES } from './utils/audioEngine';
+import { sleepAudio, AmbientSoundType, SOUND_PROFILES, RETIRED_SOUND_ALIASES } from './utils/audioEngine';
 import { trackSleepingEdgeEvent } from './utils/analytics';
 
 const readPreference = (key: string): string | null => {
@@ -61,7 +61,12 @@ const removePreference = (key: string): void => {
 const getRequestedAmbientSound = (): AmbientSoundType | null => {
   try {
     const requested = new URLSearchParams(window.location.search).get('sound');
-    return SOUND_PROFILES.find((profile) => profile.id === requested)?.id ?? null;
+    const live = SOUND_PROFILES.find((profile) => profile.id === requested)?.id;
+    if (live) return live;
+    // A link to a sound retired in the library curation still opens the player,
+    // on the nearest surviving sound, rather than appearing to do nothing.
+    if (!requested) return null;
+    return RETIRED_SOUND_ALIASES[requested] ?? null;
   } catch {
     return null;
   }

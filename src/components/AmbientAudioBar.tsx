@@ -263,15 +263,17 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
           >
             {isMinimized ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
-          <button
-            type="button"
-            onClick={handleMasterToggle}
-            className="min-w-[36px] min-h-[34px] px-2 flex items-center justify-center gap-1 text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white rounded-lg bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 transition-colors cursor-pointer"
-            title={isPlaying ? 'Pause sleep sounds' : 'Play selected sleep sound'}
-            aria-label={isPlaying ? 'Pause sleep sounds' : 'Play sleep sounds'}
-          >
-            {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-          </button>
+          {isMinimized && (
+            <button
+              type="button"
+              onClick={handleMasterToggle}
+              className="min-w-[36px] min-h-[34px] px-2 flex items-center justify-center gap-1 rounded-lg font-bold text-white dark:text-slate-950 bg-emerald-700 dark:bg-emerald-400 hover:bg-emerald-800 dark:hover:bg-emerald-300 transition-colors cursor-pointer"
+              title={isPlaying ? 'Pause sleep sounds' : 'Play selected sleep sound'}
+              aria-label={isPlaying ? 'Pause sleep sounds' : 'Play sleep sounds'}
+            >
+              {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            </button>
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -308,6 +310,21 @@ export const AmbientAudioBar: React.FC<AmbientAudioBarProps> = ({
               </p>
             )}
           </div>
+
+          {/* Primary transport. The header keeps a compact copy for the
+              minimized state; when the panel is open this is the one control
+              that matters, so it gets the accent colour the rest of the app
+              uses for an active choice and a full-width target. */}
+          <button
+            type="button"
+            onClick={handleMasterToggle}
+            className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-xl font-bold text-sm text-white dark:text-slate-950 bg-emerald-700 dark:bg-emerald-400 hover:bg-emerald-800 dark:hover:bg-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:focus-visible:outline-emerald-400 transition-colors cursor-pointer"
+            title={isPlaying ? 'Pause sleep sounds' : 'Play selected sleep sound'}
+            aria-label={isPlaying ? 'Pause sleep sounds' : 'Play sleep sounds'}
+          >
+            {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+            {isPlaying ? 'Pause' : 'Play'}
+          </button>
 
           {/* Layer balance controls (shown only when combining 2+ sounds) */}
           {mixLayers.length > 1 && (

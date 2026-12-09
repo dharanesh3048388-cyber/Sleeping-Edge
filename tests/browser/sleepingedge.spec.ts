@@ -285,7 +285,7 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
 
   test('sleep sounds hub links to every other available player preset', async ({ page }) => {
     await page.goto(baseURL + '/sleep-sounds/');
-    for (const preset of ['gentle_rain', 'studio_campfire', 'breathing_tide', 'campfire_woods', 'fireplace_hearth', 'glowing_embers', 'rainy_cabin_fire', 'binaural_delta', 'fan_noise']) {
+    for (const preset of ['gentle_rain', 'studio_campfire', 'breathing_tide', 'heavy_rain_tent', 'distant_thunder', 'woodland_stream', 'night_meadow', 'fan_noise']) {
       await expect(page.locator('a[href="../?sound=' + preset + '#ambient-sounds"]').first()).toBeVisible();
     }
   });
@@ -404,11 +404,26 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     await expect(player.getByRole('button', { name: 'Play sleep sounds' })).toBeVisible();
   });
 
+  test('a link to a retired sound still opens the player on its replacement', async ({ page }) => {
+    // Sounds removed in the library curation must not become dead links: anything
+    // bookmarked, shared or already indexed should still land on a working player.
+    for (const [retired, replacement] of [
+      ['campfire_woods', 'Crackling Campfire'],
+      ['forest_rain', 'Gentle Rain'],
+      ['binaural_delta', 'Pink Noise']
+    ] as const) {
+      await page.goto(baseURL + '/?sound=' + retired + '#ambient-sounds');
+      const player = page.getByRole('region', { name: 'Sleep sounds player' });
+      await expect(player.getByRole('button', { name: 'Play sleep sounds' })).toBeVisible();
+      await expect(player.getByText(replacement, { exact: false }).first()).toBeVisible();
+    }
+  });
+
   test('recurring soundscape timers remain stable through playback, switching and stopping', async ({ page }) => {
     const pageErrors: string[] = [];
     page.on('pageerror', error => pageErrors.push(error.message));
 
-    await page.goto(baseURL + '/?sound=forest_rain#ambient-sounds');
+    await page.goto(baseURL + '/?sound=gentle_rain#ambient-sounds');
     const player = page.getByRole('region', { name: 'Sleep sounds player' });
 
     await player.getByRole('button', { name: 'Play sleep sounds' }).click();
@@ -416,15 +431,15 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     // Allow several short recurring rain/drop events to fire.
     await page.waitForTimeout(900);
 
-    await player.getByRole('button', { name: 'Quiet Lakeside Night', exact: true }).click();
-    await expect(player.getByText('Quiet Lakeside Night').first()).toBeVisible();
+    await player.getByRole('button', { name: 'Warm Night Meadow', exact: true }).click();
+    await expect(player.getByText('Warm Night Meadow').first()).toBeVisible();
     await page.waitForTimeout(1200);
 
     await player.getByRole('button', { name: 'Pause sleep sounds' }).click();
     await expect(player.getByRole('button', { name: 'Play sleep sounds' })).toBeVisible();
 
     // Selecting a different preset intentionally starts it immediately.
-    await player.getByRole('button', { name: 'Breeze & Bamboo Chimes', exact: true }).click();
+    await player.getByRole('button', { name: 'Babbling Woodland Stream', exact: true }).click();
     await expect(player.getByRole('button', { name: 'Pause sleep sounds' })).toBeVisible();
     await page.waitForTimeout(900);
     await player.getByRole('button', { name: 'Pause sleep sounds' }).click();
@@ -459,10 +474,10 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
   });
 
   test('natural sleep soundscapes and fire themes adjust volume in 1% increments without premium labels', async ({ page }) => {
-    await page.goto(baseURL + '/?sound=forest_rain#ambient-sounds');
+    await page.goto(baseURL + '/?sound=gentle_rain#ambient-sounds');
     const player = page.getByRole('region', { name: 'Sleep sounds player' });
     await expect(player).toBeVisible();
-    await expect(player.getByText('Rain on Forest Leaves').first()).toBeVisible();
+    await expect(player.getByText('Gentle Rain').first()).toBeVisible();
     await expect(player.getByRole('button', { name: 'Play sleep sounds' })).toBeVisible();
 
     const volumeSlider = player.getByLabel('Volume level');
@@ -480,20 +495,15 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
       'Gentle Rain',
       'Crackling Campfire',
       'Breathing Tide',
-      'Rain on Forest Leaves',
       'Rain on Canvas Tent',
       'Gentle Rain & Distant Thunder',
       'Coastal Shoreline Surf',
-      'Misty Woodland Waterfall',
+      // The chip strips 'Deep'/'Pure' prefixes, so Deep Ocean renders as 'Ocean'.
+      'Ocean',
       'Babbling Woodland Stream',
-      'Night Campfire',
-      'Warm Crackling Hearth',
-      'Glowing Embers',
-      'Rainy Cabin Fireplace',
       'Warm Night Meadow',
-      'Quiet Lakeside Night',
-      'Breeze & Bamboo Chimes',
-      'Morning Drizzle & Birds'
+      'Mountain Wind',
+      'Fan Noise'
     ]) {
       await expect(player.getByRole('button', { name: label, exact: true })).toBeVisible();
     }
