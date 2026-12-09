@@ -265,6 +265,7 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     '/white-noise-for-sleep/',
     '/pink-noise-for-sleep/',
     '/brown-noise-for-sleep/',
+    '/fan-noise-for-sleep/',
     '/rain-sounds-for-sleep/',
     '/ocean-sounds-for-sleep/',
     '/wind-sounds-for-sleep/'
@@ -284,10 +285,19 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
 
   test('sleep sounds hub links to every other available player preset', async ({ page }) => {
     await page.goto(baseURL + '/sleep-sounds/');
-    for (const preset of ['gentle_rain', 'studio_campfire', 'breathing_tide', 'campfire_woods', 'fireplace_hearth', 'glowing_embers', 'rainy_cabin_fire', 'binaural_delta']) {
+    for (const preset of ['gentle_rain', 'studio_campfire', 'breathing_tide', 'campfire_woods', 'fireplace_hearth', 'glowing_embers', 'rainy_cabin_fire', 'binaural_delta', 'fan_noise']) {
       await expect(page.locator('a[href="../?sound=' + preset + '#ambient-sounds"]').first()).toBeVisible();
     }
   });
+  test('fan noise deep link selects the preset without starting playback', async ({ page }) => {
+    await page.goto(baseURL + '/?sound=fan_noise');
+    const player = page.getByRole('region', { name: 'Sleep sounds player' });
+    await expect(player).toBeVisible();
+    await expect(player.getByText('Fan Noise', { exact: true })).toBeVisible();
+    await expect(player.getByRole('button', { name: 'Play sleep sounds' })).toBeVisible();
+    await expect(player.getByRole('button', { name: 'Pause sleep sounds' })).toHaveCount(0);
+  });
+
   test('Sleep Sounds navigation is the only header entry and retains the complete player', async ({ page }) => {
     for (const viewport of [{ width: 390, height: 844 }, { width: 1365, height: 900 }]) {
       await page.setViewportSize(viewport);
