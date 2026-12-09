@@ -17,8 +17,8 @@ name: Deploy SleepingEdge to Cloudflare Pages
 # Wrangler runs through npx and is not a project dependency: nothing it does
 # reaches the bundle and package.json is untouched.
 #
-# Until the two secrets exist this job checks for them and stops with a note
-# instead of failing, so adding the file cannot break anything.
+# This workflow is manual-only. Missing deployment credentials fail clearly;
+# they must never produce a misleading green no-op deployment.
 #
 # Required repository secrets:
 #   CLOUDFLARE_API_TOKEN    "Edit Cloudflare Workers" template, or any token
@@ -26,8 +26,7 @@ name: Deploy SleepingEdge to Cloudflare Pages
 #   CLOUDFLARE_ACCOUNT_ID   c4400f0cbe903d65584855b91a988ea9
 
 on:
-  push:
-    branches: [main]
+  # Production releases are deliberately manual; validation runs separately.
   workflow_dispatch:
 
 permissions:
@@ -57,8 +56,8 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
             echo "Cloudflare credentials present; the deployment will run."
           else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set. Skipping the deployment."
+            echo "::error::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are required for a manual production deployment."
+            exit 1
           fi
 
       - name: Check out repository
