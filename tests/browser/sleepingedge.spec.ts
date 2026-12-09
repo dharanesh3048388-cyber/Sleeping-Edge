@@ -289,6 +289,13 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
       await expect(page.locator('a[href="../?sound=' + preset + '#ambient-sounds"]').first()).toBeVisible();
     }
   });
+  test('fan-noise page describes its layered sound model honestly', async ({ page }) => {
+    await page.goto(baseURL + '/fan-noise-for-sleep/');
+    await expect(page.getByRole('heading', { name: 'Ceiling Fan Noise for Sleep' })).toBeVisible();
+    await expect(page.getByText(/continuous airflow, a subtle repeating blade-pass pulse and low motor harmonics/i)).toBeVisible();
+    await expect(page.getByText(/not a recording of a particular fan/i)).toBeVisible();
+  });
+
   test('fan noise deep link selects the preset without starting playback', async ({ page }) => {
     await page.goto(baseURL + '/?sound=fan_noise');
     const player = page.getByRole('region', { name: 'Sleep sounds player' });
