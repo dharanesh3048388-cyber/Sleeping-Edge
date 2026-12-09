@@ -293,7 +293,7 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     await page.goto(baseURL + '/?sound=fan_noise');
     const player = page.getByRole('region', { name: 'Sleep sounds player' });
     await expect(player).toBeVisible();
-    await expect(player.getByText('Fan Noise', { exact: true })).toBeVisible();
+    await expect(player.getByText('Fan Noise', { exact: true }).first()).toBeVisible();
     const play = player.getByRole('button', { name: 'Play sleep sounds' });
     await expect(play).toBeVisible();
     await expect(player.getByRole('button', { name: 'Pause sleep sounds' })).toHaveCount(0);
