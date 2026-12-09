@@ -10,6 +10,7 @@ describe('Sleep audio presets', () => {
       'white_noise',
       'pink_noise',
       'brown_noise',
+      'fan_noise',
       'forest_rain',
       'heavy_rain_tent',
       'rain_skylight',
@@ -33,6 +34,11 @@ describe('Sleep audio presets', () => {
     ] as const) {
       expect(ids.has(requiredId)).toBe(true);
     }
+
+    const fanProfile = SOUND_PROFILES.find((p) => p.id === 'fan_noise');
+    expect(fanProfile?.category).toBe('Soundscape');
+    expect(fanProfile?.audioFile).toBeUndefined();
+    expect(fanProfile?.spectrum).toContain('Filtered pink noise');
 
     for (const mp3Id of ['gentle_rain', 'studio_campfire', 'breathing_tide'] as const) {
       const profile = SOUND_PROFILES.find((p) => p.id === mp3Id);
