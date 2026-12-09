@@ -67,16 +67,6 @@
         }
       }, true);
     </script>
-    <noscript>
-      <style>
-        .ns-wrap{max-width:52rem;margin:0 auto;padding:2.5rem 1.25rem 4rem;color:#e8eef5;font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
-        .ns-wrap h1{font-size:clamp(1.9rem,6vw,2.75rem);line-height:1.1;letter-spacing:-.03em;margin:.2em 0 .5em}
-        .ns-wrap h2{font-size:1.05rem;margin:2rem 0 .5rem;color:#fff}
-        .ns-wrap p{color:#a8b6c8}
-        .ns-wrap ul{list-style:none;padding:0;margin:.5rem 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.4rem}
-        .ns-wrap a{color:#69e4c2;display:inline-block;padding:.45rem 0;min-height:24px}
-      </style>
-    </noscript>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -88,48 +78,58 @@
          longer requested because nothing uses it. -->
     <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" /></noscript>
+    <style>
+      .se-prerender{max-width:72rem;margin:0 auto;padding:clamp(2rem,6vw,5rem) clamp(1.25rem,4vw,2.5rem) 4rem;color:#e8eef5;font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+      .se-prerender-hero{max-width:52rem;margin:0 auto 3rem}
+      .se-prerender-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.16em;color:#75d9c2}
+      .se-prerender h1{font-size:clamp(2.25rem,6vw,4.5rem);line-height:1.06;letter-spacing:-.045em;margin:.25em 0 .5em;color:#f8fafc}
+      .se-prerender h2{font-size:1.35rem;line-height:1.25;margin:2rem 0 .5rem;color:#f8fafc}
+      .se-prerender p{max-width:58rem;color:#b8c5d5}
+      .se-prerender-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.65rem;margin:1rem 0 2rem}
+      .se-prerender-links a{display:block;padding:.85rem 1rem;border:1px solid rgba(148,163,184,.22);border-radius:.85rem;color:#b8f3e4;text-decoration:none;background:rgba(15,23,42,.48)}
+      .se-prerender-links a:hover{border-color:rgba(117,217,194,.65);background:rgba(15,23,42,.72)}
+      .se-prerender-note{margin-top:3rem;font-size:.9rem}
+    </style>
   </head>
   <body class="bg-slate-50 dark:bg-[#07090e] text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-sky-500/30 dark:selection:bg-emerald-500/30">
-    <div id="root"></div>
-    <noscript>
-      <div class="ns-wrap">
-        <h1>SleepingEdge</h1>
-        <p>
-          The interactive sleep planner and sound player on this page need JavaScript.
-          Every tool below is a plain page that works without it.
-        </p>
-        <h2>Sleep planning tools</h2>
-        <ul>
-          <li><a href="sleep-calculator/">Sleep &amp; bedtime calculator</a></li>
-          <li><a href="nap-calculator/">Nap calculator</a></li>
-          <li><a href="caffeine-calculator/">Caffeine cut-off calculator</a></li>
-          <li><a href="sleep-debt-calculator/">Sleep debt calculator</a></li>
-          <li><a href="sleep-stages/">Sleep stages explained</a></li>
-          <li><a href="sleep-tools/">All sleep tools</a></li>
-        </ul>
-        <h2>Sleep sounds</h2>
-        <ul>
-          <li><a href="sleep-sounds/">All sleep sounds</a></li>
-          <li><a href="white-noise-for-sleep/">White noise</a></li>
-          <li><a href="pink-noise-for-sleep/">Pink noise</a></li>
-          <li><a href="brown-noise-for-sleep/">Brown noise</a></li>
-          <li><a href="fan-noise-for-sleep/">Fan noise</a></li>
-          <li><a href="rain-sounds-for-sleep/">Rain sounds</a></li>
-          <li><a href="ocean-sounds-for-sleep/">Ocean sounds</a></li>
-          <li><a href="wind-sounds-for-sleep/">Wind sounds</a></li>
-        </ul>
-        <h2>About this site</h2>
-        <ul>
-          <li><a href="about/">About</a></li>
-          <li><a href="methodology/">Methodology &amp; evidence</a></li>
-          <li><a href="privacy/">Privacy policy</a></li>
-          <li><a href="terms/">Terms of use</a></li>
-          <li><a href="affiliate-disclosure/">Advertising &amp; affiliate disclosure</a></li>
-          <li><a href="contact/">Contact</a></li>
-        </ul>
-        <p>SleepingEdge provides informational sleep-planning tools, not medical diagnosis or treatment.</p>
-      </div>
-    </noscript>
+    <div id="root">
+      <!-- Crawlable first-response content. React replaces this fallback when the interactive app mounts. -->
+      <main class="se-prerender" aria-label="SleepingEdge sleep tools and ambient sounds">
+        <header class="se-prerender-hero">
+          <p class="se-prerender-eyebrow">SLEEP PLANNING · AMBIENT SOUNDS</p>
+          <h1>Plan your sleep timing</h1>
+          <p>Free sleep calculators and browser-generated ambient sounds to help you plan a bedtime, compare wake-up options, estimate naps and caffeine timing, and create a calmer listening environment.</p>
+        </header>
+        <section aria-labelledby="se-tools-heading">
+          <h2 id="se-tools-heading">Free sleep planning tools</h2>
+          <p>Explore practical estimates for bedtime, wake-up times, naps, caffeine and your weekly sleep pattern. Results are planning aids, not medical advice or a prediction of your individual sleep stages.</p>
+          <nav class="se-prerender-links" aria-label="Sleep planning tools">
+            <a href="/sleep-calculator/">Sleep &amp; bedtime calculator</a>
+            <a href="/nap-calculator/">Nap calculator</a>
+            <a href="/caffeine-calculator/">Caffeine timing calculator</a>
+            <a href="/sleep-debt-calculator/">7-day sleep tracker</a>
+            <a href="/sleep-stages/">Understand sleep stages</a>
+            <a href="/sleep-tools/">Browse all sleep tools</a>
+          </nav>
+        </section>
+        <section aria-labelledby="se-sounds-heading">
+          <h2 id="se-sounds-heading">Free ambient sounds for sleep</h2>
+          <p>Explore browser-generated white, pink and brown noise, fan-like airflow, rain, ocean, wind and other gentle soundscapes. Choose a sound and start playback yourself; audio never starts automatically.</p>
+          <nav class="se-prerender-links" aria-label="Ambient sound guides">
+            <a href="/sleep-sounds/">Explore all sleep sounds</a>
+            <a href="/white-noise-for-sleep/">White noise</a>
+            <a href="/pink-noise-for-sleep/">Pink noise</a>
+            <a href="/brown-noise-for-sleep/">Brown noise</a>
+            <a href="/fan-noise-for-sleep/">Ceiling fan-style noise</a>
+            <a href="/rain-sounds-for-sleep/">Rain sounds</a>
+            <a href="/ocean-sounds-for-sleep/">Ocean sounds</a>
+            <a href="/wind-sounds-for-sleep/">Wind sounds</a>
+          </nav>
+        </section>
+        <p class="se-prerender-note">SleepingEdge provides informational sleep-planning tools and generated audio, not medical diagnosis or treatment. Calculator inputs stay in your browser.</p>
+      </main>
+    </div>
+    
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
