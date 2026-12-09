@@ -18,6 +18,7 @@ on:
       - "bun.lockb"
       - "vite.config.*"
       - ".github/workflows/validate.yml"
+      - ".github/workflows/deploy-cloudflare.yml"
   pull_request:
     paths:
       - "public/**"
@@ -31,6 +32,7 @@ on:
       - "bun.lockb"
       - "vite.config.*"
       - ".github/workflows/validate.yml"
+      - ".github/workflows/deploy-cloudflare.yml"
   workflow_dispatch:
 
 permissions:
