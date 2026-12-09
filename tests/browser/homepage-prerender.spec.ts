@@ -27,7 +27,7 @@ test.describe('homepage initial HTML and hydration', () => {
     await page.goto(baseURL + '/?sound=fan_noise#ambient-sounds');
     const player = page.getByRole('region', { name: 'Sleep sounds player' });
     await expect(player).toBeVisible();
-    await expect(player.getByText(/Ceiling Fan/i).first()).toBeVisible();
+    await expect(player.getByText('Fan Noise').first()).toBeVisible();
     await expect(player.getByRole('button', { name: 'Play sleep sounds' })).toBeVisible();
     await expect(player.getByRole('button', { name: 'Pause sleep sounds' })).toHaveCount(0);
     await expect(page.locator('.se-prerender')).toHaveCount(0);
