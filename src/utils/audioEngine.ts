@@ -9,6 +9,7 @@ export type AmbientSoundType =
   | 'pink_noise'
   | 'brown_noise'
   | 'white_noise'
+  | 'fan_noise'
   | 'mountain_wind'
   | 'deep_ocean'
   | 'binaural_delta'
@@ -249,6 +250,14 @@ export const SOUND_PROFILES: SoundProfile[] = [
     category: 'Color Noise',
     recommendedFor: 'A deeper, bass-heavy noise texture; choose it only if comfortable.',
     spectrum: 'Brown noise'
+  },
+  {
+    id: 'fan_noise',
+    name: 'Fan Noise',
+    tagline: 'Steady, low airflow-like background sound',
+    category: 'Soundscape',
+    recommendedFor: 'A consistent, low-passed airflow texture for listeners who prefer a fan-like sound.',
+    spectrum: 'Filtered pink noise with subtle modulation'
   },
   {
     id: 'binaural_delta',
@@ -591,6 +600,9 @@ class SleepAudioEngine {
         break;
       case 'white_noise':
         this.startWhiteNoise(layer);
+        break;
+      case 'fan_noise':
+        this.startFanNoise(layer);
         break;
       case 'binaural_delta':
         this.startBinauralDelta(layer);
@@ -1325,6 +1337,50 @@ class SleepAudioEngine {
     source.start();
 
     layer.nodes.push(source, subCut, airShelf, topCut);
+  }
+
+  // --- 9. Fan-like Airflow Noise ---
+  // Filtered pink noise with very gentle slow modulation creates a steady,
+  // low-passed airflow texture without pretending to be a physical fan recording.
+  private startFanNoise(layer: LayerRuntime) {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+
+    const source = ctx.createBufferSource();
+    source.buffer = this.createSeamlessStereoBuffer('pink', 11);
+    source.loop = true;
+
+    const lowCut = ctx.createBiquadFilter();
+    lowCut.type = 'highpass';
+    lowCut.frequency.setValueAtTime(55, ctx.currentTime);
+
+    const airBand = ctx.createBiquadFilter();
+    airBand.type = 'lowpass';
+    airBand.frequency.setValueAtTime(2400, ctx.currentTime);
+    airBand.Q.setValueAtTime(0.65, ctx.currentTime);
+
+    const airflowGain = ctx.createGain();
+    airflowGain.gain.setValueAtTime(0.965, ctx.currentTime);
+
+    const modulation = ctx.createOscillator();
+    modulation.type = 'sine';
+    modulation.frequency.setValueAtTime(0.08, ctx.currentTime);
+
+    const modulationDepth = ctx.createGain();
+    modulationDepth.gain.setValueAtTime(0.035, ctx.currentTime);
+
+    source.connect(lowCut);
+    lowCut.connect(airBand);
+    airBand.connect(airflowGain);
+    airflowGain.connect(layer.gainNode);
+
+    modulation.connect(modulationDepth);
+    modulationDepth.connect(airflowGain.gain);
+
+    source.start();
+    modulation.start();
+
+    layer.nodes.push(source, lowCut, airBand, airflowGain, modulation, modulationDepth);
   }
 
   // --- 10. Binaural Delta ---
