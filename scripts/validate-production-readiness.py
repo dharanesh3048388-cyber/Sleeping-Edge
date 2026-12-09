@@ -14,7 +14,7 @@ assert not (root / ".github" / "workflows" / "deploy.yml").exists(), "GitHub Pag
 trust_pages = ["about", "methodology", "privacy", "terms", "contact", "affiliate-disclosure"]
 sound_pages = [
     "sleep-sounds", "white-noise-for-sleep", "pink-noise-for-sleep",
-    "brown-noise-for-sleep", "rain-sounds-for-sleep",
+    "brown-noise-for-sleep", "fan-noise-for-sleep", "rain-sounds-for-sleep",
     "ocean-sounds-for-sleep", "wind-sounds-for-sleep"
 ]
 tool_pages = [
@@ -113,6 +113,7 @@ sound_targets = {
     "white-noise-for-sleep": "white_noise",
     "pink-noise-for-sleep": "pink_noise",
     "brown-noise-for-sleep": "brown_noise",
+    "fan-noise-for-sleep": "fan_noise",
     "rain-sounds-for-sleep": "rain_skylight",
     "ocean-sounds-for-sleep": "deep_ocean",
     "wind-sounds-for-sleep": "mountain_wind",
@@ -127,7 +128,7 @@ for slug in sound_targets:
     assert f'../{slug}/' in sound_hub, f"Sound hub does not link to {slug}"
 extra_presets = [
     "gentle_rain", "studio_campfire", "breathing_tide",
-    "campfire_woods", "fireplace_hearth", "glowing_embers", "rainy_cabin_fire", "binaural_delta"
+    "campfire_woods", "fireplace_hearth", "glowing_embers", "rainy_cabin_fire", "binaural_delta", "fan_noise"
 ]
 for preset in extra_presets:
     assert f'href="../?sound={preset}#ambient-sounds"' in sound_hub, f"Sound hub does not expose preset {preset}"
