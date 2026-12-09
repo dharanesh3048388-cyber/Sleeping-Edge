@@ -4,7 +4,7 @@ const baseURL = process.env.SLEEPINGEDGE_BASE_URL ?? 'http://127.0.0.1:4173';
 
 test.describe('homepage initial HTML and hydration', () => {
   test('serves meaningful homepage content and navigation without JavaScript', async ({ page }) => {
-    await page.setJavaScriptEnabled(false);
+    await page.context().setJavaScriptEnabled(false);
     const response = await page.goto(baseURL + '/');
 
     expect(response?.status()).toBe(200);
