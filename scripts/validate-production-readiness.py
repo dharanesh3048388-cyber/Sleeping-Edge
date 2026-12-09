@@ -114,7 +114,7 @@ sound_targets = {
     "pink-noise-for-sleep": "pink_noise",
     "brown-noise-for-sleep": "brown_noise",
     "fan-noise-for-sleep": "fan_noise",
-    "rain-sounds-for-sleep": "rain_skylight",
+    "rain-sounds-for-sleep": "heavy_rain_tent",
     "ocean-sounds-for-sleep": "deep_ocean",
     "wind-sounds-for-sleep": "mountain_wind",
 }
@@ -126,10 +126,23 @@ for slug, preset in sound_targets.items():
 sound_hub = (public / "sleep-sounds" / "index.html").read_text(encoding="utf-8")
 for slug in sound_targets:
     assert f'../{slug}/' in sound_hub, f"Sound hub does not link to {slug}"
+# Presets the hub must expose beyond the six that have their own landing page.
+# Kept in step with the curated library in audioEngine.ts; a sound retired from
+# the library must also disappear from the hub rather than linger as a link to
+# a preset that no longer exists.
 extra_presets = [
     "gentle_rain", "studio_campfire", "breathing_tide",
-    "campfire_woods", "fireplace_hearth", "glowing_embers", "rainy_cabin_fire", "binaural_delta", "fan_noise"
+    "heavy_rain_tent", "distant_thunder", "woodland_stream", "night_meadow", "fan_noise"
 ]
+retired_presets = [
+    "forest_rain", "rain_skylight", "rainy_cabin_fire", "waterfall_cove",
+    "campfire_woods", "fireplace_hearth", "glowing_embers", "night_frogs_pond",
+    "wind_chimes_bamboo", "songbird_dawn", "binaural_delta"
+]
+for preset in retired_presets:
+    assert f'?sound={preset}' not in sound_hub, (
+        f"Sound hub still links to retired preset {preset}; it no longer exists in the player"
+    )
 for preset in extra_presets:
     assert f'href="../?sound={preset}#ambient-sounds"' in sound_hub, f"Sound hub does not expose preset {preset}"
 

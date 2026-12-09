@@ -1,38 +1,53 @@
 import { describe, expect, test } from 'bun:test';
-import { SOUND_PROFILES } from '../../src/utils/audioEngine';
+import { SOUND_PROFILES, RETIRED_SOUND_ALIASES } from '../../src/utils/audioEngine';
 
 describe('Sleep audio presets', () => {
   test('includes calibrated white noise, pink noise, brown noise, and natural sleep soundscapes', () => {
     const ids = new Set(SOUND_PROFILES.map((p) => p.id));
     expect(ids.size).toBe(SOUND_PROFILES.length);
 
-    for (const requiredId of [
+    // The curated library: fourteen sounds spanning the spectrum rather than
+    // several variants of the same texture. Retired sounds must stay retired,
+    // so both directions are asserted.
+    const expected = [
       'white_noise',
       'pink_noise',
       'brown_noise',
       'fan_noise',
-      'forest_rain',
+      'gentle_rain',
       'heavy_rain_tent',
-      'rain_skylight',
       'distant_thunder',
       'ocean_shore_waves',
       'deep_ocean',
-      'waterfall_cove',
+      'breathing_tide',
       'woodland_stream',
+      'studio_campfire',
+      'night_meadow',
+      'mountain_wind'
+    ] as const;
+
+    for (const requiredId of expected) {
+      expect(ids.has(requiredId)).toBe(true);
+    }
+    expect(SOUND_PROFILES.length).toBe(expected.length);
+
+    for (const retiredId of [
+      'forest_rain',
+      'rain_skylight',
+      'rainy_cabin_fire',
+      'waterfall_cove',
       'campfire_woods',
       'fireplace_hearth',
       'glowing_embers',
-      'rainy_cabin_fire',
-      'gentle_rain',
-      'studio_campfire',
-      'breathing_tide',
-      'night_meadow',
       'night_frogs_pond',
       'wind_chimes_bamboo',
       'songbird_dawn',
-      'mountain_wind'
-    ] as const) {
-      expect(ids.has(requiredId)).toBe(true);
+      'binaural_delta'
+    ]) {
+      expect(ids.has(retiredId as never)).toBe(false);
+      // and every retired id must still resolve, so old links keep working
+      expect(RETIRED_SOUND_ALIASES[retiredId]).toBeDefined();
+      expect(ids.has(RETIRED_SOUND_ALIASES[retiredId])).toBe(true);
     }
 
     const fanProfile = SOUND_PROFILES.find((p) => p.id === 'fan_noise');

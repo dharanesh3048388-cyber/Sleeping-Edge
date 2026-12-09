@@ -53,6 +53,31 @@ export function getSoundAudioUrl(audioFile: string): string {
   return `${normalizedBase}sounds/${audioFile}`;
 }
 
+// Sounds retired when the library was curated down to thirteen. Each maps to
+// the nearest surviving sound by spectral character, so bookmarks, shared
+// links and anything already indexed by a search engine still open a sensible
+// player rather than silently falling back to the default.
+export const RETIRED_SOUND_ALIASES: Record<string, AmbientSoundType> = {
+  // Rain variants -> the two rain sounds that remain
+  forest_rain: 'gentle_rain',
+  rain_skylight: 'gentle_rain',
+  rainy_cabin_fire: 'heavy_rain_tent',
+  // Fire variants all sat near -5 dB/octave, the same niche as one another
+  campfire_woods: 'studio_campfire',
+  fireplace_hearth: 'studio_campfire',
+  glowing_embers: 'studio_campfire',
+  // Deep water
+  waterfall_cove: 'woodland_stream',
+  // Intermittent night textures -> the steady one that remains
+  night_frogs_pond: 'night_meadow',
+  wind_chimes_bamboo: 'night_meadow',
+  songbird_dawn: 'night_meadow',
+  // Binaural beats require a different frequency in each ear, so they are not
+  // binaural at all through a speaker, and the sleep evidence is weak even
+  // with headphones. Retired rather than reworked.
+  binaural_delta: 'pink_noise'
+};
+
 export const SOUND_PROFILES: SoundProfile[] = [
   // --- Studio-Rendered Seamless Loop Soundscapes ---
   {
@@ -88,15 +113,6 @@ export const SOUND_PROFILES: SoundProfile[] = [
     loopStart: 1.0,
     loopEnd: 91.0
   },
-  // --- Natural & Atmospheric Soundscapes ---
-  {
-    id: 'forest_rain',
-    name: 'Rain on Forest Leaves',
-    tagline: 'Lush stereo rainfall over woodland canopy & leaf drips',
-    category: 'Soundscape',
-    recommendedFor: 'A warm, velvety rainfall texture softened by forest foliage with gentle water-drop accents.',
-    spectrum: 'Warm canopy wash & soft water drops'
-  },
   {
     id: 'heavy_rain_tent',
     name: 'Rain on Canvas Tent',
@@ -104,14 +120,6 @@ export const SOUND_PROFILES: SoundProfile[] = [
     category: 'Soundscape',
     recommendedFor: 'A close, enveloping shelter sound with soft rain patter.',
     spectrum: 'Sheltered rain'
-  },
-  {
-    id: 'rain_skylight',
-    name: 'Midnight Rain on Glass',
-    tagline: 'Rain wash & delicate skylight droplets',
-    category: 'Soundscape',
-    recommendedFor: 'A warm rain texture with gentle glass-tapping rain drops.',
-    spectrum: 'Rain & droplets'
   },
   {
     id: 'distant_thunder',
@@ -132,18 +140,10 @@ export const SOUND_PROFILES: SoundProfile[] = [
   {
     id: 'deep_ocean',
     name: 'Deep Ocean',
-    tagline: 'Low rolling ocean swell',
+    tagline: 'Low-frequency ocean drone with slow swell',
     category: 'Soundscape',
-    recommendedFor: 'A deep, rolling tidal texture for listeners who prefer low water sound.',
-    spectrum: 'Deep ocean'
-  },
-  {
-    id: 'waterfall_cove',
-    name: 'Misty Woodland Waterfall',
-    tagline: 'Steady cascade with soft basin rumble',
-    category: 'Soundscape',
-    recommendedFor: 'A full, uninterrupted water flow that softly masks room noise.',
-    spectrum: 'Waterfall'
+    recommendedFor: 'A deep, low ocean-style wash with slow changes for steady masking.',
+    spectrum: 'Low-frequency ocean'
   },
   {
     id: 'woodland_stream',
@@ -154,68 +154,12 @@ export const SOUND_PROFILES: SoundProfile[] = [
     spectrum: 'Woodland stream'
   },
   {
-    id: 'campfire_woods',
-    name: 'Night Campfire',
-    tagline: 'Outdoor wood fire & gentle crackles',
-    category: 'Soundscape',
-    recommendedFor: 'Outdoor evening campfire warmth with gentle flames and soft wood snaps.',
-    spectrum: 'Outdoor campfire'
-  },
-  {
-    id: 'fireplace_hearth',
-    name: 'Warm Crackling Hearth',
-    tagline: 'Cozy fireplace warmth & soft timber crackles',
-    category: 'Soundscape',
-    recommendedFor: 'Cozy indoor hearth warmth with gentle wood crackles.',
-    spectrum: 'Fireplace hearth'
-  },
-  {
-    id: 'glowing_embers',
-    name: 'Glowing Embers',
-    tagline: 'Quiet coal bed warmth without sharp snaps',
-    category: 'Soundscape',
-    recommendedFor: 'Gentle fireside warmth with soft glowing embers for quiet listening.',
-    spectrum: 'Glowing embers'
-  },
-  {
-    id: 'rainy_cabin_fire',
-    name: 'Rainy Cabin Fireplace',
-    tagline: 'Warm fireplace crackles layered with window rain',
-    category: 'Soundscape',
-    recommendedFor: 'Sheltered cabin atmosphere pairing a cozy fire with soft rain outside.',
-    spectrum: 'Fire & rain'
-  },
-  {
     id: 'night_meadow',
     name: 'Warm Night Meadow',
     tagline: 'Still summer evening air & distant crickets',
     category: 'Soundscape',
     recommendedFor: 'Quiet twilight air accented by gentle, faraway evening crickets.',
     spectrum: 'Night meadow'
-  },
-  {
-    id: 'night_frogs_pond',
-    name: 'Quiet Lakeside Night',
-    tagline: 'Soft shoreline water laps & distant evening pond',
-    category: 'Soundscape',
-    recommendedFor: 'Calm waterside lapping paired with gentle nocturnal pond ambience.',
-    spectrum: 'Lakeside night'
-  },
-  {
-    id: 'wind_chimes_bamboo',
-    name: 'Breeze & Bamboo Chimes',
-    tagline: 'Soft garden breeze & sparse wooden chimes',
-    category: 'Soundscape',
-    recommendedFor: 'Quiet garden breeze occasionally stirring soft bamboo chimes.',
-    spectrum: 'Bamboo chimes'
-  },
-  {
-    id: 'songbird_dawn',
-    name: 'Morning Drizzle & Birds',
-    tagline: 'Light misty rain with soft morning birdsong',
-    category: 'Soundscape',
-    recommendedFor: 'Gentle light rain accompanied by soft, distant songbird calls.',
-    spectrum: 'Morning drizzle'
   },
   {
     id: 'mountain_wind',
@@ -225,8 +169,6 @@ export const SOUND_PROFILES: SoundProfile[] = [
     recommendedFor: 'An airy, wind-like texture for listeners who enjoy atmospheric sound.',
     spectrum: 'Mountain breeze'
   },
-
-  // --- Colour Noise & Tonal Audio ---
   {
     id: 'pink_noise',
     name: 'Pure Pink Noise',
@@ -258,14 +200,6 @@ export const SOUND_PROFILES: SoundProfile[] = [
     category: 'Soundscape',
     recommendedFor: 'A softly layered, fan-inspired ambience with low motor harmonics, a subtle blade-pass pulse and steady airflow.',
     spectrum: 'Synthesized motor harmonics, blade pulse & filtered airflow'
-  },
-  {
-    id: 'binaural_delta',
-    name: 'Binaural Delta',
-    tagline: 'Two-tone headphone listening option',
-    category: 'Tonal Audio',
-    recommendedFor: 'A two-tone listening experiment; it is not proven to induce any sleep stage.',
-    spectrum: 'Two-tone audio'
   }
 ];
 
