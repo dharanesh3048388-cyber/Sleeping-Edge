@@ -170,6 +170,47 @@ for slug in sound_landing_pages:
     )
 
 
+# Advertising claims must not contradict the deployed state. On 12 December 2026
+# AdSense went live and four separate pages were left asserting that no
+# advertising script, network or publisher ID existed: the privacy policy twice
+# (its at-a-glance summary and its cookie section), the terms, and the about
+# page. Each was true when written and false afterwards, and nothing caught the
+# drift because the claims lived far apart from the integration that invalidated
+# them. This gate fails the build on any page asserting the absence of
+# advertising, unless the sentence is one of the narrower statements that
+# remains true (no affiliate programme, no advert served during review, the
+# site's own code setting no ad cookie, editorial independence from advertisers).
+import re as _re
+
+_AD_ABSENCE = _re.compile(
+    r"[^.]*\bno\b[^.]{0,80}\b(advertising script|advertising network|ad network|ad-serving|publisher id)\b[^.]*\.",
+    _re.I,
+)
+_STILL_TRUE = _re.compile(
+    r"affiliate tracking code or paid sponsorship"
+    r"|no advert is being served|no advert is being shown|no adverts are being shown"
+    r"|no advertisement is served"
+    r"|sets no advertising or affiliate-tracking cookie"
+    r"|may pay to change",
+    _re.I,
+)
+for _page in sorted(public.rglob("index.html")) + [root / "index.html"]:
+    _raw = _page.read_text(encoding="utf-8", errors="ignore")
+    _clean = _re.sub(r"<script.*?</script>|<style.*?</style>", " ", _raw, flags=_re.S)
+    # Scan the page body only. The site title and nav contain the word
+    # "Advertising" with no sentence-ending punctuation, so scanning the whole
+    # document makes one unbounded pseudo-sentence out of the header.
+    _main = _re.search(r"<main[^>]*>(.*?)</main>", _clean, _re.S)
+    if not _main:
+        continue
+    _text = _re.sub(r"\s+", " ", _re.sub(r"<[^>]+>", " ", _main.group(1)))
+    for _m in _AD_ABSENCE.finditer(_text):
+        _sentence = _m.group(0).strip()
+        assert _STILL_TRUE.search(_sentence), (
+            f"{_page}: claims advertising is absent while AdSense is deployed -> {_sentence[:160]}"
+        )
+
+
 # Public-facing pages must never expose direct repository or issue-tracker links.
 public_files = [root / "index.html", root / "src/components/Footer.tsx"] + [public / slug / "index.html" for slug in required]
 for path in public_files:
@@ -202,7 +243,9 @@ about = (public / "about" / "index.html").read_text(encoding="utf-8")
 affiliate = (public / "affiliate-disclosure" / "index.html").read_text(encoding="utf-8")
 for phrase in ["not currently clinician-reviewed", "legal name of the operator", "commercial relationships"]:
     assert phrase in about.lower(), f"About page missing transparency statement: {phrase}"
-for phrase in ["no active display advertisements", "near the relevant recommendation", "As an Amazon Associate I earn from qualifying purchases", "calculator inputs"]:
+# "no active display advertisements" was pinned here until AdSense went live on
+# 12 December 2026, at which point the gate began enforcing a false claim.
+for phrase in ["awaiting Google", "near the relevant recommendation", "As an Amazon Associate I earn from qualifying purchases", "calculator inputs"]:
     assert phrase.lower() in affiliate.lower(), f"Advertising/affiliate disclosure missing: {phrase}"
 # The policy used to be required to say there was "no advertising network".
 # AdSense went live on 12 December 2026, so that gate began enforcing a false
