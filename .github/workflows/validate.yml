@@ -19,20 +19,13 @@ on:
       - "vite.config.*"
       - ".github/workflows/validate.yml"
       - ".github/workflows/deploy-cloudflare.yml"
+  # Deliberately NOT path-filtered. Both jobs below are required status
+  # checks on main, and a required check that never runs leaves the pull
+  # request blocked forever rather than passing it. A path filter here
+  # would mean any workflow-only or docs-only change could never merge.
+  # Running the suite on every pull request costs a few minutes; a branch
+  # nobody can merge costs more.
   pull_request:
-    paths:
-      - "public/**"
-      - "scripts/**"
-      - "src/**"
-      - "tests/**"
-      - "index.html"
-      - "playwright.config.*"
-      - "package.json"
-      - "bun.lock"
-      - "bun.lockb"
-      - "vite.config.*"
-      - ".github/workflows/validate.yml"
-      - ".github/workflows/deploy-cloudflare.yml"
   workflow_dispatch:
 
 permissions:
