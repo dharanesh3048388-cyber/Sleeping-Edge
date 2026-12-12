@@ -285,7 +285,7 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
 
   test('sleep sounds hub links to every other available player preset', async ({ page }) => {
     await page.goto(baseURL + '/sleep-sounds/');
-    for (const preset of ['gentle_rain', 'studio_campfire', 'breathing_tide', 'heavy_rain_tent', 'distant_thunder', 'woodland_stream', 'night_meadow', 'fan_noise']) {
+    for (const preset of ['gentle_rain', 'studio_campfire', 'heavy_rain_tent', 'distant_thunder', 'woodland_stream', 'night_meadow', 'fan_noise']) {
       await expect(page.locator('a[href="../?sound=' + preset + '#ambient-sounds"]').first()).toBeVisible();
     }
   });
@@ -447,30 +447,42 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     expect(pageErrors, 'audio playback and timer callbacks should not throw').toEqual([]);
   });
 
-  test('studio sound files load successfully and can be layered together', async ({ page }) => {
+  test('no audio file is ever fetched, and layers still mix', async ({ page }) => {
+    // Every sound is generated in the browser, so there is no file for a visitor
+    // to download and nothing for the site to serve. This asserts that directly:
+    // if a preset ever regains an audio file, this fails.
     const pageErrors: string[] = [];
+    const mediaRequests: string[] = [];
     page.on('pageerror', error => pageErrors.push(error.message));
+    page.on('request', request => {
+      if (/\.(mp3|ogg|wav|m4a|aac|flac|opus|webm)(\?|$)/i.test(request.url())) {
+        mediaRequests.push(request.url());
+      }
+    });
 
     await page.goto(baseURL + '/?sound=gentle_rain#ambient-sounds');
     const player = page.getByRole('region', { name: 'Sleep sounds player' });
 
-    const rainResponse = page.waitForResponse(response => response.url().endsWith('/sounds/gentle-rain.mp3'));
     await player.getByRole('button', { name: 'Gentle Rain', exact: true }).click();
-    expect((await rainResponse).status()).toBe(200);
     await expect(player.getByRole('button', { name: 'Pause sleep sounds' })).toBeVisible();
 
-    const fireResponse = page.waitForResponse(response => response.url().endsWith('/sounds/campfire.mp3'));
     await player.getByRole('button', { name: 'Add Crackling Campfire layer to mix' }).click();
-    expect((await fireResponse).status()).toBe(200);
     await expect(player.getByText('2 mixed')).toBeVisible();
 
-    const tideResponse = page.waitForResponse(response => response.url().endsWith('/sounds/breathing-tide.mp3'));
-    await player.getByRole('button', { name: 'Add Breathing Tide layer to mix' }).click();
-    expect((await tideResponse).status()).toBe(200);
+    await player.getByRole('button', { name: 'Add Mountain Wind layer to mix' }).click();
     await expect(player.getByText('3 mixed')).toBeVisible();
 
     await player.getByRole('button', { name: 'Pause sleep sounds' }).click();
-    expect(pageErrors, 'studio audio loading and layer controls should not throw').toEqual([]);
+
+    expect(mediaRequests, 'no audio file should be requested; every sound is generated').toEqual([]);
+    expect(pageErrors, 'generated audio and layer controls should not throw').toEqual([]);
+  });
+
+  test('the retired audio directory is gone from the deployed site', async ({ page }) => {
+    for (const file of ['/sounds/gentle-rain.mp3', '/sounds/campfire.mp3', '/sounds/breathing-tide.mp3']) {
+      const response = await page.request.get(baseURL + file);
+      expect(response.status(), file + ' should no longer be downloadable').toBeGreaterThanOrEqual(400);
+    }
   });
 
   test('natural sleep soundscapes and fire themes adjust volume in 1% increments without premium labels', async ({ page }) => {
@@ -494,7 +506,6 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
     for (const label of [
       'Gentle Rain',
       'Crackling Campfire',
-      'Breathing Tide',
       'Rain on Canvas Tent',
       'Gentle Rain & Distant Thunder',
       'Coastal Shoreline Surf',

@@ -67,6 +67,7 @@ export const RETIRED_SOUND_ALIASES: Record<string, AmbientSoundType> = {
   fireplace_hearth: 'studio_campfire',
   glowing_embers: 'studio_campfire',
   // Deep water
+  breathing_tide: 'ocean_shore_waves',
   waterfall_cove: 'woodland_stream',
   // Intermittent night textures -> the steady one that remains
   night_frogs_pond: 'night_meadow',
@@ -87,7 +88,6 @@ export const SOUND_PROFILES: SoundProfile[] = [
     category: 'Soundscape',
     recommendedFor: 'Calm, steady rainfall that loops smoothly for quiet background masking.',
     spectrum: 'Natural rainfall',
-    audioFile: 'gentle-rain.mp3',
     loopStart: 1.0,
     loopEnd: 91.0
   },
@@ -98,18 +98,6 @@ export const SOUND_PROFILES: SoundProfile[] = [
     category: 'Soundscape',
     recommendedFor: 'Rich, natural wood-fire crackles and warm hearth glow.',
     spectrum: 'Natural wood fire',
-    audioFile: 'campfire.mp3',
-    loopStart: 1.0,
-    loopEnd: 91.0
-  },
-  {
-    id: 'breathing_tide',
-    name: 'Breathing Tide',
-    tagline: '10-second ocean swell (4s in, 6s out)',
-    category: 'Soundscape',
-    recommendedFor: 'A 10-second ocean swell (4 seconds in, 6 seconds out) to pace calm breathing, not a treatment.',
-    spectrum: '4s in / 6s out cue',
-    audioFile: 'breathing-tide.mp3',
     loopStart: 1.0,
     loopEnd: 91.0
   },
@@ -546,6 +534,17 @@ class SleepAudioEngine {
         break;
       case 'forest_rain':
         this.startForestRain(layer);
+        break;
+      case 'gentle_rain':
+        // Was a 1.8MB mp3. Uses the rain synthesis that already shipped as the
+        // forest_rain preset, so no audio file is served and nothing can be
+        // downloaded.
+        this.startForestRain(layer);
+        break;
+      case 'studio_campfire':
+        // Was a 1.8MB mp3. Uses the campfire synthesis that already shipped as
+        // the campfire_woods preset.
+        this.startCampfireWoods(layer);
         break;
       case 'woodland_stream':
         this.startWoodlandStream(layer);

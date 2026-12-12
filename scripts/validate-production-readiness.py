@@ -132,13 +132,13 @@ for slug in sound_targets:
 # the library must also disappear from the hub rather than linger as a link to
 # a preset that no longer exists.
 extra_presets = [
-    "gentle_rain", "studio_campfire", "breathing_tide",
+    "gentle_rain", "studio_campfire",
     "heavy_rain_tent", "distant_thunder", "woodland_stream", "night_meadow", "fan_noise"
 ]
 retired_presets = [
     "forest_rain", "rain_skylight", "rainy_cabin_fire", "waterfall_cove",
     "campfire_woods", "fireplace_hearth", "glowing_embers", "night_frogs_pond",
-    "wind_chimes_bamboo", "songbird_dawn", "binaural_delta"
+    "wind_chimes_bamboo", "songbird_dawn", "binaural_delta", "breathing_tide"
 ]
 for preset in retired_presets:
     assert f'?sound={preset}' not in sound_hub, (
