@@ -22,7 +22,11 @@ describe('Sleep audio presets', () => {
       'woodland_stream',
       'studio_campfire',
       'night_meadow',
-      'mountain_wind'
+      'mountain_wind',
+      'green_noise',
+      'blue_noise',
+      'blizzard_wind',
+      'rainforest_canopy'
     ] as const;
 
     for (const requiredId of expected) {

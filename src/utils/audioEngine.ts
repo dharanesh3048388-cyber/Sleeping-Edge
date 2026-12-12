@@ -30,7 +30,11 @@ export type AmbientSoundType =
   | 'night_frogs_pond'
   | 'gentle_rain'
   | 'studio_campfire'
-  | 'breathing_tide';
+  | 'breathing_tide'
+  | 'green_noise'
+  | 'blue_noise'
+  | 'blizzard_wind'
+  | 'rainforest_canopy';
 
 export interface SoundProfile {
   id: AmbientSoundType;
@@ -84,26 +88,26 @@ export const SOUND_PROFILES: SoundProfile[] = [
   {
     id: 'gentle_rain',
     name: 'Gentle Rain',
-    tagline: 'Continuous steady rainfall recording',
+    tagline: 'Steady rainfall that rises and eases in showers',
     category: 'Soundscape',
-    recommendedFor: 'Calm, steady rainfall that loops smoothly for quiet background masking.',
-    spectrum: 'Natural rainfall'
+    recommendedFor: 'Calm rainfall that swells and eases the way a real shower does, for quiet background masking.',
+    spectrum: 'Synthesized rainfall with shower and gust movement'
   },
   {
     id: 'studio_campfire',
     name: 'Crackling Campfire',
-    tagline: 'Natural wood fire & warm embers',
+    tagline: 'Wood fire crackle & warm ember bed',
     category: 'Soundscape',
-    recommendedFor: 'Rich, natural wood-fire crackles and warm hearth glow.',
-    spectrum: 'Natural wood fire'
+    recommendedFor: 'Irregular wood-fire crackles over a warm ember bed.',
+    spectrum: 'Synthesized fire crackle & ember bed'
   },
   {
     id: 'heavy_rain_tent',
     name: 'Rain on Canvas Tent',
-    tagline: 'Cozy sheltered rainfall pattering on canvas',
+    tagline: 'Sheltered rain pattering on canvas, in passing squalls',
     category: 'Soundscape',
-    recommendedFor: 'A close, enveloping shelter sound with soft rain patter.',
-    spectrum: 'Sheltered rain'
+    recommendedFor: 'A close, enveloping shelter sound where squalls pass over and ease again.',
+    spectrum: 'Synthesized canvas drum & outer wash with squall movement'
   },
   {
     id: 'distant_thunder',
@@ -184,6 +188,42 @@ export const SOUND_PROFILES: SoundProfile[] = [
     category: 'Soundscape',
     recommendedFor: 'An oscillating fan: low motor harmonics, an audible blade-pass rhythm and airflow that sweeps slowly across and back.',
     spectrum: 'Synthesized motor harmonics, blade pulse & sweeping filtered airflow'
+  },
+  {
+    id: 'green_noise',
+    name: 'Green Noise',
+    tagline: 'Mid-weighted noise centred on the midrange',
+    category: 'Color Noise',
+    recommendedFor:
+      'The noise colour weighted toward the midrange, where much of the natural world sits. Softer than white, less heavy than brown.',
+    spectrum: 'Synthesized noise with a broad midrange emphasis'
+  },
+  {
+    id: 'blue_noise',
+    name: 'Blue Noise',
+    tagline: 'Bright noise that rises toward the top end',
+    category: 'Color Noise',
+    recommendedFor:
+      'The opposite tilt to pink: energy rises with frequency, giving a thin, airy hiss some people prefer for masking high-pitched sounds.',
+    spectrum: 'Synthesized noise rising roughly 3 dB per octave'
+  },
+  {
+    id: 'blizzard_wind',
+    name: 'Blizzard & Snowstorm',
+    tagline: 'Howling storm wind with driven snow',
+    category: 'Soundscape',
+    recommendedFor:
+      'Storm wind that rises and falls in long gusts, with fine driven snow hissing across it.',
+    spectrum: 'Synthesized gusting wind, howl resonance & fine snow hiss'
+  },
+  {
+    id: 'rainforest_canopy',
+    name: 'Rainforest Canopy',
+    tagline: 'Rain on broad leaves, canopy drips & distant insects',
+    category: 'Soundscape',
+    recommendedFor:
+      'Warm rain filtered through a dense canopy, with heavy leaf drips and a faint insect shimmer underneath.',
+    spectrum: 'Synthesized canopy rain, leaf drips & insect shimmer'
   }
 ];
 
@@ -509,6 +549,18 @@ class SleepAudioEngine {
         break;
       case 'night_frogs_pond':
         this.startNightFrogsPond(layer);
+        break;
+      case 'green_noise':
+        this.startGreenNoise(layer);
+        break;
+      case 'blue_noise':
+        this.startBlueNoise(layer);
+        break;
+      case 'blizzard_wind':
+        this.startBlizzardWind(layer);
+        break;
+      case 'rainforest_canopy':
+        this.startRainforestCanopy(layer);
         break;
       case 'pink_noise':
         this.startPinkNoise(layer);
@@ -1034,6 +1086,15 @@ class SleepAudioEngine {
     swellLfo.connect(swellLfoGain);
     swellLfoGain.connect(swellGain.gain);
 
+    // The swell was audible in level but the 195 Hz lowpass never moved, so
+    // every crest had the same tone as every trough. Water lifting toward a
+    // crest carries more high frequency, so the same swell oscillator opens
+    // the filter as it raises the level.
+    const swellBrightness = ctx.createGain();
+    swellBrightness.gain.setValueAtTime(65, ctx.currentTime);
+    swellLfo.connect(swellBrightness);
+    swellBrightness.connect(oceanFilter.frequency);
+
     const subOsc = ctx.createOscillator();
     subOsc.type = 'sine';
     subOsc.frequency.setValueAtTime(46.0, ctx.currentTime);
@@ -1051,7 +1112,10 @@ class SleepAudioEngine {
     swellLfo.start();
     subOsc.start();
 
-    layer.nodes.push(bodySource, oceanFilter, swellGain, swellLfo, swellLfoGain, subOsc, subGain);
+    layer.nodes.push(
+      bodySource, oceanFilter, swellGain, swellLfo, swellLfoGain,
+      swellBrightness, subOsc, subGain
+    );
   }
 
   // --- 3. Coastal Shoreline Surf (Asymmetric breaking surf waves & receding sand foam) ---
@@ -1266,6 +1330,317 @@ class SleepAudioEngine {
     source.start();
 
     layer.nodes.push(source, subCut, airShelf, topCut);
+  }
+
+  // --- Green Noise (midrange-weighted noise colour) ---
+  // Green noise is the colour weighted toward the middle of the spectrum,
+  // roughly where the broadband sound of the natural world sits. It is built
+  // here from pink noise with a broad midrange lift rather than a narrow
+  // band, because a narrow band whistles and stops sounding like a noise
+  // colour at all.
+  private startGreenNoise(layer: LayerRuntime) {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+
+    const source = ctx.createBufferSource();
+    source.buffer = this.createSeamlessStereoBuffer('pink', 11);
+    source.loop = true;
+
+    const subCut = ctx.createBiquadFilter();
+    subCut.type = 'highpass';
+    subCut.frequency.setValueAtTime(70, ctx.currentTime);
+    subCut.Q.setValueAtTime(0.6, ctx.currentTime);
+
+    const midLift = ctx.createBiquadFilter();
+    midLift.type = 'peaking';
+    midLift.frequency.setValueAtTime(500, ctx.currentTime);
+    midLift.Q.setValueAtTime(0.85, ctx.currentTime);
+    midLift.gain.setValueAtTime(9.5, ctx.currentTime);
+
+    const topRolloff = ctx.createBiquadFilter();
+    topRolloff.type = 'lowpass';
+    topRolloff.frequency.setValueAtTime(1500, ctx.currentTime);
+    topRolloff.Q.setValueAtTime(0.7, ctx.currentTime);
+
+    source.connect(subCut);
+    subCut.connect(midLift);
+    midLift.connect(topRolloff);
+    topRolloff.connect(layer.gainNode);
+    source.start();
+
+    layer.nodes.push(source, subCut, midLift, topRolloff);
+  }
+
+  // --- Blue Noise (energy rising with frequency) ---
+  // Blue noise is pink inverted: power rises with frequency. A single shelf
+  // cannot produce a true rising slope, so two staged shelves approximate the
+  // tilt, and a lowpass keeps the very top from turning harsh over a night.
+  private startBlueNoise(layer: LayerRuntime) {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+
+    const source = ctx.createBufferSource();
+    source.buffer = this.createSeamlessStereoBuffer('white', 11);
+    source.loop = true;
+
+    const lowCut = ctx.createBiquadFilter();
+    lowCut.type = 'highpass';
+    lowCut.frequency.setValueAtTime(380, ctx.currentTime);
+    lowCut.Q.setValueAtTime(0.6, ctx.currentTime);
+
+    const tiltOne = ctx.createBiquadFilter();
+    tiltOne.type = 'highshelf';
+    tiltOne.frequency.setValueAtTime(1800, ctx.currentTime);
+    tiltOne.gain.setValueAtTime(5, ctx.currentTime);
+
+    const tiltTwo = ctx.createBiquadFilter();
+    tiltTwo.type = 'highshelf';
+    tiltTwo.frequency.setValueAtTime(5200, ctx.currentTime);
+    tiltTwo.gain.setValueAtTime(4, ctx.currentTime);
+
+    const harshGuard = ctx.createBiquadFilter();
+    harshGuard.type = 'lowpass';
+    harshGuard.frequency.setValueAtTime(12000, ctx.currentTime);
+
+    source.connect(lowCut);
+    lowCut.connect(tiltOne);
+    tiltOne.connect(tiltTwo);
+    tiltTwo.connect(harshGuard);
+    harshGuard.connect(layer.gainNode);
+    source.start();
+
+    layer.nodes.push(source, lowCut, tiltOne, tiltTwo, harshGuard);
+  }
+
+  // --- Blizzard & Snowstorm (gusting storm wind + driven snow) ---
+  // Two things distinguish a blizzard from plain wind: the howl, a resonant
+  // peak that appears only when a gust is strong, and the fine hiss of snow
+  // being driven across surfaces. Both are tied to the gust envelope, so the
+  // storm surges rather than hissing evenly.
+  private startBlizzardWind(layer: LayerRuntime) {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+
+    const bodySource = ctx.createBufferSource();
+    bodySource.buffer = this.createSeamlessStereoBuffer('brown', 12);
+    bodySource.loop = true;
+
+    const bodyFilter = ctx.createBiquadFilter();
+    bodyFilter.type = 'lowpass';
+    bodyFilter.frequency.setValueAtTime(760, ctx.currentTime);
+    bodyFilter.Q.setValueAtTime(0.8, ctx.currentTime);
+
+    const bodyGain = ctx.createGain();
+    bodyGain.gain.setValueAtTime(0.62, ctx.currentTime);
+
+    // The howl: a narrow resonance that only speaks on a strong gust.
+    const howl = ctx.createBiquadFilter();
+    howl.type = 'bandpass';
+    howl.frequency.setValueAtTime(430, ctx.currentTime);
+    howl.Q.setValueAtTime(5.5, ctx.currentTime);
+
+    const howlGain = ctx.createGain();
+    howlGain.gain.setValueAtTime(0.16, ctx.currentTime);
+
+    // Driven snow: fine high hiss, quiet, riding the same gust.
+    const snowSource = ctx.createBufferSource();
+    snowSource.buffer = this.createSeamlessStereoBuffer('white', 10);
+    snowSource.loop = true;
+
+    const snowFilter = ctx.createBiquadFilter();
+    snowFilter.type = 'bandpass';
+    snowFilter.frequency.setValueAtTime(4200, ctx.currentTime);
+    snowFilter.Q.setValueAtTime(0.75, ctx.currentTime);
+
+    const snowGain = ctx.createGain();
+    snowGain.gain.setValueAtTime(0.085, ctx.currentTime);
+
+    const stormPanner = ctx.createStereoPanner();
+
+    // Long gusts, plus a slower swell so no two gusts land the same way.
+    const gust = ctx.createOscillator();
+    gust.type = 'sine';
+    gust.frequency.setValueAtTime(0.055, ctx.currentTime); // ~18 s gust
+
+    const gustBody = ctx.createGain();
+    gustBody.gain.setValueAtTime(0.3, ctx.currentTime);
+    gust.connect(gustBody);
+    gustBody.connect(bodyGain.gain);
+
+    const gustHowl = ctx.createGain();
+    gustHowl.gain.setValueAtTime(0.15, ctx.currentTime);
+    gust.connect(gustHowl);
+    gustHowl.connect(howlGain.gain);
+
+    const gustHowlPitch = ctx.createGain();
+    gustHowlPitch.gain.setValueAtTime(130, ctx.currentTime);
+    gust.connect(gustHowlPitch);
+    gustHowlPitch.connect(howl.frequency);
+
+    const gustSnow = ctx.createGain();
+    gustSnow.gain.setValueAtTime(0.065, ctx.currentTime);
+    gust.connect(gustSnow);
+    gustSnow.connect(snowGain.gain);
+
+    const gustBrightness = ctx.createGain();
+    gustBrightness.gain.setValueAtTime(260, ctx.currentTime);
+    gust.connect(gustBrightness);
+    gustBrightness.connect(bodyFilter.frequency);
+
+    const gustPan = ctx.createGain();
+    gustPan.gain.setValueAtTime(0.35, ctx.currentTime);
+    gust.connect(gustPan);
+    gustPan.connect(stormPanner.pan);
+
+    const surge = ctx.createOscillator();
+    surge.type = 'sine';
+    surge.frequency.setValueAtTime(0.017, ctx.currentTime); // ~59 s surge
+    const surgeDepth = ctx.createGain();
+    surgeDepth.gain.setValueAtTime(0.14, ctx.currentTime);
+    surge.connect(surgeDepth);
+    surgeDepth.connect(bodyGain.gain);
+
+    bodySource.connect(bodyFilter);
+    bodyFilter.connect(bodyGain);
+    bodyGain.connect(stormPanner);
+
+    bodySource.connect(howl);
+    howl.connect(howlGain);
+    howlGain.connect(stormPanner);
+
+    snowSource.connect(snowFilter);
+    snowFilter.connect(snowGain);
+    snowGain.connect(stormPanner);
+
+    stormPanner.connect(layer.gainNode);
+
+    bodySource.start();
+    snowSource.start();
+    gust.start();
+    surge.start();
+
+    layer.nodes.push(
+      bodySource, bodyFilter, bodyGain, howl, howlGain,
+      snowSource, snowFilter, snowGain, stormPanner,
+      gust, gustBody, gustHowl, gustHowlPitch, gustSnow, gustBrightness, gustPan,
+      surge, surgeDepth
+    );
+  }
+
+  // --- Rainforest Canopy (rain through dense leaves + drips + insects) ---
+  // Distinct from plain rainfall: a canopy absorbs the high end, so the rain
+  // itself is darker, while the water that reaches the ground arrives as
+  // large, slow, irregular drips rather than as fine patter. A faint insect
+  // shimmer sits underneath and breathes, because insect choruses rise and
+  // fall rather than holding a constant level.
+  private startRainforestCanopy(layer: LayerRuntime) {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+
+    const canopyRain = ctx.createBufferSource();
+    canopyRain.buffer = this.createSeamlessStereoBuffer('pink', 12);
+    canopyRain.loop = true;
+
+    const leafFilter = ctx.createBiquadFilter();
+    leafFilter.type = 'bandpass';
+    leafFilter.frequency.setValueAtTime(820, ctx.currentTime);
+    leafFilter.Q.setValueAtTime(0.5, ctx.currentTime);
+
+    const canopyGain = ctx.createGain();
+    canopyGain.gain.setValueAtTime(0.8, ctx.currentTime);
+
+    const floorBed = ctx.createBufferSource();
+    floorBed.buffer = this.createSeamlessStereoBuffer('brown', 11);
+    floorBed.loop = true;
+
+    const floorFilter = ctx.createBiquadFilter();
+    floorFilter.type = 'lowpass';
+    floorFilter.frequency.setValueAtTime(300, ctx.currentTime);
+
+    const floorGain = ctx.createGain();
+    floorGain.gain.setValueAtTime(0.45, ctx.currentTime);
+
+    // Insect shimmer: a narrow high band, kept quiet, breathing slowly.
+    const insectSource = ctx.createBufferSource();
+    insectSource.buffer = this.createSeamlessStereoBuffer('white', 10);
+    insectSource.loop = true;
+
+    const insectFilter = ctx.createBiquadFilter();
+    insectFilter.type = 'bandpass';
+    insectFilter.frequency.setValueAtTime(5600, ctx.currentTime);
+    insectFilter.Q.setValueAtTime(7, ctx.currentTime);
+
+    const insectGain = ctx.createGain();
+    insectGain.gain.setValueAtTime(0.05, ctx.currentTime);
+
+    const canopyPanner = ctx.createStereoPanner();
+
+    const downpour = ctx.createOscillator();
+    downpour.type = 'sine';
+    downpour.frequency.setValueAtTime(0.019, ctx.currentTime); // ~53 s
+
+    const downpourLevel = ctx.createGain();
+    downpourLevel.gain.setValueAtTime(0.26, ctx.currentTime);
+    downpour.connect(downpourLevel);
+    downpourLevel.connect(canopyGain.gain);
+
+    const downpourBrightness = ctx.createGain();
+    downpourBrightness.gain.setValueAtTime(340, ctx.currentTime);
+    downpour.connect(downpourBrightness);
+    downpourBrightness.connect(leafFilter.frequency);
+
+    const chorus = ctx.createOscillator();
+    chorus.type = 'sine';
+    chorus.frequency.setValueAtTime(0.041, ctx.currentTime);
+    const chorusDepth = ctx.createGain();
+    chorusDepth.gain.setValueAtTime(0.03, ctx.currentTime);
+    chorus.connect(chorusDepth);
+    chorusDepth.connect(insectGain.gain);
+
+    const drift = ctx.createOscillator();
+    drift.type = 'sine';
+    drift.frequency.setValueAtTime(0.013, ctx.currentTime);
+    const driftPan = ctx.createGain();
+    driftPan.gain.setValueAtTime(0.22, ctx.currentTime);
+    drift.connect(driftPan);
+    driftPan.connect(canopyPanner.pan);
+
+    canopyRain.connect(leafFilter);
+    leafFilter.connect(canopyGain);
+    canopyGain.connect(canopyPanner);
+
+    floorBed.connect(floorFilter);
+    floorFilter.connect(floorGain);
+    floorGain.connect(layer.gainNode);
+
+    insectSource.connect(insectFilter);
+    insectFilter.connect(insectGain);
+    insectGain.connect(canopyPanner);
+
+    canopyPanner.connect(layer.gainNode);
+
+    canopyRain.start();
+    floorBed.start();
+    insectSource.start();
+    downpour.start();
+    chorus.start();
+    drift.start();
+
+    // Canopy drips are larger and slower than open rainfall patter.
+    const dripBurst = this.createShortNoiseBurstBuffer(0.09);
+    this.scheduleRecurringEvent(layer, 220, 620, () => {
+      this.spawnNoiseDroplet(layer, dripBurst, 380, 1020, 0.085);
+      if (Math.random() < 0.55) {
+        const startHz = 380 + Math.random() * 320;
+        this.spawnLiquidPlink(layer, startHz, startHz * 1.5, 0.024);
+      }
+    });
+
+    layer.nodes.push(
+      canopyRain, leafFilter, canopyGain, floorBed, floorFilter, floorGain,
+      insectSource, insectFilter, insectGain, canopyPanner,
+      downpour, downpourLevel, downpourBrightness, chorus, chorusDepth, drift, driftPan
+    );
   }
 
   // --- 9. Oscillating-fan ambience ---
@@ -1543,6 +1918,38 @@ class SleepAudioEngine {
     const outerGain = ctx.createGain();
     outerGain.gain.setValueAtTime(0.42, ctx.currentTime);
 
+    // Rain on a tent arrives in squalls. The roof drum and the outer wash do
+    // not move together: the wash outside picks up first and brightens, the
+    // canvas answers a moment later and mostly in level, because fabric damps
+    // the high end. Driving them from one oscillator with different depths,
+    // and only brightening the outer wash, keeps that relationship.
+    const squall = ctx.createOscillator();
+    squall.type = 'sine';
+    squall.frequency.setValueAtTime(0.031, ctx.currentTime); // ~32 s squall
+
+    const squallDrum = ctx.createGain();
+    squallDrum.gain.setValueAtTime(0.26, ctx.currentTime);
+    squall.connect(squallDrum);
+    squallDrum.connect(drumGain.gain);
+
+    const squallWash = ctx.createGain();
+    squallWash.gain.setValueAtTime(0.2, ctx.currentTime);
+    squall.connect(squallWash);
+    squallWash.connect(outerGain.gain);
+
+    const squallBrightness = ctx.createGain();
+    squallBrightness.gain.setValueAtTime(380, ctx.currentTime);
+    squall.connect(squallBrightness);
+    squallBrightness.connect(outerFilter.frequency);
+
+    const tentGust = ctx.createOscillator();
+    tentGust.type = 'sine';
+    tentGust.frequency.setValueAtTime(0.097, ctx.currentTime);
+    const tentGustDepth = ctx.createGain();
+    tentGustDepth.gain.setValueAtTime(0.1, ctx.currentTime);
+    tentGust.connect(tentGustDepth);
+    tentGustDepth.connect(drumGain.gain);
+
     drumRoof.connect(tentResonance);
     tentResonance.connect(drumGain);
     drumGain.connect(layer.gainNode);
@@ -1553,6 +1960,8 @@ class SleepAudioEngine {
 
     drumRoof.start();
     outerWash.start();
+    squall.start();
+    tentGust.start();
 
     const tentDrop = this.createShortNoiseBurstBuffer(0.05);
     this.scheduleRecurringEvent(layer, 45, 130, () => {
@@ -1560,7 +1969,10 @@ class SleepAudioEngine {
       this.spawnNoiseDroplet(layer, tentDrop, 340, 880, 0.095);
     });
 
-    layer.nodes.push(drumRoof, tentResonance, drumGain, outerWash, outerFilter, outerGain);
+    layer.nodes.push(
+      drumRoof, tentResonance, drumGain, outerWash, outerFilter, outerGain,
+      squall, squallDrum, squallWash, squallBrightness, tentGust, tentGustDepth
+    );
   }
 
   // --- 14. Rain on Forest Leaves ---
@@ -1580,10 +1992,50 @@ class SleepAudioEngine {
     const canopyGain = ctx.createGain();
     canopyGain.gain.setValueAtTime(0.85, ctx.currentTime);
 
+    // A real shower is never level. It builds, holds, and eases over tens of
+    // seconds, and when it builds it also gets brighter, because harder rain
+    // strikes leaves and ground with more high-frequency energy. Level and
+    // brightness therefore ride the same slow oscillator rather than drifting
+    // independently, which is what keeps it from sounding like a fader move.
+    const rainPanner = ctx.createStereoPanner();
+
+    const showerSweep = ctx.createOscillator();
+    showerSweep.type = 'sine';
+    showerSweep.frequency.setValueAtTime(0.022, ctx.currentTime); // ~45 s shower
+
+    const showerLevel = ctx.createGain();
+    showerLevel.gain.setValueAtTime(0.3, ctx.currentTime);
+    showerSweep.connect(showerLevel);
+    showerLevel.connect(canopyGain.gain);
+
+    const showerBrightness = ctx.createGain();
+    showerBrightness.gain.setValueAtTime(520, ctx.currentTime);
+    showerSweep.connect(showerBrightness);
+    showerBrightness.connect(foliageTone.frequency);
+
+    // A faster, shallower gust rides on top so successive showers are not
+    // identical and the rain keeps moving between the slow swells.
+    const gust = ctx.createOscillator();
+    gust.type = 'sine';
+    gust.frequency.setValueAtTime(0.085, ctx.currentTime);
+
+    const gustLevel = ctx.createGain();
+    gustLevel.gain.setValueAtTime(0.12, ctx.currentTime);
+    gust.connect(gustLevel);
+    gustLevel.connect(canopyGain.gain);
+
+    const gustPan = ctx.createGain();
+    gustPan.gain.setValueAtTime(0.25, ctx.currentTime);
+    gust.connect(gustPan);
+    gustPan.connect(rainPanner.pan);
+
     canopy.connect(foliageTone);
     foliageTone.connect(canopyGain);
-    canopyGain.connect(layer.gainNode);
+    canopyGain.connect(rainPanner);
+    rainPanner.connect(layer.gainNode);
     canopy.start();
+    showerSweep.start();
+    gust.start();
 
     const earthBed = ctx.createBufferSource();
     earthBed.buffer = this.createSeamlessStereoBuffer('brown', 11);
@@ -1610,7 +2062,10 @@ class SleepAudioEngine {
       }
     });
 
-    layer.nodes.push(canopy, foliageTone, canopyGain, earthBed, earthFilter, earthGain);
+    layer.nodes.push(
+      canopy, foliageTone, canopyGain, earthBed, earthFilter, earthGain,
+      rainPanner, showerSweep, showerLevel, showerBrightness, gust, gustLevel, gustPan
+    );
   }
 
   // --- 15. Babbling Woodland Stream (Continuous creek eddies + liquid stone drops) ---
