@@ -204,9 +204,13 @@ for phrase in ["not currently clinician-reviewed", "legal name of the operator",
     assert phrase in about.lower(), f"About page missing transparency statement: {phrase}"
 for phrase in ["no active display advertisements", "near the relevant recommendation", "As an Amazon Associate I earn from qualifying purchases", "calculator inputs"]:
     assert phrase.lower() in affiliate.lower(), f"Advertising/affiliate disclosure missing: {phrase}"
-for phrase in ["no advertising network", "calculator inputs or results", "web beacons", "Analytics preferences", "legal name", "third-party"]:
+# The policy used to be required to say there was "no advertising network".
+# AdSense went live on 12 December 2026, so that gate began enforcing a false
+# statement. It now asserts the opposite: that the live publisher ID and the
+# consent position are actually disclosed to the reader.
+for phrase in ["ca-pub-", "AdSense", "ad_personalization", "calculator inputs or results", "web beacons", "Analytics preferences", "legal name", "third-party"]:
     assert phrase.lower() in privacy.lower(), f"Privacy policy missing: {phrase}"
-for phrase in ["no active advertising network", "operator's legal identity", "not a medical provider", "commercial relationships"]:
+for phrase in ["awaiting Google", "operator's legal identity", "not a medical provider", "commercial relationships"]:
     assert phrase.lower() in terms.lower(), f"Terms missing: {phrase}"
 for phrase in ["Google-certified CMP", "IAB Transparency and Consent Framework", "sensitive health-related", "As an Amazon Associate I earn from qualifying purchases", "no paid"]:
     assert phrase.lower() in readiness.lower(), f"Monetisation checklist missing: {phrase}"
