@@ -291,8 +291,8 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
   });
   test('fan-noise page describes its layered sound model honestly', async ({ page }) => {
     await page.goto(baseURL + '/fan-noise-for-sleep/');
-    await expect(page.getByRole('heading', { name: 'Ceiling Fan Noise for Sleep' })).toBeVisible();
-    await expect(page.getByText(/continuous airflow, a subtle repeating blade-pass pulse and low motor harmonics/i)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Fan Noise for Sleep' })).toBeVisible();
+    await expect(page.getByText(/sweeps slowly across and back, an audible repeating blade-pass pulse and low motor harmonics/i)).toBeVisible();
     await expect(page.getByText(/not a recording of a particular fan/i)).toBeVisible();
   });
 

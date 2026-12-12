@@ -180,10 +180,10 @@ export const SOUND_PROFILES: SoundProfile[] = [
   {
     id: 'fan_noise',
     name: 'Fan Noise',
-    tagline: 'Layered ceiling-fan hum, blade rhythm & airflow',
+    tagline: 'Oscillating fan: motor hum, blade rhythm & sweeping airflow',
     category: 'Soundscape',
-    recommendedFor: 'A softly layered, fan-inspired ambience with low motor harmonics, a subtle blade-pass pulse and steady airflow.',
-    spectrum: 'Synthesized motor harmonics, blade pulse & filtered airflow'
+    recommendedFor: 'An oscillating fan: low motor harmonics, an audible blade-pass rhythm and airflow that sweeps slowly across and back.',
+    spectrum: 'Synthesized motor harmonics, blade pulse & sweeping filtered airflow'
   }
 ];
 
@@ -1268,7 +1268,7 @@ class SleepAudioEngine {
     layer.nodes.push(source, subCut, airShelf, topCut);
   }
 
-  // --- 9. Layered ceiling-fan ambience ---
+  // --- 9. Oscillating-fan ambience ---
   // A deliberately disclosed synthesis model: filtered airflow, a very subtle
   // three-blade passage pulse, low motor harmonics and soft mechanical body.
   // It is not presented as a field recording or a sample of a physical fan.
@@ -1295,10 +1295,17 @@ class SleepAudioEngine {
     const airflowGain = ctx.createGain();
     airflowGain.gain.setValueAtTime(0.66, now);
 
+    // The sweep needs somewhere to move the sound to, so the airflow runs
+    // through a panner. The motor and body stay centred: on a real fan the
+    // casing noise does not travel with the head.
+    const airflowPanner = ctx.createStereoPanner();
+    airflowPanner.pan.setValueAtTime(0, now);
+
     airflow.connect(airflowHighPass);
     airflowHighPass.connect(airflowLowPass);
     airflowLowPass.connect(airflowGain);
-    airflowGain.connect(layer.gainNode);
+    airflowGain.connect(airflowPanner);
+    airflowPanner.connect(layer.gainNode);
 
     // Soft lower-frequency air/body resonance, separate from the motor tone.
     const body = ctx.createBufferSource();
@@ -1322,24 +1329,64 @@ class SleepAudioEngine {
     bodyLowPass.connect(bodyGain);
     bodyGain.connect(layer.gainNode);
 
-    // Three blades passing the listener create a faint, fast repeating air pulse.
-    // At roughly 250 RPM, three blades pass about 12.5 times per second.
+    // Blade chop. Three blades at roughly 250 RPM pass about 12.5 times a
+    // second. The previous depth was 0.012 against an airflow gain of 0.66,
+    // under 2% modulation, which is why this preset read as plain pink noise:
+    // almost nothing moved. A fan you can actually identify has an audible
+    // rhythm, so the fundamental is deeper and a second harmonic gives the
+    // pulse a chopped edge rather than a pure sine wobble.
     const bladePulse = ctx.createOscillator();
     bladePulse.type = 'sine';
     bladePulse.frequency.setValueAtTime(12.5, now);
 
     const bladeDepth = ctx.createGain();
-    bladeDepth.gain.setValueAtTime(0.012, now);
+    bladeDepth.gain.setValueAtTime(0.055, now);
     bladePulse.connect(bladeDepth);
     bladeDepth.connect(airflowGain.gain);
 
-    // A very small slow drift avoids an unnaturally frozen noise bed.
+    const bladeHarmonic = ctx.createOscillator();
+    bladeHarmonic.type = 'sine';
+    bladeHarmonic.frequency.setValueAtTime(25, now);
+
+    const bladeHarmonicDepth = ctx.createGain();
+    bladeHarmonicDepth.gain.setValueAtTime(0.018, now);
+    bladeHarmonic.connect(bladeHarmonicDepth);
+    bladeHarmonicDepth.connect(airflowGain.gain);
+
+    // The oscillation sweep, which is what separates an oscillating fan from a
+    // fixed one. The head turns away and back over about eleven seconds, and
+    // three things change together as it does: the sound moves across the
+    // stereo field, it gets quieter facing away, and it gets duller, because a
+    // fan radiates its high frequencies forwards far more than sideways. The
+    // brightness change is the strongest cue; level alone just sounds like
+    // someone riding a volume fader.
+    const oscillationSweep = ctx.createOscillator();
+    oscillationSweep.type = 'sine';
+    oscillationSweep.frequency.setValueAtTime(0.09, now);
+
+    const sweepPanDepth = ctx.createGain();
+    sweepPanDepth.gain.setValueAtTime(0.5, now);
+    oscillationSweep.connect(sweepPanDepth);
+    sweepPanDepth.connect(airflowPanner.pan);
+
+    const sweepLevelDepth = ctx.createGain();
+    sweepLevelDepth.gain.setValueAtTime(0.1, now);
+    oscillationSweep.connect(sweepLevelDepth);
+    sweepLevelDepth.connect(airflowGain.gain);
+
+    const sweepBrightnessDepth = ctx.createGain();
+    sweepBrightnessDepth.gain.setValueAtTime(850, now);
+    oscillationSweep.connect(sweepBrightnessDepth);
+    sweepBrightnessDepth.connect(airflowLowPass.frequency);
+
+    // A slower, unrelated drift keeps successive sweeps from sounding stamped
+    // from the same template over a full night.
     const slowDrift = ctx.createOscillator();
     slowDrift.type = 'sine';
-    slowDrift.frequency.setValueAtTime(0.075, now);
+    slowDrift.frequency.setValueAtTime(0.013, now);
 
     const driftDepth = ctx.createGain();
-    driftDepth.gain.setValueAtTime(0.009, now);
+    driftDepth.gain.setValueAtTime(0.03, now);
     slowDrift.connect(driftDepth);
     driftDepth.connect(airflowGain.gain);
 
@@ -1350,14 +1397,14 @@ class SleepAudioEngine {
     motorFundamental.frequency.setValueAtTime(50, now);
 
     const motorFundamentalGain = ctx.createGain();
-    motorFundamentalGain.gain.setValueAtTime(0.009, now);
+    motorFundamentalGain.gain.setValueAtTime(0.016, now);
 
     const motorSecondHarmonic = ctx.createOscillator();
     motorSecondHarmonic.type = 'sine';
     motorSecondHarmonic.frequency.setValueAtTime(100, now);
 
     const motorSecondGain = ctx.createGain();
-    motorSecondGain.gain.setValueAtTime(0.0035, now);
+    motorSecondGain.gain.setValueAtTime(0.007, now);
 
     motorFundamental.connect(motorFundamentalGain);
     motorFundamentalGain.connect(layer.gainNode);
@@ -1367,14 +1414,18 @@ class SleepAudioEngine {
     airflow.start(now);
     body.start(now);
     bladePulse.start(now);
+    bladeHarmonic.start(now);
+    oscillationSweep.start(now);
     slowDrift.start(now);
     motorFundamental.start(now);
     motorSecondHarmonic.start(now);
 
     layer.nodes.push(
-      airflow, airflowHighPass, airflowLowPass, airflowGain,
+      airflow, airflowHighPass, airflowLowPass, airflowGain, airflowPanner,
       body, bodyHighPass, bodyLowPass, bodyGain,
-      bladePulse, bladeDepth, slowDrift, driftDepth,
+      bladePulse, bladeDepth, bladeHarmonic, bladeHarmonicDepth,
+      oscillationSweep, sweepPanDepth, sweepLevelDepth, sweepBrightnessDepth,
+      slowDrift, driftDepth,
       motorFundamental, motorFundamentalGain,
       motorSecondHarmonic, motorSecondGain
     );

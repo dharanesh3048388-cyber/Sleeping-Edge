@@ -55,6 +55,9 @@ describe('Sleep audio presets', () => {
     expect(fanProfile?.audioFile).toBeUndefined();
     expect(fanProfile?.spectrum).toContain('motor harmonics');
     expect(fanProfile?.tagline).toContain('blade rhythm');
+    // The sweep is what distinguishes this from plain filtered noise.
+    expect(fanProfile?.tagline).toContain('Oscillating');
+    expect(fanProfile?.spectrum).toContain('sweeping');
 
     // Every sound is generated in the browser, so no profile may declare an
     // audio file. A file would be downloadable and would add weight back to a
