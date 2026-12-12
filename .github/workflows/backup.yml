@@ -1,4 +1,4 @@
-#  Monthly restore point for SleepingEdge.
+#  Quarterly restore point for SleepingEdge.
 #
 #  What this produces: a single file containing the entire project and its
 #  complete history, attached to a dated GitHub Release. One `git clone` of
@@ -20,10 +20,11 @@ name: backup
 
 on:
   schedule:
-    # 03:17 UTC on the 1st of each month. An odd minute on purpose: the top
-    # of the hour is when every scheduled job on GitHub fires at once, and
-    # queued runs get dropped rather than delayed.
-    - cron: '17 3 1 * *'
+    # 03:17 UTC on the 1st of January, April, July and October.
+    # An odd minute on purpose: the top of the hour is when every scheduled
+    # job on GitHub fires at once, and queued runs get dropped rather than
+    # delayed.
+    - cron: '17 3 1 1,4,7,10 *'
   workflow_dispatch:
     # So a restore point can be taken by hand before anything risky.
 
@@ -54,6 +55,23 @@ jobs:
           echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
           echo "commits=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
           echo "subject=$(git log -1 --pretty=%s)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build the website exactly as Cloudflare builds it
+        # This is the part that makes a restore a drag-and-drop rather than a
+        # development task. The bundle below is the full project and needs a
+        # toolchain to turn back into a website; this zip IS the website, the
+        # same files Cloudflare serves, ready to drop into any host.
+        run: |
+          SITE_BASE=/ bun run build
+          python3 scripts/prepare-google-integrations.py dist
+          cd dist && zip -rq ../sleepingedge-live-site.zip . && cd ..
+          echo "built site: $(unzip -l sleepingedge-live-site.zip | tail -1)"
 
       - name: Build the bundle
         run: git bundle create sleepingedge-full-history.bundle --all
@@ -92,40 +110,78 @@ jobs:
           History: ${{ steps.meta.outputs.commits }} commits
           Change:  ${{ steps.meta.outputs.subject }}
 
-          This single .bundle file contains the whole project and every
-          version of it. It has been test-restored before publishing.
 
-          IF SOMETHING IS DELETED, CHECK THESE FIRST — IN THIS ORDER.
-          You have probably not lost anything.
+          BEFORE YOU USE THIS, CHECK THESE THREE. IN ORDER.
+          In almost every real problem, one of these is the answer and
+          you will not need the files here at all.
 
-            1. Is sleepingedge.com still up? Cloudflare serves the last
-               build it was given. Losing the code does not take the site
-               down.
+            1. Is sleepingedge.com still working?
+               Cloudflare serves the last copy it was given. Losing the
+               code does not take the website down.
 
-            2. Cloudflare dashboard -> Workers & Pages -> sleepingedge ->
-               Deployments. Every past deployment is listed with a rollback
-               button. This restores a working site without GitHub at all.
+            2. Cloudflare dashboard -> Workers & Pages -> sleepingedge
+               -> Deployments. Every past version is listed with a
+               rollback button. One click puts the site back.
 
             3. GitHub -> the repository -> Branches. A recently deleted
                branch has a Restore button.
 
-            4. Only if all of the above are gone, use this file.
 
-          TO RESTORE FROM THIS FILE:
+          TWO FILES ARE HERE. THEY DO DIFFERENT JOBS.
 
-            git clone sleepingedge-full-history.bundle SleepingEdge
-            cd SleepingEdge
-            git remote set-url origin <new empty GitHub repo URL>
-            git push -u origin main
+          sleepingedge-live-site.zip
+              THE WEBSITE ITSELF. The finished pages, exactly as
+              Cloudflare serves them. No tools needed, nothing to
+              install, nothing to build.
 
-          Then point Cloudflare Pages at the new repository.
+              To put the site back online quickly:
+                - unzip it
+                - go to Cloudflare -> Workers & Pages -> Create ->
+                  Pages -> Upload assets
+                - drag the unzipped folder in
+                - point sleepingedge.com at it
 
-          Or hand this file to Claude and say:
-          "Restore SleepingEdge from this backup bundle."
+              The same folder works on Netlify, Vercel, or any web
+              host. This is the fastest way back online and needs no
+              developer.
+
+              Two honest limitations.
+
+              First, this is a snapshot of the finished pages. You
+              cannot easily edit the site from it. For that, use the
+              bundle below.
+
+              Second, it has no Google Analytics in it. The GA4 and
+              Search Console values live in Cloudflare's settings, not
+              in GitHub, so this backup cannot include them. A site
+              restored from this zip works completely and looks
+              identical; it simply will not record visits until those
+              two values are added back in Cloudflare. That is a
+              five-minute fix, not a lost website, and it is the
+              correct trade: those values stay out of the repository on
+              purpose.
+
+          sleepingedge-full-history.bundle
+              THE WHOLE PROJECT, including every version ever saved
+              (${{ steps.meta.outputs.commits }} of them). This is what
+              you rebuild from if you want to keep working on the site,
+              not just get it back online.
+
+                git clone sleepingedge-full-history.bundle SleepingEdge
+                cd SleepingEdge
+                git remote set-url origin <new empty GitHub repo URL>
+                git push -u origin main
+
+              Then point Cloudflare Pages at the new repository.
+
+          Or hand either file to Claude and say:
+          "Restore SleepingEdge from this backup."
+
 
           KEEP A COPY SOMEWHERE OTHER THAN GITHUB.
-          This release lives in the same account as the thing it backs up,
-          so it survives a deleted branch but not a lost account.
+          This release lives in the same account as the thing it backs
+          up, so it survives a deleted branch but not a lost account.
+          Download it occasionally and put it in Google Drive.
           EOF
 
       - name: Publish the restore point
@@ -150,21 +206,23 @@ jobs:
           # than creating a second release for the same period.
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" \
+              sleepingedge-live-site.zip \
               sleepingedge-full-history.bundle HOW-TO-RESTORE.txt --clobber
             gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
           else
             gh release create "$TAG" \
+              sleepingedge-live-site.zip \
               sleepingedge-full-history.bundle HOW-TO-RESTORE.txt \
               --title "$TITLE" --notes "$NOTES"
           fi
 
-      - name: Remove restore points older than a year
-        # Twelve monthly restore points is enough to walk back any mistake
-        # worth walking back, and keeps the releases page readable.
+      - name: Remove restore points older than two years
+        # Quarterly means a year is only four restore points, so the window is
+        # widened to two years. Eight points still keeps the page readable.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cutoff=$(date -u -d '12 months ago' +%Y-%m)
+          cutoff=$(date -u -d '24 months ago' +%Y-%m)
           gh release list --limit 100 --json tagName --jq '.[].tagName' \
             | grep '^backup-' \
             | while read -r tag; do
