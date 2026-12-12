@@ -150,6 +150,22 @@ for preset in extra_presets:
     assert f'href="../?sound={preset}#ambient-sounds"' in sound_hub, f"Sound hub does not expose preset {preset}"
 
 
+# Every sound landing page must be linked from the homepage. The homepage is
+# the strongest internal link source on the site, and a page that is published,
+# listed in the sitemap and linked from the hub but missing here is quietly
+# starved of the authority that makes it rank. This drifted once already.
+homepage_html = (root / "index.html").read_text(encoding="utf-8")
+sound_landing_pages = sorted(
+    d.name for d in public.iterdir()
+    if d.is_dir() and d.name.endswith("-for-sleep")
+)
+for slug in sound_landing_pages:
+    assert f'href="/{slug}/"' in homepage_html, (
+        f"Homepage does not link to the {slug} landing page; "
+        "every sound page must be reachable from the homepage"
+    )
+
+
 # Public-facing pages must never expose direct repository or issue-tracker links.
 public_files = [root / "index.html", root / "src/components/Footer.tsx"] + [public / slug / "index.html" for slug in required]
 for path in public_files:

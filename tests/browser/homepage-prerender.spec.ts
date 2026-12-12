@@ -14,7 +14,28 @@ test.describe('homepage initial HTML and hydration', () => {
       await expect(page.getByText(/Free sleep calculators and browser-generated ambient sounds/i)).toBeVisible();
       await expect(page.getByRole('link', { name: 'Sleep & bedtime calculator' })).toHaveAttribute('href', '/sleep-calculator/');
       await expect(page.getByRole('link', { name: 'Explore all sleep sounds' })).toHaveAttribute('href', '/sleep-sounds/');
-      await expect(page.getByRole('link', { name: 'Ceiling fan-style noise' })).toHaveAttribute('href', '/fan-noise-for-sleep/');
+      await expect(page.getByRole('link', { name: 'Fan noise' })).toHaveAttribute('href', '/fan-noise-for-sleep/');
+
+      // The homepage is the strongest internal link source on the site, so
+      // every sound landing page must be reachable from it. This list fell
+      // out of step once already: four pages were published, wired into the
+      // hub and the sitemap, and left unlinked here.
+      const soundPages = [
+        ['White noise', '/white-noise-for-sleep/'],
+        ['Pink noise', '/pink-noise-for-sleep/'],
+        ['Brown noise', '/brown-noise-for-sleep/'],
+        ['Green noise', '/green-noise-for-sleep/'],
+        ['Blue noise', '/blue-noise-for-sleep/'],
+        ['Fan noise', '/fan-noise-for-sleep/'],
+        ['Rain sounds', '/rain-sounds-for-sleep/'],
+        ['Rainforest sounds', '/rainforest-sounds-for-sleep/'],
+        ['Ocean sounds', '/ocean-sounds-for-sleep/'],
+        ['Wind sounds', '/wind-sounds-for-sleep/'],
+        ['Blizzard sounds', '/blizzard-sounds-for-sleep/']
+      ] as const;
+      for (const [label, href] of soundPages) {
+        await expect(page.getByRole('link', { name: label })).toHaveAttribute('href', href);
+      }
     } finally {
       await context.close();
     }
