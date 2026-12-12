@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import datetime
 import re
 import xml.etree.ElementTree as ET
 
@@ -246,6 +247,23 @@ stale_in_sitemap = sorted(sitemap_paths - served_paths)
 assert not stale_in_sitemap, (
     "sitemap.xml lists paths the site no longer serves, which wastes crawl budget "
     f"and can report errors in Search Console: {stale_in_sitemap}"
+)
+
+# security.txt tells researchers where to report a vulnerability (RFC 9116).
+# The Expires field is the part that rots: a lapsed file is treated as stale,
+# so the build fails while there is still time to renew it.
+security_txt = public / ".well-known" / "security.txt"
+assert security_txt.exists(), "public/.well-known/security.txt is missing"
+security_txt_text = security_txt.read_text(encoding="utf-8")
+assert "Contact:" in security_txt_text, "security.txt must declare a Contact field"
+expires_match = re.search(r"^Expires:\s*(\S+)", security_txt_text, re.M)
+assert expires_match, "security.txt must declare an Expires field"
+expires_at = datetime.datetime.strptime(expires_match.group(1), "%Y-%m-%dT%H:%M:%SZ").replace(
+    tzinfo=datetime.timezone.utc
+)
+days_left = (expires_at - datetime.datetime.now(datetime.timezone.utc)).days
+assert days_left > 30, (
+    f"security.txt expires in {days_left} days; renew the Expires field before it lapses"
 )
 
 # Security headers. These are the live site's only defence-in-depth layer --
