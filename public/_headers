@@ -8,8 +8,10 @@
 # deploy. No header set here is sticky in the browser: HSTS is deliberately
 # NOT set here, because once a browser has seen it, it keeps enforcing it
 # long after the header is withdrawn, which would make a revert incomplete.
-# Enable HSTS in the Cloudflare dashboard instead, where it can be switched
-# off centrally.
+# HSTS is enabled in the Cloudflare dashboard instead (SSL/TLS > Edge
+# Certificates > HSTS), where it can be switched off centrally: max-age six
+# months, includeSubDomains on, preload deliberately off because preload
+# cannot be withdrawn quickly. Enabled 13 December 2026.
 
 /*
   # Clickjacking. Nothing on this site is meant to be framed, and nothing
@@ -41,7 +43,7 @@
   # 'unsafe-inline' is present for script-src and style-src, and that is a
   # considered trade-off rather than an oversight. Every page carries inline
   # JSON-LD structured data, and index.html additionally carries the dark-mode
-  # pre-paint script and the GA4 id. Across 21 pages that is roughly 60 inline
+  # pre-paint script and the GA4 id. Across every page that is dozens of inline
   # blocks, all build-generated. Hash-pinning them would add ~3.5KB to every
   # response, would need regenerating on any content edit, and a single missed
   # hash would silently drop structured data or blank a page in production.
