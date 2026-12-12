@@ -75,7 +75,7 @@ export const SleepDebtPlanner: React.FC = () => {
       className="w-full py-12 sm:py-16 px-3 sm:px-6 lg:px-8 max-w-5xl mx-auto relative z-10 scroll-mt-20"
     >
       <div className="text-center mb-6 sm:mb-8">
-        <div className="text-xs font-semibold tracking-widest uppercase text-white dark:text-emerald-400 mb-2 [text-shadow:0_1px_5px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
+        <div className="text-sm sm:text-base font-bold tracking-widest uppercase text-white dark:text-emerald-400 mb-2 sm:mb-3 [text-shadow:0_1px_5px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
           Weekly Sleep Comparison
         </div>
         <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white dark:text-white mb-2 sm:mb-3 [text-shadow:0_2px_8px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">

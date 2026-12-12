@@ -77,7 +77,10 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
     const targetDate = createNextOccurrence(target24H, wakeMinute);
     results = calculateBedtimesForWake(targetDate, latencyMinutes, cycleLength, is24Hour);
     headingQuestion = `To wake at ${formatTimeDisplay(targetDate, is24Hour)}, fall asleep at:`;
-    subPrompt = `Illustrative timing options; actual sleep cycles vary`;
+    // The "illustrative timing options" caveat used to sit here, directly under
+    // the question, and repeated what the note beneath the grid already says.
+    // Saying it twice made the answer harder to find, so it is said once, below.
+    subPrompt = '';
   } else if (mode === 'sleep_now') {
     results = calculateWakeTimesForBed(currentTime, latencyMinutes, cycleLength, is24Hour);
     headingQuestion = `If you drift off to sleep right now:`;
@@ -87,7 +90,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
     const bedDate = createNextOccurrence(bed24H, bedMinute);
     results = calculateWakeTimesForBed(bedDate, latencyMinutes, cycleLength, is24Hour);
     headingQuestion = `If you go to bed at ${formatTimeDisplay(bedDate, is24Hour)}, set alarm for:`;
-    subPrompt = `Illustrative timing options; actual sleep cycles vary`;
+    subPrompt = '';
   }
 
   const handleCopy = (timeStr: string, index: number, cycles: number, bedMin: number) => {
@@ -105,16 +108,27 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
     >
       {/* Title & Tagline */}
       <div className="text-center mb-8 sm:mb-10">
-        <div className="text-xs font-semibold tracking-widest uppercase text-white dark:text-emerald-400 mb-2 [text-shadow:0_1px_5px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
+        <div className="text-sm sm:text-base font-bold tracking-widest uppercase text-white dark:text-emerald-400 mb-2 sm:mb-3 [text-shadow:0_1px_5px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
           Master Your Sleep Architecture
         </div>
-        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white dark:text-white mb-3 sm:mb-4 [text-shadow:0_2px_8px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
-          Plan your sleep timing.{' '}
-          <span className="text-white dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-r dark:from-emerald-300 dark:via-teal-200 dark:to-cyan-300 [text-shadow:0_2px_8px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
-            With realistic estimates.
-          </span>
+        {/*
+          The headline carries one idea. "With realistic estimates" is the
+          honest qualifier, not the promise, so it sits under the headline at
+          its own weight rather than competing with it for the same line. The
+          brand gradient stays on it so the identity is unchanged.
+        */}
+        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white dark:text-white mb-2 [text-shadow:0_2px_8px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
+          Plan your sleep timing.
         </h1>
-        <p data-testid="sleep-cycle-disclaimer" className="max-w-2xl mx-auto text-sm sm:text-lg text-white dark:text-slate-200 font-semibold leading-relaxed [text-shadow:0_1px_3px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
+        <p data-testid="hero-accent" className="text-lg sm:text-2xl font-bold tracking-tight mb-3 sm:mb-4 text-white dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-r dark:from-emerald-300 dark:via-teal-200 dark:to-cyan-300 [text-shadow:0_2px_8px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
+          With realistic estimates.
+        </p>
+        {/*
+          Kept in full, deliberately. It is the honesty the site is built on,
+          so it is never removed - but it is context rather than the headline,
+          so it reads at a supporting size instead of competing with the tool.
+        */}
+        <p data-testid="sleep-cycle-disclaimer" className="max-w-xl mx-auto text-xs sm:text-sm text-white dark:text-slate-300 font-semibold leading-relaxed [text-shadow:0_1px_3px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
           Sleep cycles vary from person to person and from night to night. SleepingEdge provides flexible timing estimates, not predictions of sleep stages or guarantees about how refreshed you will feel.
         </p>
       </div>
@@ -126,7 +140,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
           <button
             type="button"
             onClick={() => { trackSleepingEdgeEvent('sleep_calculator_mode_change'); setMode('wake_at'); }}
-            className={`flex-1 min-h-[42px] py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            className={`flex-1 min-h-[52px] py-3.5 px-4 rounded-lg text-sm sm:text-base font-bold transition-all flex items-center justify-center gap-2.5 cursor-pointer ${
               mode === 'wake_at'
                 ? 'bg-sky-700 text-white font-bold shadow-sm dark:bg-emerald-500 dark:text-slate-950'
                 : 'text-slate-700 hover:text-slate-950 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/5'
@@ -139,7 +153,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
           <button
             type="button"
             onClick={() => { trackSleepingEdgeEvent('sleep_calculator_mode_change'); setMode('sleep_now'); }}
-            className={`flex-1 min-h-[42px] py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            className={`flex-1 min-h-[52px] py-3.5 px-4 rounded-lg text-sm sm:text-base font-bold transition-all flex items-center justify-center gap-2.5 cursor-pointer ${
               mode === 'sleep_now'
                 ? 'bg-sky-700 text-white font-bold shadow-sm dark:bg-emerald-500 dark:text-slate-950'
                 : 'text-slate-700 hover:text-slate-950 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/5'
@@ -152,7 +166,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
           <button
             type="button"
             onClick={() => { trackSleepingEdgeEvent('sleep_calculator_mode_change'); setMode('sleep_at'); }}
-            className={`flex-1 min-h-[42px] py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            className={`flex-1 min-h-[52px] py-3.5 px-4 rounded-lg text-sm sm:text-base font-bold transition-all flex items-center justify-center gap-2.5 cursor-pointer ${
               mode === 'sleep_at'
                 ? 'bg-sky-700 text-white font-bold shadow-sm dark:bg-emerald-500 dark:text-slate-950'
                 : 'text-slate-700 hover:text-slate-950 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/5'
@@ -232,29 +246,6 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
               )}
             </div>
 
-            {/* Quick Preset Buttons */}
-            <div className="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs">
-              <span className="text-slate-600 dark:text-slate-400">Quick presets:</span>
-              {[
-                { label: '6:00 AM', h: 6, m: 0 },
-                { label: '6:30 AM', h: 6, m: 30 },
-                { label: '7:00 AM', h: 7, m: 0 },
-                { label: '7:30 AM', h: 7, m: 30 },
-                { label: '8:00 AM', h: 8, m: 0 }
-              ].map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => {
-                    setWakeHour(preset.h);
-                    setWakeMinute(preset.m);
-                  }}
-                  className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200 dark:bg-white/5 dark:hover:bg-white/10 dark:text-slate-300 dark:hover:text-white dark:border-white/10 transition-colors cursor-pointer"
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
           </div>
         )}
 
@@ -337,47 +328,27 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs">
-              <span className="text-slate-600 dark:text-slate-400">Quick presets:</span>
-              {[
-                { label: '10:00 PM', h: 22, m: 0 },
-                { label: '10:30 PM', h: 22, m: 30 },
-                { label: '11:00 PM', h: 23, m: 0 },
-                { label: '11:30 PM', h: 23, m: 30 },
-                { label: '12:00 AM', h: 0, m: 0 }
-              ].map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => {
-                    setBedHour(preset.h);
-                    setBedMinute(preset.m);
-                  }}
-                  className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200 dark:bg-white/5 dark:hover:bg-white/10 dark:text-slate-300 dark:hover:text-white dark:border-white/10 transition-colors cursor-pointer"
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
           </div>
         )}
 
         {/* Results Section */}
         <div className="border-t border-slate-200 dark:border-white/10 pt-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-emerald-400">
-                {headingQuestion}
-              </p>
-              <p className="text-sm text-slate-600 dark:text-slate-300 font-medium">
+          {/*
+            The question is the one thing a visitor needs here, so it gets the
+            row to itself. The latency and cycle-length assumptions used to sit
+            opposite it and were the first thing the eye met on the way to the
+            answer; they are still shown, under the results, where someone who
+            wants them will look and everyone else is not stopped by them.
+          */}
+          <div className="mb-4">
+            <p className="text-sm sm:text-base font-bold text-sky-800 dark:text-emerald-300">
+              {headingQuestion}
+            </p>
+            {subPrompt && (
+              <p className="mt-0.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                 {subPrompt}
               </p>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 font-mono">
-              <span>Latency: {latencyMinutes}m</span>
-              <span>·</span>
-              <span>Assumed interval: {cycleLength}m</span>
-            </div>
+            )}
           </div>
 
           {/* Cards Grid: 4 options */}
@@ -513,6 +484,11 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
               below it
             </span>{' '}
             refer to commonly cited adult sleep-duration guidance. Individual needs vary.
+          </p>
+
+          {/* The two numbers the estimate rests on, stated plainly, after it. */}
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-500">
+            Assumes {latencyMinutes} min to fall asleep and {cycleLength} min sleep cycles.
           </p>
 
           {/* Interactive Formula Math Drawer */}

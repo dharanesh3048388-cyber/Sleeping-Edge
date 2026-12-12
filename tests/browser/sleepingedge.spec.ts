@@ -132,7 +132,9 @@ test.describe('SleepingEdge production app', () => {
 
       const eyebrow = page.getByText('Master Your Sleep Architecture', { exact: true });
       const title = page.getByRole('heading', { name: /Plan your sleep timing/i });
-      const titleAccent = title.locator('span');
+      // The accent line moved out of the h1 so the headline carries one idea.
+      // It keeps the same treatment, so it keeps the same contrast guarantees.
+      const titleAccent = page.getByTestId('hero-accent');
       for (const element of [eyebrow, title, titleAccent]) {
         await expect(element).toBeVisible();
         const styles = await element.evaluate(node => {
