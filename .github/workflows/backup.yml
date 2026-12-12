@@ -1,0 +1,175 @@
+#  Monthly restore point for SleepingEdge.
+#
+#  What this produces: a single file containing the entire project and its
+#  complete history, attached to a dated GitHub Release. One `git clone` of
+#  that file rebuilds the repository exactly, with every commit intact.
+#
+#  Why a bundle rather than a zip of the files: a zip gives you the code as
+#  it was on one day. A bundle gives you the code plus every version that
+#  came before it, so a mistake made weeks ago can still be walked back.
+#
+#  What this protects against: a branch deleted or mangled, history
+#  overwritten, a bad change that nobody noticed for a month.
+#
+#  What this does NOT protect against: losing access to the GitHub account
+#  itself. The backup lives in the same account as the thing it backs up.
+#  Download one of these releases occasionally and keep it elsewhere; that
+#  is the only part of this that cannot be automated here.
+
+name: backup
+
+on:
+  schedule:
+    # 03:17 UTC on the 1st of each month. An odd minute on purpose: the top
+    # of the hour is when every scheduled job on GitHub fires at once, and
+    # queued runs get dropped rather than delayed.
+    - cron: '17 3 1 * *'
+  workflow_dispatch:
+    # So a restore point can be taken by hand before anything risky.
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the full history
+        uses: actions/checkout@v4
+        with:
+          # Without this the checkout is shallow and the bundle would carry
+          # one commit instead of the whole history, which would quietly
+          # make the backup near-worthless.
+          fetch-depth: 0
+
+      - name: Identify what is being captured
+        id: meta
+        run: |
+          echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+          echo "tag=backup-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "commits=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
+          echo "subject=$(git log -1 --pretty=%s)" >> "$GITHUB_OUTPUT"
+
+      - name: Build the bundle
+        run: git bundle create sleepingedge-full-history.bundle --all
+
+      - name: Prove the bundle actually restores
+        # A backup that has never been restored is a guess. This clones the
+        # bundle into a scratch directory and checks the result matches the
+        # repository it came from. If it does not, the job fails loudly
+        # rather than publishing a file that would let someone down later.
+        run: |
+          git bundle verify sleepingedge-full-history.bundle
+          git clone --quiet sleepingedge-full-history.bundle /tmp/restore-check
+          restored_sha=$(git -C /tmp/restore-check rev-parse --short HEAD)
+          restored_commits=$(git -C /tmp/restore-check rev-list --count HEAD)
+          restored_files=$(git -C /tmp/restore-check ls-files | wc -l)
+          echo "restored $restored_commits commits, $restored_files files, at $restored_sha"
+          if [ "$restored_sha" != "${{ steps.meta.outputs.sha }}" ]; then
+            echo "::error::Restored commit $restored_sha does not match source ${{ steps.meta.outputs.sha }}"
+            exit 1
+          fi
+          if [ "$restored_commits" != "${{ steps.meta.outputs.commits }}" ]; then
+            echo "::error::Restored $restored_commits commits, expected ${{ steps.meta.outputs.commits }}"
+            exit 1
+          fi
+          if [ "$restored_files" -lt 1 ]; then
+            echo "::error::Restored working tree is empty"
+            exit 1
+          fi
+
+      - name: Write the restore instructions
+        run: |
+          cat > HOW-TO-RESTORE.txt <<EOF
+          SLEEPINGEDGE BACKUP — ${{ steps.meta.outputs.date }}
+
+          Commit:  ${{ steps.meta.outputs.sha }}
+          History: ${{ steps.meta.outputs.commits }} commits
+          Change:  ${{ steps.meta.outputs.subject }}
+
+          This single .bundle file contains the whole project and every
+          version of it. It has been test-restored before publishing.
+
+          IF SOMETHING IS DELETED, CHECK THESE FIRST — IN THIS ORDER.
+          You have probably not lost anything.
+
+            1. Is sleepingedge.com still up? Cloudflare serves the last
+               build it was given. Losing the code does not take the site
+               down.
+
+            2. Cloudflare dashboard -> Workers & Pages -> sleepingedge ->
+               Deployments. Every past deployment is listed with a rollback
+               button. This restores a working site without GitHub at all.
+
+            3. GitHub -> the repository -> Branches. A recently deleted
+               branch has a Restore button.
+
+            4. Only if all of the above are gone, use this file.
+
+          TO RESTORE FROM THIS FILE:
+
+            git clone sleepingedge-full-history.bundle SleepingEdge
+            cd SleepingEdge
+            git remote set-url origin <new empty GitHub repo URL>
+            git push -u origin main
+
+          Then point Cloudflare Pages at the new repository.
+
+          Or hand this file to Claude and say:
+          "Restore SleepingEdge from this backup bundle."
+
+          KEEP A COPY SOMEWHERE OTHER THAN GITHUB.
+          This release lives in the same account as the thing it backs up,
+          so it survives a deleted branch but not a lost account.
+          EOF
+
+      - name: Publish the restore point
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          TITLE="Backup ${{ steps.meta.outputs.date }} (${{ steps.meta.outputs.sha }})"
+          NOTES="Automatic monthly restore point.
+
+          - Commit: \`${{ steps.meta.outputs.sha }}\`
+          - History: ${{ steps.meta.outputs.commits }} commits
+          - Latest change: ${{ steps.meta.outputs.subject }}
+
+          The bundle was test-restored before publishing: cloned to a scratch
+          directory and checked to match this commit and commit count.
+
+          Download \`sleepingedge-full-history.bundle\` and keep a copy
+          somewhere other than GitHub."
+
+          # Re-running in the same month replaces that month's assets rather
+          # than creating a second release for the same period.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              sleepingedge-full-history.bundle HOW-TO-RESTORE.txt --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
+          else
+            gh release create "$TAG" \
+              sleepingedge-full-history.bundle HOW-TO-RESTORE.txt \
+              --title "$TITLE" --notes "$NOTES"
+          fi
+
+      - name: Remove restore points older than a year
+        # Twelve monthly restore points is enough to walk back any mistake
+        # worth walking back, and keeps the releases page readable.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cutoff=$(date -u -d '12 months ago' +%Y-%m)
+          gh release list --limit 100 --json tagName --jq '.[].tagName' \
+            | grep '^backup-' \
+            | while read -r tag; do
+                if [[ "${tag#backup-}" < "$cutoff" ]]; then
+                  echo "removing $tag"
+                  gh release delete "$tag" --cleanup-tag --yes
+                fi
+              done
