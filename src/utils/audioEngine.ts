@@ -1362,13 +1362,21 @@ class SleepAudioEngine {
     topRolloff.frequency.setValueAtTime(1500, ctx.currentTime);
     topRolloff.Q.setValueAtTime(0.7, ctx.currentTime);
 
+    // The midrange lift adds real energy, so this preset arrives louder than
+    // the rest of the library at the same slider position. Trimmed to sit in
+    // the same loudness band as the other colours, measured rather than
+    // guessed, so switching presets at night is not a step change in level.
+    const outputTrim = ctx.createGain();
+    outputTrim.gain.setValueAtTime(0.78, ctx.currentTime);
+
     source.connect(subCut);
     subCut.connect(midLift);
     midLift.connect(topRolloff);
-    topRolloff.connect(layer.gainNode);
+    topRolloff.connect(outputTrim);
+    outputTrim.connect(layer.gainNode);
     source.start();
 
-    layer.nodes.push(source, subCut, midLift, topRolloff);
+    layer.nodes.push(source, subCut, midLift, topRolloff, outputTrim);
   }
 
   // --- Blue Noise (energy rising with frequency) ---
@@ -1402,14 +1410,22 @@ class SleepAudioEngine {
     harshGuard.type = 'lowpass';
     harshGuard.frequency.setValueAtTime(12000, ctx.currentTime);
 
+    // Two rising shelves make this the hottest preset in the library, and it
+    // is also the brightest. Loud and bright together is the most fatiguing
+    // combination and the one most worth being careful with at night, so this
+    // is trimmed further than the others rather than merely into range.
+    const outputTrim = ctx.createGain();
+    outputTrim.gain.setValueAtTime(0.55, ctx.currentTime);
+
     source.connect(lowCut);
     lowCut.connect(tiltOne);
     tiltOne.connect(tiltTwo);
     tiltTwo.connect(harshGuard);
-    harshGuard.connect(layer.gainNode);
+    harshGuard.connect(outputTrim);
+    outputTrim.connect(layer.gainNode);
     source.start();
 
-    layer.nodes.push(source, lowCut, tiltOne, tiltTwo, harshGuard);
+    layer.nodes.push(source, lowCut, tiltOne, tiltTwo, harshGuard, outputTrim);
   }
 
   // --- Blizzard & Snowstorm (gusting storm wind + driven snow) ---
@@ -1431,7 +1447,7 @@ class SleepAudioEngine {
     bodyFilter.Q.setValueAtTime(0.8, ctx.currentTime);
 
     const bodyGain = ctx.createGain();
-    bodyGain.gain.setValueAtTime(0.62, ctx.currentTime);
+    bodyGain.gain.setValueAtTime(0.5, ctx.currentTime);
 
     // The howl: a narrow resonance that only speaks on a strong gust.
     const howl = ctx.createBiquadFilter();
@@ -1440,7 +1456,7 @@ class SleepAudioEngine {
     howl.Q.setValueAtTime(5.5, ctx.currentTime);
 
     const howlGain = ctx.createGain();
-    howlGain.gain.setValueAtTime(0.16, ctx.currentTime);
+    howlGain.gain.setValueAtTime(0.13, ctx.currentTime);
 
     // Driven snow: fine high hiss, quiet, riding the same gust.
     const snowSource = ctx.createBufferSource();
@@ -1453,7 +1469,7 @@ class SleepAudioEngine {
     snowFilter.Q.setValueAtTime(0.75, ctx.currentTime);
 
     const snowGain = ctx.createGain();
-    snowGain.gain.setValueAtTime(0.085, ctx.currentTime);
+    snowGain.gain.setValueAtTime(0.07, ctx.currentTime);
 
     const stormPanner = ctx.createStereoPanner();
 
