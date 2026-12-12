@@ -87,9 +87,7 @@ export const SOUND_PROFILES: SoundProfile[] = [
     tagline: 'Continuous steady rainfall recording',
     category: 'Soundscape',
     recommendedFor: 'Calm, steady rainfall that loops smoothly for quiet background masking.',
-    spectrum: 'Natural rainfall',
-    loopStart: 1.0,
-    loopEnd: 91.0
+    spectrum: 'Natural rainfall'
   },
   {
     id: 'studio_campfire',
@@ -97,9 +95,7 @@ export const SOUND_PROFILES: SoundProfile[] = [
     tagline: 'Natural wood fire & warm embers',
     category: 'Soundscape',
     recommendedFor: 'Rich, natural wood-fire crackles and warm hearth glow.',
-    spectrum: 'Natural wood fire',
-    loopStart: 1.0,
-    loopEnd: 91.0
+    spectrum: 'Natural wood fire'
   },
   {
     id: 'heavy_rain_tent',

@@ -56,11 +56,13 @@ describe('Sleep audio presets', () => {
     expect(fanProfile?.spectrum).toContain('motor harmonics');
     expect(fanProfile?.tagline).toContain('blade rhythm');
 
-    for (const mp3Id of ['gentle_rain', 'studio_campfire', 'breathing_tide'] as const) {
-      const profile = SOUND_PROFILES.find((p) => p.id === mp3Id);
-      expect(profile?.audioFile).toBeTruthy();
-      expect(profile?.loopStart).toBe(1.0);
-      expect(profile?.loopEnd).toBe(91.0);
+    // Every sound is generated in the browser, so no profile may declare an
+    // audio file. A file would be downloadable and would add weight back to a
+    // build that dropped from 6.3MB to 1.1MB when the last three mp3s went.
+    for (const profile of SOUND_PROFILES) {
+      expect(profile.audioFile, `${profile.id} must not reference an audio file`).toBeUndefined();
+      expect(profile.loopStart, `${profile.id} must not declare loop points`).toBeUndefined();
+      expect(profile.loopEnd, `${profile.id} must not declare loop points`).toBeUndefined();
     }
 
     for (const removedId of ['solar_storm', 'celestial_drone', 'arctic_wind']) {
