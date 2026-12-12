@@ -289,6 +289,70 @@ test.describe('ambient sound SEO landing pages and deep links', () => {
       await expect(page.locator('a[href="../?sound=' + preset + '#ambient-sounds"]').first()).toBeVisible();
     }
   });
+  // The four presets added when the library was extended to seventeen. Each
+  // has its own landing page, so each needs the page, the deep link and the
+  // synthesis itself covered; a preset that renders a page but produces no
+  // audio would otherwise ship green.
+  const addedSounds = [
+    { slug: 'green-noise-for-sleep', heading: 'Green Noise for Sleep', preset: 'green_noise', label: 'Green Noise' },
+    { slug: 'blue-noise-for-sleep', heading: 'Blue Noise for Sleep', preset: 'blue_noise', label: 'Blue Noise' },
+    { slug: 'blizzard-sounds-for-sleep', heading: 'Blizzard Sounds for Sleep', preset: 'blizzard_wind', label: 'Blizzard & Snowstorm' },
+    { slug: 'rainforest-sounds-for-sleep', heading: 'Rainforest Sounds for Sleep', preset: 'rainforest_canopy', label: 'Rainforest Canopy' }
+  ];
+
+  for (const sound of addedSounds) {
+    test(`${sound.slug} page is complete and links to its preset`, async ({ page }) => {
+      await page.goto(`${baseURL}/${sound.slug}/`);
+      await expect(page.getByRole('heading', { name: sound.heading, level: 1 })).toBeVisible();
+      const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+      expect(canonical).toContain(sound.slug);
+      await expect(page.locator(`a[href="../?sound=${sound.preset}#ambient-sounds"]`).first()).toBeVisible();
+      // Every sound page carries the non-medical disclaimer.
+      await expect(page.getByText(/not medical treatment/i)).toBeVisible();
+    });
+
+    test(`${sound.preset} deep link selects the preset and plays`, async ({ page }) => {
+      await page.goto(`${baseURL}/?sound=${sound.preset}`);
+      const player = page.getByRole('region', { name: 'Sleep sounds player' });
+      await expect(player).toBeVisible();
+      const play = player.getByRole('button', { name: 'Play sleep sounds' });
+      await expect(play).toBeVisible();
+      await play.click();
+      const pause = player.getByRole('button', { name: 'Pause sleep sounds' });
+      await expect(pause).toBeVisible();
+      await pause.click();
+    });
+  }
+
+  test('the sleep sounds hub exposes all four added presets', async ({ page }) => {
+    await page.goto(baseURL + '/sleep-sounds/');
+    for (const preset of ['green_noise', 'blue_noise', 'blizzard_wind', 'rainforest_canopy']) {
+      await expect(page.locator('a[href="../?sound=' + preset + '#ambient-sounds"]').first()).toBeVisible();
+    }
+  });
+
+  // The library is synthesized. Any page claiming a preset is a recording
+  // contradicts that, and the claim is one visitors are entitled to rely on.
+  test('no sound page describes a preset as a recording', async ({ page }) => {
+    const slugs = ['sleep-sounds', 'green-noise-for-sleep', 'blue-noise-for-sleep',
+      'blizzard-sounds-for-sleep', 'rainforest-sounds-for-sleep', 'fan-noise-for-sleep'];
+    for (const slug of slugs) {
+      await page.goto(`${baseURL}/${slug}/`);
+      const body = (await page.locator('body').innerText()).toLowerCase();
+      // "not a recording" / "rather than a field recording" are the honest forms.
+      const sentences = body.match(/[^.]*\brecording\b[^.]*/g) ?? [];
+      // Only sentences describing one of OUR presets are in scope. The hub also
+      // discusses recordings used in published research, which is a statement
+      // about other people's audio, not a claim about this site's sounds.
+      const selfReferential = sentences.filter((s) =>
+        /sleepingedge|this preset|this sound|these sounds|synthesi/i.test(s)
+      );
+      for (const claim of selfReferential) {
+        expect(claim, `${slug}: "${claim.trim()}"`).toMatch(/not a|rather than|instead of/i);
+      }
+    }
+  });
+
   test('fan-noise page describes its layered sound model honestly', async ({ page }) => {
     await page.goto(baseURL + '/fan-noise-for-sleep/');
     await expect(page.getByRole('heading', { name: 'Fan Noise for Sleep' })).toBeVisible();

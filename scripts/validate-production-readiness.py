@@ -16,7 +16,9 @@ trust_pages = ["about", "methodology", "privacy", "terms", "contact", "affiliate
 sound_pages = [
     "sleep-sounds", "white-noise-for-sleep", "pink-noise-for-sleep",
     "brown-noise-for-sleep", "fan-noise-for-sleep", "rain-sounds-for-sleep",
-    "ocean-sounds-for-sleep", "wind-sounds-for-sleep"
+    "ocean-sounds-for-sleep", "wind-sounds-for-sleep",
+    "green-noise-for-sleep", "blue-noise-for-sleep",
+    "blizzard-sounds-for-sleep", "rainforest-sounds-for-sleep"
 ]
 tool_pages = [
     "sleep-tools", "sleep-calculator", "nap-calculator",
