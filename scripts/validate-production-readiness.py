@@ -43,8 +43,12 @@ for slug in required:
     assert title_match and description_match, f"Missing title/description: {slug}"
     title = title_match.group(1).strip()
     description = description_match.group(1).strip()
-    assert 20 <= len(title) <= 70, f"Title length outside guardrail ({len(title)}): {slug}"
-    assert 70 <= len(description) <= 180, f"Description length outside guardrail ({len(description)}): {slug}"
+    # 60, not 70: Google truncates search result titles around 60 characters,
+    # so a 70-character ceiling permits titles that are cut off in the only
+    # place they matter. A 63-character title shipped under the old limit.
+    assert 20 <= len(title) <= 60, f"Title length outside guardrail ({len(title)}): {slug}"
+    # 160, not 180: search results cut descriptions around 155-160 characters.
+    assert 70 <= len(description) <= 160, f"Description length outside guardrail ({len(description)}): {slug}"
     assert robots_match and robots_match.group(1) == "index,follow", f"Page not indexable: {slug}"
     assert canonical_match and canonical_match.group(1) == f"{base_url}{slug}/", f"Canonical mismatch: {slug}"
     assert h1_count == 1, f"Expected exactly one H1 in {slug}; found {h1_count}"
@@ -225,9 +229,9 @@ assert "not a universal biological constant" in methodology, "90-minute setting 
 
 # Homepage SEO positioning: the broad brand page should not compete with the dedicated calculator guide.
 home_html = (root / "index.html").read_text(encoding="utf-8")
-assert "<title>Free Sleep Tools &amp; Ambient Sounds | SleepingEdge</title>" in home_html
+assert "<title>Sleep Calculator, Nap &amp; Sleep Debt Tools | SleepingEdge</title>" in home_html
 assert '<meta name="keywords"' not in home_html, "Remove the obsolete meta keywords tag"
-assert 'property="og:title" content="Free Sleep Tools &amp; Ambient Sounds | SleepingEdge"' in home_html
+assert 'property="og:title" content="Sleep Calculator, Nap &amp; Sleep Debt Tools | SleepingEdge"' in home_html
 assert '"isAccessibleForFree": true' in home_html
 
 # Optional GA4 may only receive a fixed allowlist of interaction names, after opt-in.
