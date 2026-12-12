@@ -6,7 +6,7 @@ describe('Sleep audio presets', () => {
     const ids = new Set(SOUND_PROFILES.map((p) => p.id));
     expect(ids.size).toBe(SOUND_PROFILES.length);
 
-    // The curated library: fourteen sounds spanning the spectrum rather than
+    // The curated library: thirteen sounds spanning the spectrum rather than
     // several variants of the same texture. Retired sounds must stay retired,
     // so both directions are asserted.
     const expected = [
@@ -19,7 +19,6 @@ describe('Sleep audio presets', () => {
       'distant_thunder',
       'ocean_shore_waves',
       'deep_ocean',
-      'breathing_tide',
       'woodland_stream',
       'studio_campfire',
       'night_meadow',
@@ -42,7 +41,8 @@ describe('Sleep audio presets', () => {
       'night_frogs_pond',
       'wind_chimes_bamboo',
       'songbird_dawn',
-      'binaural_delta'
+      'binaural_delta',
+      'breathing_tide'
     ]) {
       expect(ids.has(retiredId as never)).toBe(false);
       // and every retired id must still resolve, so old links keep working
