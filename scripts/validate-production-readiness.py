@@ -249,6 +249,19 @@ assert not stale_in_sitemap, (
     f"and can report errors in Search Console: {stale_in_sitemap}"
 )
 
+# IndexNow lets Bing, Yandex, Seznam and others be told the moment a page
+# changes, instead of waiting to be recrawled. Ownership is proved by hosting
+# a key file at the site root whose contents are exactly the key, so losing
+# the file silently stops every future submission from being accepted.
+indexnow_key = "507070dd0198491a9e71ab92080cadb4"
+indexnow_file = public / f"{indexnow_key}.txt"
+assert indexnow_file.exists(), (
+    f"public/{indexnow_key}.txt is missing: IndexNow submissions would be rejected"
+)
+assert indexnow_file.read_text(encoding="utf-8").strip() == indexnow_key, (
+    "The IndexNow key file must contain exactly the key and nothing else"
+)
+
 # security.txt tells researchers where to report a vulnerability (RFC 9116).
 # The Expires field is the part that rots: a lapsed file is treated as stale,
 # so the build fails while there is still time to renew it.
