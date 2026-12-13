@@ -193,17 +193,6 @@ export default function App() {
     });
   }, []);
 
-  // Register lightweight service worker caching fetched /sounds/ MP3 files for offline playback
-  useEffect(() => {
-    if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-      const base = import.meta.env.BASE_URL || '/';
-      const swUrl = `${base.endsWith('/') ? base : `${base}/`}sw.js`;
-      navigator.serviceWorker.register(swUrl).catch(() => {
-        // Optional offline enhancement
-      });
-    }
-  }, []);
-
   // Persist preferences
   const handleLatencyChange = (val: number) => {
     setLatencyMinutes(val);
