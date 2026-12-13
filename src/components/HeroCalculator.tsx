@@ -192,7 +192,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                   setWakeHour(is24Hour ? selectedHour : (selectedHour % 12) + (wakeHour >= 12 ? 12 : 0));
                 }}
                 aria-label="Wake hour"
-                className="bg-transparent text-2xl sm:text-4xl font-bold font-mono text-slate-900 dark:text-white text-center focus:outline-none cursor-pointer border-b border-transparent hover:border-sky-500 dark:hover:border-emerald-400 pb-0.5 sm:pb-1 appearance-none px-1"
+                className="bg-transparent text-2xl sm:text-4xl font-bold font-mono text-slate-900 dark:text-white text-center focus:outline-none cursor-pointer border-b border-transparent hover:border-sky-500 dark:hover:border-emerald-400 focus-visible:border-sky-500 dark:focus-visible:border-emerald-400 pb-0.5 sm:pb-1 appearance-none px-1"
               >
                 {(is24Hour ? Array.from({ length: 24 }, (_, i) => i) : Array.from({ length: 12 }, (_, i) => i + 1)).map((h) => (
                   <option key={h} value={h} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
@@ -208,7 +208,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                 value={wakeMinute}
                 onChange={(e) => setWakeMinute(Number(e.target.value))}
                 aria-label="Wake minute"
-                className="bg-transparent text-2xl sm:text-4xl font-bold font-mono text-slate-900 dark:text-white text-center focus:outline-none cursor-pointer border-b border-transparent hover:border-sky-500 dark:hover:border-emerald-400 pb-0.5 sm:pb-1 appearance-none px-1"
+                className="bg-transparent text-2xl sm:text-4xl font-bold font-mono text-slate-900 dark:text-white text-center focus:outline-none cursor-pointer border-b border-transparent hover:border-sky-500 dark:hover:border-emerald-400 focus-visible:border-sky-500 dark:focus-visible:border-emerald-400 pb-0.5 sm:pb-1 appearance-none px-1"
               >
                 {[0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].map((m) => (
                   <option key={m} value={m} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
@@ -276,7 +276,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                   setBedHour(is24Hour ? selectedHour : (selectedHour % 12) + (bedHour >= 12 ? 12 : 0));
                 }}
                 aria-label="Bed hour"
-                className="bg-transparent text-2xl sm:text-4xl font-bold font-mono text-slate-900 dark:text-white text-center focus:outline-none cursor-pointer border-b border-transparent hover:border-sky-500 dark:hover:border-emerald-400 pb-0.5 sm:pb-1 appearance-none px-1"
+                className="bg-transparent text-2xl sm:text-4xl font-bold font-mono text-slate-900 dark:text-white text-center focus:outline-none cursor-pointer border-b border-transparent hover:border-sky-500 dark:hover:border-emerald-400 focus-visible:border-sky-500 dark:focus-visible:border-emerald-400 pb-0.5 sm:pb-1 appearance-none px-1"
               >
                 {(is24Hour ? Array.from({ length: 24 }, (_, i) => i) : Array.from({ length: 12 }, (_, i) => i + 1)).map((h) => (
                   <option key={h} value={h} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
@@ -291,7 +291,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                 value={bedMinute}
                 onChange={(e) => setBedMinute(Number(e.target.value))}
                 aria-label="Bed minute"
-                className="bg-transparent text-2xl sm:text-4xl font-bold font-mono text-slate-900 dark:text-white text-center focus:outline-none cursor-pointer border-b border-transparent hover:border-sky-500 dark:hover:border-emerald-400 pb-0.5 sm:pb-1 appearance-none px-1"
+                className="bg-transparent text-2xl sm:text-4xl font-bold font-mono text-slate-900 dark:text-white text-center focus:outline-none cursor-pointer border-b border-transparent hover:border-sky-500 dark:hover:border-emerald-400 focus-visible:border-sky-500 dark:focus-visible:border-emerald-400 pb-0.5 sm:pb-1 appearance-none px-1"
               >
                 {[0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].map((m) => (
                   <option key={m} value={m} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
