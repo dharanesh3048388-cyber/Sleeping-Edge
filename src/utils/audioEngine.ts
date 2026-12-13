@@ -61,7 +61,11 @@ export function getSoundAudioUrl(audioFile: string): string {
 // the nearest surviving sound by spectral character, so bookmarks, shared
 // links and anything already indexed by a search engine still open a sensible
 // player rather than silently falling back to the default.
-export const RETIRED_SOUND_ALIASES: Record<string, AmbientSoundType> = {
+// The table has a null prototype so an unknown id can never resolve to an
+// inherited member: a plain object literal would answer a lookup for
+// "constructor" or "toString" with a function, and ?sound=constructor would
+// then hand a function to code expecting a sound id.
+export const RETIRED_SOUND_ALIASES: Record<string, AmbientSoundType> = Object.assign(Object.create(null) as Record<string, AmbientSoundType>, {
   // Rain variants -> the two rain sounds that remain
   forest_rain: 'gentle_rain',
   rain_skylight: 'gentle_rain',
@@ -81,7 +85,7 @@ export const RETIRED_SOUND_ALIASES: Record<string, AmbientSoundType> = {
   // binaural at all through a speaker, and the sleep evidence is weak even
   // with headphones. Retired rather than reworked.
   binaural_delta: 'pink_noise'
-};
+});
 
 export const SOUND_PROFILES: SoundProfile[] = [
   // --- Studio-Rendered Seamless Loop Soundscapes ---
