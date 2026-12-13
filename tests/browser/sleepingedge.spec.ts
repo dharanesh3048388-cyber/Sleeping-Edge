@@ -120,6 +120,77 @@ test.describe('SleepingEdge production app', () => {
     }
   });
 
+  test('dark-mode assumption footnotes meet the WCAG AA contrast minimum', async ({ page }) => {
+    // These two lines were deliberately made smaller so the results read first.
+    // Smaller must not also mean fainter: at 12px they are normal-sized text and
+    // need 4.5:1. A previous revision used slate-500 and measured 3.99:1.
+    await page.goto(baseURL + '/');
+    await expect(page.locator('html')).toHaveClass(/dark/);
+
+    const footnotes = [
+      page.getByText(/Assumes \d+ min to fall asleep and \d+ min sleep cycles/),
+      page.getByText(/Assumes a \d+ min buffer to fall asleep/)
+    ];
+
+    for (const footnote of footnotes) {
+      await expect(footnote).toBeVisible();
+      const ratio = await footnote.evaluate(element => {
+        // Tailwind resolves colours to oklch()/oklab(), so let the browser do the
+        // conversion rather than parsing the string ourselves.
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        const context = canvas.getContext('2d', { willReadFrequently: true })!;
+        const toRgba = (color: string) => {
+          context.clearRect(0, 0, 1, 1);
+          context.fillStyle = '#000';
+          context.fillStyle = color;
+          context.fillRect(0, 0, 1, 1);
+          const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+          return [r, g, b, a / 255] as const;
+        };
+
+        // Collect backgrounds outward until something paints opaquely, then
+        // composite them back down so translucent cards are handled correctly.
+        const layers: (readonly [number, number, number, number])[] = [];
+        let node: HTMLElement | null = element as HTMLElement;
+        while (node) {
+          const layer = toRgba(getComputedStyle(node).backgroundColor);
+          if (layer[3] > 0) layers.push(layer);
+          if (layer[3] >= 0.999) break;
+          node = node.parentElement;
+        }
+        let background = [11, 17, 30];
+        for (let index = layers.length - 1; index >= 0; index -= 1) {
+          const [r, g, b, a] = layers[index];
+          background = [
+            r * a + background[0] * (1 - a),
+            g * a + background[1] * (1 - a),
+            b * a + background[2] * (1 - a)
+          ];
+        }
+
+        const channel = (value: number) => {
+          const srgb = value / 255;
+          return srgb <= 0.03928 ? srgb / 12.92 : Math.pow((srgb + 0.055) / 1.055, 2.4);
+        };
+        const luminance = (rgb: number[]) =>
+          0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+
+        const [fr, fg, fb, fa] = toRgba(getComputedStyle(element).color);
+        const foreground = [
+          fr * fa + background[0] * (1 - fa),
+          fg * fa + background[1] * (1 - fa),
+          fb * fa + background[2] * (1 - fa)
+        ];
+
+        const lighter = Math.max(luminance(foreground), luminance(background));
+        const darker = Math.min(luminance(foreground), luminance(background));
+        return (lighter + 0.05) / (darker + 0.05);
+      });
+      expect(ratio).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   test('hero title and eyebrow remain readable over the unchanged light-mode background on mobile and desktop', async ({ page }) => {
     for (const viewport of [{ width: 390, height: 844 }, { width: 1365, height: 900 }]) {
       await page.setViewportSize(viewport);

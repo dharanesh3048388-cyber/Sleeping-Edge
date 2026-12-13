@@ -156,7 +156,7 @@ export const NapOptimizer: React.FC<NapOptimizerProps> = ({
       </div>
 
       {/* The assumption the times rest on, stated after them rather than before. */}
-      <p className="mt-4 px-1 text-xs text-white/80 dark:text-slate-500 [text-shadow:0_1px_3px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
+      <p className="mt-4 px-1 text-xs text-white/80 dark:text-slate-400 [text-shadow:0_1px_3px_rgba(2,12,27,0.95)] dark:[text-shadow:none]">
         Assumes a {napLatency} min buffer to fall asleep.
       </p>
     </section>

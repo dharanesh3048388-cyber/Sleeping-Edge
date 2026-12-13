@@ -487,7 +487,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
           </p>
 
           {/* The two numbers the estimate rests on, stated plainly, after it. */}
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-500">
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
             Assumes {latencyMinutes} min to fall asleep and {cycleLength} min sleep cycles.
           </p>
 
