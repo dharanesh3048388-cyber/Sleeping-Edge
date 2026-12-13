@@ -120,6 +120,43 @@ test.describe('SleepingEdge production app', () => {
     }
   });
 
+  test('keyboard focus is visible on the hero time selects', async ({ page }) => {
+    // These selects set focus:outline-none to drop the browser default, and for
+    // a while replaced it with nothing: a keyboard user tabbing into the hour or
+    // minute had no idea where they were. They mirror their own hover border.
+    await page.goto(baseURL + '/');
+    const selects = page.locator('select');
+    const count = await selects.count();
+    expect(count).toBeGreaterThan(0);
+
+    for (let index = 0; index < count; index += 1) {
+      const select = selects.nth(index);
+      if (!(await select.isVisible())) continue;
+      await select.focus();
+      const style = await select.evaluate(element => {
+        const computed = getComputedStyle(element);
+        return {
+          focusVisible: element.matches(':focus-visible'),
+          outlineStyle: computed.outlineStyle,
+          outlineWidth: parseFloat(computed.outlineWidth),
+          boxShadow: computed.boxShadow,
+          borderBottomColor: computed.borderBottomColor,
+          borderBottomWidth: parseFloat(computed.borderBottomWidth)
+        };
+      });
+      expect(style.focusVisible).toBe(true);
+      const hasOutline = style.outlineStyle !== 'none' && style.outlineWidth > 0;
+      const hasShadow = style.boxShadow !== 'none';
+      // A transparent bottom border is the unfocused state, so it does not count.
+      const hasBorder =
+        style.borderBottomWidth > 0 && !/transparent|rgba\(0, 0, 0, 0\)/.test(style.borderBottomColor);
+      expect(
+        hasOutline || hasShadow || hasBorder,
+        `select ${index} has no visible focus indicator`
+      ).toBe(true);
+    }
+  });
+
   test('dark-mode assumption footnotes meet the WCAG AA contrast minimum', async ({ page }) => {
     // These two lines were deliberately made smaller so the results read first.
     // Smaller must not also mean fainter: at 12px they are normal-sized text and
