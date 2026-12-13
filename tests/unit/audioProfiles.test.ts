@@ -77,6 +77,32 @@ describe('Sleep audio presets', () => {
     }
   });
 
+  test('retired-sound aliases cannot resolve to inherited object members', () => {
+    // A plain object literal answers RETIRED_SOUND_ALIASES['constructor'] with a
+    // function, so ?sound=constructor handed a function to code expecting a
+    // sound id. The table has a null prototype to make that impossible.
+    for (const inherited of [
+      'constructor',
+      '__proto__',
+      'toString',
+      'hasOwnProperty',
+      'valueOf',
+      'isPrototypeOf',
+      'propertyIsEnumerable'
+    ]) {
+      const resolved = (RETIRED_SOUND_ALIASES as Record<string, unknown>)[inherited];
+      expect(resolved, `${inherited} must not resolve`).toBeUndefined();
+    }
+
+    // The real aliases still work, and none points at a sound that was removed.
+    const liveIds = new Set(SOUND_PROFILES.map((profile) => profile.id));
+    expect(Object.keys(RETIRED_SOUND_ALIASES).length).toBeGreaterThan(0);
+    for (const [retired, target] of Object.entries(RETIRED_SOUND_ALIASES)) {
+      expect(liveIds.has(target), `${retired} points at missing ${target}`).toBe(true);
+      expect(liveIds.has(retired as never), `${retired} is retired, not live`).toBe(false);
+    }
+  });
+
   test('never marks any sound preset as premium or pro', () => {
     for (const profile of SOUND_PROFILES) {
       const combined = `${profile.id} ${profile.name} ${profile.tagline} ${profile.recommendedFor} ${profile.spectrum}`.toLowerCase();
