@@ -26,7 +26,7 @@ This is an operational record, not legal advice, a Google approval guarantee, a 
 - Theme selection is session-only; each fresh visit starts in dark mode. It is not stored in local storage.
 - The old service worker has been retired. New visits do not register it; the retained public/sw.js exists only to remove legacy sleepingedge-* caches and unregister older installations when they update.
 - The homepage requests Google Fonts. Cloudflare and external resource providers may process technical request information such as IP address, browser/device details, requested URLs and timestamps under their own policies.
-- The public Privacy Policy is a working notice, not a legal compliance certification. Its browser-storage/service-worker wording is being corrected in the current audit branch to match the code.
+- The public Privacy Policy is a working notice, not a legal compliance certification. Its browser-storage/service-worker wording has been corrected in this audit branch to match the code.
 
 ## SEO and indexing evidence
 - Latest live OpenSEO crawl: 14 December 2026, 42 URLs crawled. The 25 canonical content pages all returned HTTP 200, were marked indexable and present in the sitemap, had one H1 and unique titles, and had 351–2,025 words and 6–31 internal links. The crawl reported no critical or warning-level issues.
