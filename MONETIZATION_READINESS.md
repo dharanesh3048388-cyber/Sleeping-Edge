@@ -1,49 +1,62 @@
-# SleepingEdge — monetisation and trust readiness
+# SleepingEdge — operational, monetisation and trust readiness
 
-This is an operational checklist for the current GitHub Pages release. It is not a legal opinion, an AdSense approval guarantee or a promise of revenue.
+Last verified: 14 December 2026
 
-## Current production truth
-- Public site: https://dharanesh3048388-cyber.github.io/Sleeping-Edge/
-- Hosting: GitHub Pages. No custom domain is configured.
-- Public trust pages: About, Methodology, Privacy, Terms, Contact and Advertising & Affiliate Disclosure.
-- Ads: no ad network, publisher ID, ad script or paid sponsorship is active.
-- Affiliates: no affiliate programme, tracking ID or commission-generating link is active.
-- Analytics: optional GA4 code is inactive until the owner configures `GA4_MEASUREMENT_ID`. When configured, it loads only after an affirmative analytics choice. The analytics preferences control is injected into the footer by the analytics script only when GA4 is configured. A fixed allowlist of interaction events is supported (sound play/pause/selection/layer/timer actions and calculator interactions); no calculator inputs, sleep schedules, caffeine quantities, selected times, slider values or result contents are sent.
-- Calculator privacy: calculator inputs and results are not intentionally sent to a SleepingEdge application server or GA4.
-- Contact: direct visitor-initiated mailto to the owner-supplied `hello@sleepingedge.com`; no contact form, web form, message database or paid form service.
-- Operator identity: supplied. SleepingEdge is operated by an individual, Dharanesh V, from India, contactable at hello@sleepingedge.com. No company is registered and no business address exists, so none is published. Legal review of the policy wording, and the governing-law/forum clause, are still outstanding.
-- No paid recurring tools, paid trials that auto-convert, pay-as-you-go APIs, paid SEO platforms, paid analytics platforms or paid CAPTCHA products are permitted by the project requirement.
+This is an operational record, not legal advice, a Google approval guarantee, a ranking promise or a revenue forecast. Observed configuration is distinguished from owner-account settings that still need direct verification.
 
-## What is already in place
-- Privacy-safe product interaction instrumentation emits fixed event names only; the GA4 loader ignores them until the visitor opts in. No event parameters contain user-entered or health-related values.
-- Public About, Methodology, Privacy, Terms, Contact and Advertising/Affiliate Disclosure pages, linked from the production footer.
-- Sitemap and robots.txt for the canonical GitHub Pages URL.
-- Browser-based calculators without account registration or a SleepingEdge calculator-history database.
-- A basic optional GA4 consent gate. It is not an advertising CMP and does not provide an IAB TCF consent string.
-- Privacy and terms language that distinguishes the current inactive monetisation state from future possibilities.
-- CI validation for public pages, canonical URLs, metadata, sitemap entries, contact flow and medical evidence transparency.
+## Production and deployment
+- Canonical production site: https://sleepingedge.com/; https://www.sleepingedge.com/ is also attached as an active custom domain.
+- Hosting: Cloudflare Pages project sleepingedge; repository dharanesh3048388-cyber/Sleeping-Edge; production branch main.
+- Latest observed production deployment: ccc75675-715a-4344-bbc8-df042feb3cef, published 13 December 2026 from commit c67e2f83f9bee25cff798ee6c0837e454641dd45; Cloudflare reported the deploy stage successful.
+- Cloudflare automatic production deployments are OFF (production_deployments_enabled=false) and preview deployments are OFF (preview_deployment_setting=none). Keep both OFF. The GitHub Cloudflare deployment workflow is manual-only (workflow_dispatch).
+- The latest commit's GitHub checks were successful: validate, browser-regression, Cloudflare Pages and bundle. This is CI evidence for that commit, not a substitute for a live browser smoke test.
+- Do not publish GitHub repository links, tracking references or internal project metadata on the public website.
 
-## Required owner/legal work before commercial launch
-1. **Identify the actual operator.** ~~Decide whether SleepingEdge is operated by an individual or a registered business.~~ **Done:** an individual, Dharanesh V, operating from India, published on the About, Privacy and Terms pages. No company, office, registration number or professional qualification is claimed. Still open: whether a postal/business address is legally required for the operator's situation and for visitors outside India, and whether registering a sole proprietorship or company is worthwhile later. Both need professional advice, not assumption.
-2. **Confirm legal jurisdiction and review.** Have a qualified professional review the Privacy Policy, Terms, advertising disclosures and consumer-facing claims for the actual operator and intended markets. The current pages are general working drafts, not legal certification. Determine which privacy, consumer, advertising and tax obligations apply.
-3. **Review India DPDP commencement.** The Digital Personal Data Protection Act, 2023 and DPDP Rules, 2025 have a phased commencement schedule. Check the latest official Gazette notifications and MeitY material at launch and before each material data-processing change; do not assume all provisions commenced on the same date.
-4. **Domain and ownership.** Choose a suitable custom domain later if desired, configure DNS/HTTPS/GitHub Pages and update canonical URLs, Open Graph URLs, robots.txt, sitemap.xml and Search Console together. Until the domain is actually connected and serving the site, the current GitHub Pages URL remains the only production canonical.
-5. **Google AdSense application.** Apply only with truthful operator and payment details. Wait for site approval before adding ad code. Approval and revenue are not guaranteed. Keep content original, useful, accessible and maintained; avoid thin doorway pages and misleading SEO pages. Review Google Publisher Policies and AdSense Program Policies before and after approval.
-6. **Ad placement and page suitability.** Do not put ads over, beside or in a way that resembles navigation, buttons, calculator inputs, sound controls, results or downloads. Do not encourage clicks. Avoid placing ads on pages that lack substantive content or are primarily utility/action surfaces if the provider's policy restricts those placements. Keep ads visibly labelled and reserve layout space to avoid layout shifts.
-7. **Sensitive health-related advertising.** Sleep and caffeine use can reveal or imply health-related interests. Do not send calculator inputs/results or inferred health information to ad networks or use it to build personalised advertising audiences. Check current Google restrictions on personalised advertising and sensitive categories before configuring any ad product.
-8. **Consent and regional advertising.** The current GA4 accept/reject prompt is only a basic analytics choice. It is not an advertising consent platform. If serving personalised Google ads to visitors in the EEA, UK or Switzerland, Google requires a Google-certified CMP integrated with the IAB Transparency and Consent Framework. Review Google's current certified CMP list and choose an eligible option that meets the zero-paid requirement; do not serve personalised ads in those regions until the correct consent implementation is in place. Review other regional consent requirements as well.
-9. **Privacy update before tags.** Before any ad, affiliate tracking or new analytics provider is enabled, update the Privacy Policy to name the actual provider(s), describe cookies/similar technologies, data categories, purposes, recipients, retention and visitor choices. Link the relevant provider privacy information. Google's publisher policy requires clear disclosure of data use and third-party cookie/web-beacon/IP practices.
-10. **Affiliate programme setup.** Join only programmes for which the operator is eligible. Use genuine approved IDs and permitted link formats. Add a plain-language commission disclosure close to each relevant link or recommendation, not only in the global policy. If enrolled in Amazon Associates, display the exact required statement: “As an Amazon Associate I earn from qualifying purchases.” Do not display it before actually joining.
-11. **Editorial and health trust.** Keep source citations and limitations current. Do not claim “doctor reviewed”, “clinically proven”, medical efficacy or endorsement unless supported by genuine documented review/evidence and permission. Disclose material product relationships on the relevant page.
-12. **Test after monetisation changes.** Re-run mobile/desktop browser tests, keyboard/accessibility checks, performance/Core Web Vitals, privacy-consent tests, ad-layout checks and link verification. Verify no ad request occurs before the required consent and that no calculator values are transmitted.
+## Current integrations and monetisation state
+- Google AdSense: the production publisher ID is configured in Cloudflare. The build preparation script injects the AdSense loader into production HTML, generates ads.txt in the build output and widens the Content Security Policy for AdSense. The public Privacy Policy and Advertising & Affiliate Disclosure state that the account is awaiting Google's policy review and adverts are not yet being served. That account-review status was not independently checked in the AdSense console during this audit; verify it in the owner account before changing public wording.
+- Affiliates and sponsorship: the public disclosure states that no affiliate tracking programme, commission-earning link or paid sponsorship is active. Do not add affiliate IDs or links until the operator has joined the programme and can meet its disclosure and programme rules.
+- Google Analytics 4: a production measurement ID is configured in Cloudflare. The site loads GA4 only after affirmative analytics consent. The event allowlist contains fixed event names; calculator inputs, sleep schedules, caffeine amounts, selected times, slider values and results are not passed as event parameters. The public Privacy Policy states a 14-month retention setting; confirm this in GA4 administration because Cloudflare configuration cannot prove the Google-side retention setting.
+- Consent: the analytics choice is not an advertising CMP or a Google-certified CMP. Production code defaults advertising storage, advertising user data and advertising personalisation to denied; accepting analytics grants analytics storage only. The public Privacy Policy states that Google's certified consent message is configured for EEA, UK and Switzerland visitors through AdSense; the Google-certified CMP route uses the IAB Transparency and Consent Framework. The policy also states that no equivalent US state privacy message is configured. These Google account-side message settings were not independently verified in this audit; confirm them in AdSense before serving ads in those regions.
+- Google Search Console: a verification token is configured for build-time injection and a verification file exists in public/. This is not the same as an OAuth connection. OpenSEO currently reports Search Console as disconnected, so query, page and URL Inspection data cannot be read there until the owner connects Google and binds the correct sc-domain:sleepingedge.com property.
+- Contact: the public Contact page uses a visitor-initiated mailto link to hello@sleepingedge.com; no contact form or message database is used.
 
-## Zero-paid-service implementation preference
-- Use Google Search Console and standard GA4 directly where appropriate; both have free standard offerings.
-- Do not purchase SEO tools, analytics platforms, spam services or paid CMP subscriptions without explicit owner approval. If no suitable free certified CMP is available for a region, do not serve personalised ads there until a compliant no-cost solution is confirmed.
-- Do not insert ad tags, affiliate IDs, sample publisher IDs, placeholder tracking codes or fake legal identities into source control.
-- A successful build or published policy page does not mean legal compliance, ad-network approval, indexing, rankings or income is guaranteed.
+## Privacy implementation facts
+- SleepingEdge has no user account system, application server or server-side calculator-history database. Core calculator calculations run in the visitor's browser.
+- Browser local storage is used for calculator preferences (sleep-onset latency, assumed cycle length, 12/24-hour format and age group) and the optional analytics-consent choice.
+- Theme selection is session-only; each fresh visit starts in dark mode. It is not stored in local storage.
+- The old service worker has been retired. New visits do not register it; the retained public/sw.js exists only to remove legacy sleepingedge-* caches and unregister older installations when they update.
+- The homepage requests Google Fonts. Cloudflare and external resource providers may process technical request information such as IP address, browser/device details, requested URLs and timestamps under their own policies.
+- The public Privacy Policy is a working notice, not a legal compliance certification. Its browser-storage/service-worker wording has been corrected in this audit branch to match the code.
 
-## Official policy references to re-check at launch
+## SEO and indexing evidence
+- Latest live OpenSEO crawl: 14 December 2026, 42 URLs crawled. The 25 canonical content pages all returned HTTP 200, were marked indexable and present in the sitemap, had one H1 and unique titles, and had 351–2,025 words and 6–31 internal links. The crawl reported no critical or warning-level issues.
+- The same crawl found 17 query-string sound-player states. Each canonicalized to the homepage. These are player state URLs, not separate landing pages; the canonical behaviour is intentional and should not be changed simply to reduce Search Console's alternate-URL count.
+- The 9 December 2026 Lighthouse sample scored the homepage 95 mobile and 99 desktop for performance; sampled SEO, accessibility and best-practices scores were 100. Other sampled pages scored 100 in the reported categories. This is a dated lab sample, not field Core Web Vitals or a current full-page test.
+- The supplied Search Console coverage export's chart ends 11 December 2026: 47 known URLs, 20 indexed and 27 not indexed. The listed exclusions are 18 alternate pages with proper canonical tags, 3 redirect pages, 1 not-found page and 5 crawled-but-not-indexed pages.
+- A plausible reconciliation is 20 indexed plus 5 crawled-not-indexed sitemap pages, with the other 22 URLs represented by canonical alternates, redirects and a 404. This is an inference only; the aggregate export does not expose exact URLs and cannot prove that mapping.
+- Do not force canonical alternates into the index, redirect every 404 to the homepage, or change canonical tags without inspecting the exact affected URLs and intended destinations.
+
+## Work in this audit branch
+- Correct the public Privacy Policy's browser-storage description: list the preferences actually stored, state that theme is session-only, and explain that the legacy service worker only cleans itself up.
+- Correct the About page's description of the live GA4 and AdSense configuration.
+- Replace this internal readiness document's stale GitHub Pages, no-ads and no-GA4 statements with the observed Cloudflare production state and explicit verification caveats.
+
+## Remaining owner-side work
+1. Connect the Google account to OpenSEO and bind the verified sc-domain:sleepingedge.com property. Then inspect the exact five crawled-not-indexed URLs, the 404, the three redirect examples and representative canonical alternates. Fix only verified causes and correct internal links to redirecting URLs where found.
+2. Check AdSense account review and serving status directly. Confirm the certified consent message and US-state privacy-message configuration before enabling or relying on personalised ads. Do not infer approval from the presence of the script or ads.txt.
+3. Confirm GA4 data-retention and Enhanced Measurement settings in the GA4 account. Keep calculator values and sensitive health-related inputs out of analytics.
+4. Obtain qualified legal review of the Privacy Policy, Terms, advertising disclosures, operator/address obligations, India DPDP commencement and obligations in target markets. The operator is described publicly as an individual in India; no company or postal address is claimed.
+5. Recheck ad placement, consent behaviour, page suitability and layout stability after Google approves ads. Do not place ads where they resemble or interfere with sound controls, calculator inputs, results or navigation.
+6. If affiliate links are introduced, join the programme first, use valid approved links and place clear commission disclosures beside each recommendation. If enrolled in Amazon Associates, display its required statement: As an Amazon Associate I earn from qualifying purchases. Add programme-specific statements only after enrolment.
+7. Run a production browser smoke test and field Core Web Vitals review when real-user data is available. Current Lighthouse numbers are lab results only.
+
+## Project constraints
+- No paid recurring tools, paid SEO subscriptions, paid analytics platforms, pay-as-you-go APIs or paid CMP subscriptions without explicit owner approval.
+- Preserve the free utility experience, dark-mode default, calculator/audio behaviour and privacy boundaries.
+- Keep Cloudflare automatic deployments disabled. Use a reviewed branch and PR, require CI to pass, then perform a manual production deployment only after approval.
+- Never claim Search Console indexing, AdSense approval, legal compliance, rankings or revenue without direct evidence.
+
+## References
 - Google Publisher Policies: https://support.google.com/adsense/answer/10502938
 - AdSense Program Policies: https://support.google.com/adsense/answer/48182
 - Google CMP requirements for EEA/UK/Switzerland publishers: https://support.google.com/adsense/answer/13554116
