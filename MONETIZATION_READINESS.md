@@ -39,7 +39,8 @@ This is an operational record, not legal advice, a Google approval guarantee, a 
 ## Work in this audit branch
 - Corrected the public Privacy Policy's browser-storage description in the previous release; this release corrects consent sequencing and the separation between analytics and advertising consent.
 - Updated the About, Privacy, Terms and Advertising & Affiliate Disclosure pages to describe the installed AdSense loader without asserting unverified account approval or ad-serving status.
-- Replace this internal readiness document's stale GitHub Pages, no-ads and no-GA4 statements with the observed Cloudflare production state and explicit verification caveats.
+- Refreshed the internal readiness document in the previous release; this release adds consent-sequencing details and owner-side verification requirements.
+- Corrected the white-noise landing page's instruction that referred to a player below the page when the actual call to action opens the homepage player.
 
 ## Remaining owner-side work
 1. Connect the Google account to OpenSEO and bind the verified sc-domain:sleepingedge.com property. Then inspect the exact five crawled-not-indexed URLs, the 404, the three redirect examples and representative canonical alternates. Fix only verified causes and correct internal links to redirecting URLs where found.
