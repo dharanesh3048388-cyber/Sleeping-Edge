@@ -245,7 +245,7 @@ for phrase in ["not currently clinician-reviewed", "legal name of the operator",
     assert phrase in about.lower(), f"About page missing transparency statement: {phrase}"
 # "no active display advertisements" was pinned here until AdSense went live on
 # 12 December 2026, at which point the gate began enforcing a false claim.
-for phrase in ["awaiting Google", "near the relevant recommendation", "As an Amazon Associate I earn from qualifying purchases", "calculator inputs"]:
+for phrase in ["AdSense loader is installed", "does not prove that Google has approved", "near the relevant recommendation", "As an Amazon Associate I earn from qualifying purchases", "calculator inputs"]:
     assert phrase.lower() in affiliate.lower(), f"Advertising/affiliate disclosure missing: {phrase}"
 # The policy used to be required to say there was "no advertising network".
 # AdSense went live on 12 December 2026, so that gate began enforcing a false
@@ -253,7 +253,7 @@ for phrase in ["awaiting Google", "near the relevant recommendation", "As an Ama
 # consent position are actually disclosed to the reader.
 for phrase in ["ca-pub-", "AdSense", "ad_personalization", "calculator inputs or results", "web beacons", "Analytics preferences", "legal name", "third-party"]:
     assert phrase.lower() in privacy.lower(), f"Privacy policy missing: {phrase}"
-for phrase in ["awaiting Google", "operator's legal identity", "not a medical provider", "commercial relationships"]:
+for phrase in ["Google AdSense loader and", "operator's legal identity", "not a medical provider", "commercial relationships"]:
     assert phrase.lower() in terms.lower(), f"Terms missing: {phrase}"
 for phrase in ["Google-certified CMP", "IAB Transparency and Consent Framework", "sensitive health-related", "As an Amazon Associate I earn from qualifying purchases", "no paid"]:
     assert phrase.lower() in readiness.lower(), f"Monetisation checklist missing: {phrase}"
@@ -292,7 +292,14 @@ for event_name in analytics_events:
     assert event_name in analytics, f"GA4 event is not allowlisted: {event_name}"
 assert "getChoice() !== 'accepted'" in analytics, "Interaction analytics must require affirmative consent"
 assert "window.gtag('event', eventName);" in analytics, "Analytics events must not include user-provided parameters"
+consent_update = re.search(r"function updateGoogleConsent\(value\) \{([\s\S]*?)\n  \}", analytics)
+assert consent_update and "analytics_storage" in consent_update.group(1), "Analytics consent update is missing."
+assert "ad_storage:" not in analytics and "ad_user_data:" not in analytics and "ad_personalization:" not in analytics, "Analytics code must not alter advertising consent."
+assert "window.gtag('consent', 'default'" not in analytics, "Consent defaults must be established before tags in the HTML head."
 assert "calculator values" in privacy.lower() and "slider values" in privacy.lower(), "Privacy notice must explain that tool inputs are not sent"
+assert "AdSense loader itself makes a request to Google" in privacy, "Privacy notice must disclose the AdSense request before ad approval."
+assert "Google-certified consent management platform (CMP)" in privacy, "Privacy notice must explain the certified CMP requirement."
+assert "window.SLEEPINGEDGE_CONSENT_DEFAULTS" in (root / "scripts" / "prepare-google-integrations.py").read_text(encoding="utf-8"), "Build preparation must inject early consent defaults."
 
 # The sitemap is hand-maintained, so a new page can be added and silently never
 # submitted to search engines. Nothing else catches that: the page builds, ships

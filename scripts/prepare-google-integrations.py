@@ -101,6 +101,14 @@ def widen_csp_for_adsense(headers_text: str) -> str:
     return updated
 
 
+def inject_after_head_open(html: str, snippet: str, page: Path) -> str:
+    """Place consent defaults before every third-party Google tag in the document."""
+    if re.search(r"<head(?:\s[^>]*)?>", html, re.I) is None:
+        raise ValueError(f"Missing opening <head> tag: {page}")
+    return re.sub(r"<head(?:\s[^>]*)?>", lambda match: match.group(0) + "\n" + snippet,
+                  html, count=1, flags=re.I)
+
+
 def inject_before_head_end(html: str, snippet: str, page: Path) -> str:
     if re.search(r"</head\s*>", html, re.I) is None:
         raise ValueError(f"Missing closing </head> tag: {page}")
@@ -143,6 +151,25 @@ def prepare_site(
 
         original = page.read_text(encoding="utf-8")
         content = original
+
+        # Establish denied consent before any Google tag, including the
+        # independently injected AdSense loader. The analytics banner controls
+        # analytics only and is not an advertising consent platform.
+        if measurement_id or adsense_publisher_id:
+            marker = "window.SLEEPINGEDGE_CONSENT_DEFAULTS"
+            if marker not in content:
+                consent_defaults = """<script>
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
+  window.SLEEPINGEDGE_CONSENT_DEFAULTS = true;
+  window.gtag('consent', 'default', {
+    analytics_storage: 'denied',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied'
+  });
+</script>"""
+                content = inject_after_head_open(content, consent_defaults, page)
 
         if page == root / "index.html" and verification_token:
             tag = f'<meta name="google-site-verification" content="{escape(verification_token, quote=True)}">'
@@ -225,6 +252,9 @@ def self_test() -> None:
         preview = (root / "preview" / "index.html").read_text(encoding="utf-8")
 
         assert 'name="google-site-verification"' in home, "Search Console verification tag missing."
+        assert "window.SLEEPINGEDGE_CONSENT_DEFAULTS" in home and "window.SLEEPINGEDGE_CONSENT_DEFAULTS" in tool, "Consent defaults must be present on every Google-tagged page."
+        assert home.index("window.SLEEPINGEDGE_CONSENT_DEFAULTS") < home.index("SLEEPINGEDGE_GA4_ID"), "Consent defaults must precede the GA4 config."
+        assert "window.SLEEPINGEDGE_CONSENT_DEFAULTS" not in preview, "Unconfigured preview must not receive Google consent code."
         assert "G-ABC123" in home and "G-ABC123" in tool, "GA4 measurement ID missing."
         assert 'src="site-analytics.js"' in home, "Homepage analytics loader path is wrong."
         assert 'src="../site-analytics.js"' in tool, "Nested analytics loader path is wrong."
@@ -260,7 +290,8 @@ def self_test() -> None:
         assert (root / "_headers").read_text(encoding="utf-8") == baseline_csp, \
             "_headers must be untouched without a publisher ID."
 
-        prepare_site(root, "", "", "ca-pub-1234567890123456")
+        (root / "site-analytics.js").write_text("/* test asset */", encoding="utf-8")
+        prepare_site(root, "", "G-TEST123", "ca-pub-1234567890123456")
 
         ads_txt = (root / "ads.txt").read_text(encoding="utf-8")
         assert ads_txt == "google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n", \
@@ -271,6 +302,8 @@ def self_test() -> None:
         preview = (root / "preview" / "index.html").read_text(encoding="utf-8")
         assert "ca-pub-1234567890123456" in home and "ca-pub-1234567890123456" in tool, \
             "AdSense loader missing from production pages."
+        assert home.index("window.SLEEPINGEDGE_CONSENT_DEFAULTS") < home.index("SLEEPINGEDGE_GA4_ID") < home.index("adsbygoogle.js"), \
+            "Consent defaults, GA4 config and AdSense loader are in the wrong order."
         assert "adsbygoogle" not in preview, "Noindex preview must not carry ad code."
 
         csp = (root / "_headers").read_text(encoding="utf-8")
@@ -285,9 +318,10 @@ def self_test() -> None:
         assert "default-src 'self'" in csp, "Existing directives must be preserved."
 
         # Running twice must not double up the loader or the directives.
-        prepare_site(root, "", "", "ca-pub-1234567890123456")
+        prepare_site(root, "", "G-TEST123", "ca-pub-1234567890123456")
         twice = (root / "index.html").read_text(encoding="utf-8")
         assert twice.count("adsbygoogle.js") == 1, "AdSense loader was injected twice."
+        assert twice.count("window.SLEEPINGEDGE_CONSENT_DEFAULTS") == 1, "Consent defaults were injected twice."
 
         for bad in ("pub-1234567890123456", "ca-pub-123", "ca-pub-abcdefghijklmnop"):
             try:

@@ -2,7 +2,7 @@
  * Google Analytics is not loaded until a visitor actively accepts.
  * Fixed-name product interaction events may also be sent after opt-in.
  * No calculator values, sleep schedules, caffeine inputs or result contents
- * are read or sent. Advertising measurement remains disabled.
+ * are read or sent. This banner controls analytics only; ad consent is separate.
  */
 (() => {
   'use strict';
@@ -46,11 +46,10 @@
   function updateGoogleConsent(value) {
     if (typeof window.gtag !== 'function') return;
     const state = value === 'accepted' ? 'granted' : 'denied';
+    // This visitor choice applies only to optional analytics. Do not overwrite
+    // ad consent supplied by Google's separate certified AdSense CMP.
     window.gtag('consent', 'update', {
-      analytics_storage: state,
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied'
+      analytics_storage: state
     });
   }
 
@@ -66,18 +65,10 @@
       window.dataLayer.push(arguments);
     };
 
-    // Basic consent mode: Google tags are not downloaded before opt-in.
-    window.gtag('consent', 'default', {
-      analytics_storage: 'denied',
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied'
-    });
+    // The page-head bootstrap already set all defaults before AdSense loads.
+    // Grant analytics only after the visitor's affirmative choice.
     window.gtag('consent', 'update', {
-      analytics_storage: 'granted',
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied'
+      analytics_storage: 'granted'
     });
     window.gtag('js', new Date());
     window.gtag('config', measurementId, {
