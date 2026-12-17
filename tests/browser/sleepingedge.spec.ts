@@ -822,6 +822,15 @@ test.describe('optional Google Analytics consent', () => {
 
     await page.goto(baseURL + '/');
     await page.evaluate(async () => {
+      // Simulate an independent CMP update before the analytics banner runs.
+      // The analytics choice must not overwrite any advertising consent state.
+      (window as any).dataLayer = [];
+      (window as any).gtag = (...args: any[]) => (window as any).dataLayer.push(args);
+      (window as any).gtag('consent', 'update', {
+        ad_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted'
+      });
       (window as any).SLEEPINGEDGE_GA4_ID = 'G-TEST12345';
       await new Promise<void>((resolve, reject) => {
         const loader = document.createElement('script');
@@ -866,6 +875,13 @@ test.describe('optional Google Analytics consent', () => {
       return entries[entries.length - 1]?.[2]?.analytics_storage;
     });
     expect(granted).toBe('granted');
+    const postCmpConsentUpdates = await page.evaluate(() => ((window as any).dataLayer || [])
+      .filter((entry: any) => entry[0] === 'consent' && entry[1] === 'update')
+      .slice(1)
+      .map((entry: any) => Object.keys(entry[2] || {}).sort()));
+    expect(postCmpConsentUpdates.length).toBeGreaterThan(0);
+    expect(postCmpConsentUpdates.every((keys: string[]) => keys.join(',') === 'analytics_storage'),
+      'The analytics banner must never override the separate advertising CMP').toBe(true);
 
     await page.getByRole('button', { name: 'Analytics preferences' }).click();
     await expect(consentDialog).toBeVisible();
