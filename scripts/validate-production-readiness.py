@@ -294,7 +294,7 @@ assert "getChoice() !== 'accepted'" in analytics, "Interaction analytics must re
 assert "window.gtag('event', eventName);" in analytics, "Analytics events must not include user-provided parameters"
 consent_update = re.search(r"function updateGoogleConsent\(value\) \{([\s\S]*?)\n  \}", analytics)
 assert consent_update and "analytics_storage" in consent_update.group(1), "Analytics consent update is missing."
-assert "ad_storage" not in consent_update.group(1) and "ad_user_data" not in consent_update.group(1) and "ad_personalization" not in consent_update.group(1), "Analytics choice must not override advertising consent."
+assert "ad_storage" not in analytics and "ad_user_data" not in analytics and "ad_personalization" not in analytics, "Analytics code must not alter advertising consent."
 assert "window.gtag('consent', 'default'" not in analytics, "Consent defaults must be established before tags in the HTML head."
 assert "calculator values" in privacy.lower() and "slider values" in privacy.lower(), "Privacy notice must explain that tool inputs are not sent"
 assert "AdSense loader itself makes a request to Google" in privacy, "Privacy notice must disclose the AdSense request before ad approval."
