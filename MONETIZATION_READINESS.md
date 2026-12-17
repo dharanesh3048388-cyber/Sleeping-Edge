@@ -1,6 +1,6 @@
 # SleepingEdge — operational, monetisation and trust readiness
 
-Last verified: 14 December 2026
+Last verified: 17 December 2026
 
 This is an operational record, not legal advice, a Google approval guarantee, a ranking promise or a revenue forecast. Observed configuration is distinguished from owner-account settings that still need direct verification.
 
@@ -13,10 +13,10 @@ This is an operational record, not legal advice, a Google approval guarantee, a 
 - Do not publish GitHub repository links, tracking references or internal project metadata on the public website.
 
 ## Current integrations and monetisation state
-- Google AdSense: the production publisher ID is configured in Cloudflare. The build preparation script injects the AdSense loader into production HTML, generates ads.txt in the build output and widens the Content Security Policy for AdSense. The public Privacy Policy and Advertising & Affiliate Disclosure state that the account is awaiting Google's policy review and adverts are not yet being served. That account-review status was not independently checked in the AdSense console during this audit; verify it in the owner account before changing public wording.
+- Google AdSense: the production publisher ID is configured in Cloudflare. The build preparation script injects the AdSense loader into production HTML, generates ads.txt in the build output and widens the Content Security Policy for AdSense. The loader and ads.txt do not prove account approval or that ads are serving; those statuses and Auto ads settings must be checked directly in the AdSense account. Public wording now avoids claiming that ads are inactive or that review is pending without account evidence.
 - Affiliates and sponsorship: the public disclosure states that no affiliate tracking programme, commission-earning link or paid sponsorship is active. Do not add affiliate IDs or links until the operator has joined the programme and can meet its disclosure and programme rules.
 - Google Analytics 4: a production measurement ID is configured in Cloudflare. The site loads GA4 only after affirmative analytics consent. The event allowlist contains fixed event names; calculator inputs, sleep schedules, caffeine amounts, selected times, slider values and results are not passed as event parameters. The public Privacy Policy states a 14-month retention setting; confirm this in GA4 administration because Cloudflare configuration cannot prove the Google-side retention setting.
-- Consent: the analytics choice is not an advertising CMP or a Google-certified CMP. Production code defaults advertising storage, advertising user data and advertising personalisation to denied; accepting analytics grants analytics storage only. The public Privacy Policy states that Google's certified consent message is configured for EEA, UK and Switzerland visitors through AdSense; the Google-certified CMP route uses the IAB Transparency and Consent Framework. The policy also states that no equivalent US state privacy message is configured. These Google account-side message settings were not independently verified in this audit; confirm them in AdSense before serving ads in those regions.
+- Consent: the page-head build bootstrap now sets Google Consent Mode defaults to denied for analytics_storage, ad_storage, ad_user_data and ad_personalization before the AdSense or GA4 tags can load. The optional SleepingEdge banner updates analytics_storage only and never grants or overwrites advertising consent. AdSense advertising consent is separate and must be managed by a Google-certified CMP integrated with IAB TCF for personalised ads in the EEA, UK and Switzerland. Whether the AdSense account has that CMP/message enabled, and whether US state privacy messages are configured, cannot be verified from source code; confirm both in AdSense before monetising those markets.
 - Google Search Console: a verification token is configured for build-time injection and a verification file exists in public/. This is not the same as an OAuth connection. OpenSEO currently reports Search Console as disconnected, so query, page and URL Inspection data cannot be read there until the owner connects Google and binds the correct sc-domain:sleepingedge.com property.
 - Contact: the public Contact page uses a visitor-initiated mailto link to hello@sleepingedge.com; no contact form or message database is used.
 
@@ -26,7 +26,7 @@ This is an operational record, not legal advice, a Google approval guarantee, a 
 - Theme selection is session-only; each fresh visit starts in dark mode. It is not stored in local storage.
 - The old service worker has been retired. New visits do not register it; the retained public/sw.js exists only to remove legacy sleepingedge-* caches and unregister older installations when they update.
 - The homepage requests Google Fonts. Cloudflare and external resource providers may process technical request information such as IP address, browser/device details, requested URLs and timestamps under their own policies.
-- The public Privacy Policy is a working notice, not a legal compliance certification. Its browser-storage/service-worker wording has been corrected in this audit branch to match the code.
+- The public Privacy Policy is a working notice, not a legal compliance certification. It describes browser storage, retired service-worker cleanup and the page-head consent defaults; account-side CMP status and legal compliance remain unverified.
 
 ## SEO and indexing evidence
 - Latest live OpenSEO crawl: 14 December 2026, 42 URLs crawled. The 25 canonical content pages all returned HTTP 200, were marked indexable and present in the sitemap, had one H1 and unique titles, and had 351–2,025 words and 6–31 internal links. The crawl reported no critical or warning-level issues.
@@ -37,13 +37,13 @@ This is an operational record, not legal advice, a Google approval guarantee, a 
 - Do not force canonical alternates into the index, redirect every 404 to the homepage, or change canonical tags without inspecting the exact affected URLs and intended destinations.
 
 ## Work in this audit branch
-- Correct the public Privacy Policy's browser-storage description: list the preferences actually stored, state that theme is session-only, and explain that the legacy service worker only cleans itself up.
-- Correct the About page's description of the live GA4 and AdSense configuration.
+- Corrected the public Privacy Policy's browser-storage description in the previous release; this release corrects consent sequencing and the separation between analytics and advertising consent.
+- Updated the About, Privacy, Terms and Advertising & Affiliate Disclosure pages to describe the installed AdSense loader without asserting unverified account approval or ad-serving status.
 - Replace this internal readiness document's stale GitHub Pages, no-ads and no-GA4 statements with the observed Cloudflare production state and explicit verification caveats.
 
 ## Remaining owner-side work
 1. Connect the Google account to OpenSEO and bind the verified sc-domain:sleepingedge.com property. Then inspect the exact five crawled-not-indexed URLs, the 404, the three redirect examples and representative canonical alternates. Fix only verified causes and correct internal links to redirecting URLs where found.
-2. Check AdSense account review and serving status directly. Confirm the certified consent message and US-state privacy-message configuration before enabling or relying on personalised ads. Do not infer approval from the presence of the script or ads.txt.
+2. Check AdSense account review, Auto ads and serving status directly. Confirm the Google-certified IAB TCF CMP/message and US-state privacy-message configuration before enabling or relying on personalised ads. Do not infer approval from the presence of the script or ads.txt.
 3. Confirm GA4 data-retention and Enhanced Measurement settings in the GA4 account. Keep calculator values and sensitive health-related inputs out of analytics.
 4. Obtain qualified legal review of the Privacy Policy, Terms, advertising disclosures, operator/address obligations, India DPDP commencement and obligations in target markets. The operator is described publicly as an individual in India; no company or postal address is claimed.
 5. Recheck ad placement, consent behaviour, page suitability and layout stability after Google approves ads. Do not place ads where they resemble or interfere with sound controls, calculator inputs, results or navigation.
