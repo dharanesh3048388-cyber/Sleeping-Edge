@@ -318,7 +318,7 @@ def self_test() -> None:
         assert "default-src 'self'" in csp, "Existing directives must be preserved."
 
         # Running twice must not double up the loader or the directives.
-        prepare_site(root, "", "", "ca-pub-1234567890123456")
+        prepare_site(root, "", "G-TEST123", "ca-pub-1234567890123456")
         twice = (root / "index.html").read_text(encoding="utf-8")
         assert twice.count("adsbygoogle.js") == 1, "AdSense loader was injected twice."
         assert twice.count("window.SLEEPINGEDGE_CONSENT_DEFAULTS") == 1, "Consent defaults were injected twice."
