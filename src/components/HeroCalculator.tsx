@@ -104,7 +104,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
     <section
       id="sleep-calculator"
       data-alias="sleep-calculator"
-      className="w-full pt-10 pb-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto relative z-10 scroll-mt-20"
+      className="w-full pt-3 pb-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto relative z-10 scroll-mt-20"
     >
       {/* Title & Tagline */}
       <div className="text-center mb-8 sm:mb-10">
