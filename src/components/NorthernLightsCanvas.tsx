@@ -34,13 +34,26 @@ export const NorthernLightsCanvas: React.FC = () => {
     if (!ctx) return;
 
     let animationFrameId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    // Render the decorative sky at a capped device-pixel ratio so fine stars,
+    // comet trails and aurora edges stay crisp on high-density displays without
+    // allowing an unbounded canvas allocation on very high-DPI screens.
+    let pixelRatio = 1;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+
+    const resizeCanvas = () => {
+      pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * pixelRatio);
+      canvas.height = Math.round(height * pixelRatio);
+      ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    };
+    resizeCanvas();
 
     const handleResize = () => {
       if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      resizeCanvas();
     };
     window.addEventListener('resize', handleResize);
 
@@ -199,7 +212,30 @@ export const NorthernLightsCanvas: React.FC = () => {
         ctx.fill();
       }
 
-      // 2. Draw Aurora Borealis volumetric curtains
+      // 2. Add a restrained atmospheric bloom behind the curtains. The broad,
+      // overlapping light fields give the sky depth without obscuring the
+      // headline or turning the background into a flat neon band.
+      const auroraBloom = ctx.createRadialGradient(
+        width * 0.5, height * 0.29, 0,
+        width * 0.5, height * 0.29, width * 0.72
+      );
+      auroraBloom.addColorStop(0, 'rgba(16, 185, 129, 0.13)');
+      auroraBloom.addColorStop(0.38, 'rgba(20, 184, 166, 0.075)');
+      auroraBloom.addColorStop(0.72, 'rgba(14, 165, 233, 0.025)');
+      auroraBloom.addColorStop(1, 'rgba(4, 6, 9, 0)');
+      ctx.fillStyle = auroraBloom;
+      ctx.fillRect(0, 0, width, height);
+
+      const sideGlow = ctx.createRadialGradient(
+        width * 0.82, height * 0.34, 0,
+        width * 0.82, height * 0.34, width * 0.34
+      );
+      sideGlow.addColorStop(0, 'rgba(45, 212, 191, 0.07)');
+      sideGlow.addColorStop(1, 'rgba(45, 212, 191, 0)');
+      ctx.fillStyle = sideGlow;
+      ctx.fillRect(0, 0, width, height);
+
+      // 3. Draw Aurora Borealis volumetric curtains
       // Layer 1: Ethereal emerald-cyan deep curtain
       drawAuroraCurtain(
         ctx,
