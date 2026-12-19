@@ -85,6 +85,33 @@ test.describe('SleepingEdge production app', () => {
     }
   });
 
+  test('hero starts close beneath the fixed header at normal and reduced browser zoom', async ({ page }) => {
+    await page.setViewportSize({ width: 1365, height: 900 });
+    await page.goto(baseURL + '/');
+
+    for (const zoom of ['100%', '67%']) {
+      await page.evaluate((value) => {
+        document.documentElement.style.zoom = value;
+      }, zoom);
+
+      const gap = await page.evaluate(() => {
+        const header = document.querySelector('header');
+        const kicker = Array.from(document.querySelectorAll('div'))
+          .find((element) => element.textContent?.trim() === 'Master Your Sleep Architecture');
+        if (!header || !kicker) return null;
+        return kicker.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+      });
+
+      expect(gap).not.toBeNull();
+      expect(gap!).toBeGreaterThanOrEqual(0);
+      expect(gap!).toBeLessThanOrEqual(28);
+    }
+
+    await page.evaluate(() => {
+      document.documentElement.style.zoom = '';
+    });
+  });
+
   test('hero sleep-cycle disclaimer uses high-contrast text styling on mobile and desktop', async ({ page }) => {
     for (const viewport of [{ width: 390, height: 844 }, { width: 1365, height: 900 }]) {
       await page.setViewportSize(viewport);
