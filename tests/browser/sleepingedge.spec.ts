@@ -950,7 +950,7 @@ test.describe('sleep calculator first-view layout and plain-language guidance', 
 
   test('shows the result cards and their guidance without excessive vertical gaps on desktop', async ({ page }) => {
     await page.setViewportSize({ width: 1365, height: 900 });
-    await page.goto('/');
+    await page.goto(baseURL + '/');
     await page.getByRole('button', { name: 'Going to bed now' }).click();
 
     const grid = page.getByTestId('sleep-results-grid');
