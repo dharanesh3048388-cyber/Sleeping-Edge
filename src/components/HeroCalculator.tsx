@@ -250,7 +250,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
         )}
 
         {mode === 'sleep_now' && (
-          <div className="flex flex-col items-center justify-center py-6 mb-8 text-center">
+          <div className="flex flex-col items-center justify-center py-3 sm:py-4 mb-4 sm:mb-5 text-center">
             <span className="text-xs font-semibold tracking-wider uppercase text-sky-700 dark:text-emerald-400 mb-2">
               Live Real-Time Clock
             </span>
@@ -332,7 +332,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
         )}
 
         {/* Results Section */}
-        <div className="border-t border-slate-200 dark:border-white/10 pt-6">
+        <div className="border-t border-slate-200 dark:border-white/10 pt-4 sm:pt-5">
           {/*
             The question is the one thing a visitor needs here, so it gets the
             row to itself. The latency and cycle-length assumptions used to sit
@@ -340,7 +340,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
             answer; they are still shown, under the results, where someone who
             wants them will look and everyone else is not stopped by them.
           */}
-          <div className="mb-4">
+          <div className="mb-3">
             <p className="text-sm sm:text-base font-bold text-sky-800 dark:text-emerald-300">
               {headingQuestion}
             </p>
@@ -352,7 +352,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
           </div>
 
           {/* Cards Grid: 4 options */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div data-testid="sleep-results-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {results.map((res, index) => {
               const isHero = res.quality === 'optimal';
               const isPeak = res.quality === 'recommended';
@@ -360,11 +360,13 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
               return (
                 <div
                   key={res.cycles}
-                  className={`relative flex flex-col justify-between p-5 rounded-xl border transition-all duration-200 shadow-sm ${
+                  className={`relative flex flex-col justify-between p-4 sm:p-4 rounded-xl border transition-all duration-200 shadow-sm ${
                     isHero
-                      ? 'bg-sky-50/95 border-sky-400/80 ring-1 ring-sky-400/40 dark:bg-emerald-950/40 dark:border-emerald-400/50 dark:shadow-[0_0_25px_rgba(16,185,129,0.2)] dark:ring-emerald-400/30'
+                      ? 'bg-sky-50/95 border-sky-400/80 ring-1 ring-sky-400/40 dark:bg-emerald-950/40 dark:border-emerald-400/60 dark:shadow-[0_0_20px_rgba(16,185,129,0.14)] dark:ring-emerald-400/20'
                       : isPeak
-                      ? 'bg-teal-50/90 border-teal-300/80 dark:bg-teal-950/30 dark:border-teal-400/30 dark:shadow-[0_0_20px_rgba(45,212,191,0.15)]'
+                      ? 'bg-teal-50/90 border-teal-300/80 dark:bg-teal-950/30 dark:border-teal-400/50 dark:shadow-[0_0_16px_rgba(45,212,191,0.10)]'
+                      : res.quality === 'short'
+                      ? 'bg-amber-50/70 border-amber-300/70 dark:bg-slate-900/50 dark:border-amber-400/35 dark:hover:border-amber-400/50'
                       : 'bg-slate-50/90 border-slate-200/90 hover:border-slate-300 dark:bg-slate-900/50 dark:border-white/10 dark:hover:border-white/20'
                   }`}
                 >
@@ -389,7 +391,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                   </div>
 
                   {/* Main Time Readout */}
-                  <div className="mb-4">
+                  <div className="mb-3">
                     <div className="text-3xl sm:text-4xl font-bold font-mono tracking-tight text-slate-900 dark:text-white tabular-nums mb-1">
                       {res.timeStr}
                     </div>
@@ -400,6 +402,10 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                       <span>{formatDurationHoursMinutes(res.totalBedMinutes)} in bed</span>
                     </div>
                   </div>
+
+                  <p className="mt-1.5 text-[10px] leading-snug text-slate-500 dark:text-slate-400" data-testid="cycle-explainer">
+                    {res.cycles} sleep cycles · about {cycleLength} min each
+                  </p>
 
                   {/*
                     Every card used to repeat two full sentences: an identical
@@ -436,6 +442,9 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
                       {res.verdict}
                     </span>
                   </div>
+                  <p className={`-mt-1 mb-3 text-[11px] leading-snug ${res.quality === 'short' ? 'text-amber-700 dark:text-amber-300' : isPeak ? 'text-teal-800 dark:text-teal-200' : 'text-slate-600 dark:text-slate-400'}`} data-testid="sleep-guidance">
+                    {res.quality === 'short' ? 'Under 7 hours — often too little as a regular routine.' : isPeak ? 'Within the usual 7–9 hours suggested for most adults.' : 'A longer sleep window; personal needs can vary.'}
+                  </p>
 
                   {/* Action row */}
                   <div className="pt-2 border-t border-slate-200 dark:border-white/5 flex items-center justify-between">
@@ -471,7 +480,7 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
             card. The chips above are the per-option judgement; this is the
             caveat and the key that applies to all of them equally.
           */}
-          <p className="mt-4 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="mt-3 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
             These are timing options only — sleep stages are not estimated from this
             calculation.{' '}
             <span className="whitespace-nowrap">
@@ -487,12 +496,12 @@ export const HeroCalculator: React.FC<HeroCalculatorProps> = ({
           </p>
 
           {/* The two numbers the estimate rests on, stated plainly, after it. */}
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
             Assumes {latencyMinutes} min to fall asleep and {cycleLength} min sleep cycles.
           </p>
 
           {/* Interactive Formula Math Drawer */}
-          <div className="mt-8 pt-5 border-t border-slate-200 dark:border-white/10">
+          <div className="mt-5 pt-4 border-t border-slate-200 dark:border-white/10">
             <button
               type="button"
               onClick={() => setShowFormula(!showFormula)}

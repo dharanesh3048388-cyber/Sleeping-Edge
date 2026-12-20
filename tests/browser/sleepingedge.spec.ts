@@ -925,6 +925,42 @@ test.describe('optional Google Analytics consent', () => {
   });
 });
 
+test.describe('sleep calculator first-view layout and plain-language guidance', () => {
+  test('keeps result cards compact, explains cycles and shows clear adult-range guidance', async ({ page }) => {
+    await page.setViewportSize({ width: 1365, height: 900 });
+    await page.goto(baseURL + '/');
+    await page.getByRole('button', { name: 'Going to bed now' }).click();
+
+    const grid = page.getByTestId('sleep-results-grid');
+    await expect(grid.locator('[data-testid="cycle-explainer"]')).toHaveCount(4);
+    await expect(grid.locator('[data-testid="cycle-explainer"]').first()).toContainText('sleep cycles');
+    await expect(grid.locator('[data-testid="sleep-guidance"]').nth(2)).toContainText('7–9 hours');
+    await expect(grid.locator('[data-testid="sleep-guidance"]').first()).toContainText('Under 7 hours');
+    await expect(grid.getByText('In recommended range').first()).toBeVisible();
+
+    const cards = grid.locator('> div');
+    await expect(cards).toHaveCount(4);
+    const cardStyles = await cards.nth(2).evaluate(element => ({
+      borderColor: getComputedStyle(element).borderColor,
+      borderWidth: getComputedStyle(element).borderWidth
+    }));
+    expect(cardStyles.borderWidth).toBe('1px');
+    expect(cardStyles.borderColor).not.toBe('rgba(255, 255, 255, 0.1)');
+  });
+
+  test('shows the result cards and their guidance without excessive vertical gaps on desktop', async ({ page }) => {
+    await page.setViewportSize({ width: 1365, height: 900 });
+    await page.goto(baseURL + '/');
+    await page.getByRole('button', { name: 'Going to bed now' }).click();
+
+    const grid = page.getByTestId('sleep-results-grid');
+    const bounds = await grid.boundingBox();
+    expect(bounds).not.toBeNull();
+    expect(bounds!.height).toBeLessThan(340);
+    await expect(grid.locator('[data-testid="sleep-guidance"]').last()).toBeVisible();
+  });
+});
+
 test.describe('header section navigation', () => {
   test('header taps navigate to the correct section below the fixed header on mobile and desktop', async ({ page }) => {
     const destinations = [
