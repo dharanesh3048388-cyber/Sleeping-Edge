@@ -934,7 +934,7 @@ test.describe('sleep calculator first-view layout and plain-language guidance', 
     const grid = page.getByTestId('sleep-results-grid');
     await expect(grid.locator('[data-testid="cycle-explainer"]')).toHaveCount(4);
     await expect(grid.locator('[data-testid="cycle-explainer"]').first()).toContainText('sleep cycles');
-    await expect(grid.locator('[data-testid="sleep-guidance"]').nth(1)).toContainText('7–9 hours');
+    await expect(grid.locator('[data-testid="sleep-guidance"]').nth(2)).toContainText('7–9 hours');
     await expect(grid.locator('[data-testid="sleep-guidance"]').first()).toContainText('Under 7 hours');
     await expect(grid.getByText('In recommended range').first()).toBeVisible();
 
