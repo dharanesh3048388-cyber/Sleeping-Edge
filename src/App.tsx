@@ -10,6 +10,7 @@ import { NapOptimizer } from './components/NapOptimizer';
 import { CaffeineCutoff } from './components/CaffeineCutoff';
 import { PreferencesDrawer } from './components/PreferencesDrawer';
 import { Footer } from './components/Footer';
+import { AdSenseDisplayUnit } from './components/AdSenseDisplayUnit';
 
 // Split out of the initial chunk so the calculator becomes interactive sooner.
 // The background canvases are decorative and mount after first paint; the two
@@ -425,6 +426,9 @@ export default function App() {
             <SleepArchitectureSection />
           </Suspense>
         </main>
+
+        {/* Reserved, disabled AdSense placement after core tools; never interrupts calculator or audio controls. */}
+        <AdSenseDisplayUnit />
 
         <Footer />
       </div>
