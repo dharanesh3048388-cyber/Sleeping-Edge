@@ -35,6 +35,7 @@
 <p class="eyebrow">SleepingEdge · Caffeine timing calculator</p>
 <h1>Caffeine calculator for bedtime estimates</h1>
 <p class="lead">Estimate the caffeine that may remain by your planned bedtime. Choose a beverage or dose, enter when you consumed it and compare different half-life assumptions.</p>
+<section class="tool-widget" aria-labelledby="page-caffeine-tool"><h2 id="page-caffeine-tool">Estimate caffeine remaining at bedtime</h2><p>Use the amount on your drink label where possible. The preset values below are illustrative and vary by product and serving size.</p><form id="caffeine-page-form" class="tool-form"><div class="tool-form-grid"><label>Caffeine dose (mg)<input id="caf-dose" type="number" min="1" max="1500" value="140" required></label><label>Assumed half-life (hours)<input id="caf-half" type="number" min="3" max="9.5" step="0.5" value="5.5" required></label><label>Time consumed<input id="caf-intake" type="time" value="14:00" required></label><label>Planned bedtime<input id="caf-bed" type="time" value="23:00" required></label></div><button type="submit">Estimate remaining caffeine</button></form><div id="caf-page-results" class="tool-results" aria-live="polite">Enter your dose and times to see an estimate.</div><p class="fine">This simplified model does not measure your metabolism. The 25 mg reference discussed below is not a safety threshold.</p></section>
 <div class="panel">
 <strong>Use the free tool</strong>
 <p>Open the calculator to enter your dose, intake time, planned bedtime and assumed caffeine half-life.</p>
@@ -55,5 +56,8 @@
 </main>
 <footer>SleepingEdge provides free browser-based planning tools and educational information. Outputs are estimates, not medical advice. <a href="../sleep-tools/">Explore all sleep tools</a> · <a href="../methodology/">Read the methodology</a>.</footer>
 </div>
+<script>
+(()=>{const form=document.getElementById('caffeine-page-form');if(!form)return;const out=document.getElementById('caf-page-results');form.addEventListener('submit',e=>{e.preventDefault();const dose=Number(document.getElementById('caf-dose').value),half=Number(document.getElementById('caf-half').value),iv=document.getElementById('caf-intake').value,bv=document.getElementById('caf-bed').value;if(!Number.isFinite(dose)||dose<=0||dose>1500||!Number.isFinite(half)||half<3||half>9.5||!iv||!bv){out.textContent='Check the dose (1–1500 mg), half-life (3–9.5 hours) and both times.';return;}const mins=s=>{const [h,m]=s.split(':').map(Number);return h*60+m;};let elapsed=mins(bv)-mins(iv);if(elapsed<0)elapsed+=1440;const hours=elapsed/60,remaining=dose*Math.pow(.5,hours/half);out.innerHTML='<p><strong>Estimated caffeine remaining: '+remaining.toFixed(1)+' mg</strong></p><p>Elapsed time: '+hours.toFixed(2)+' hours. This is a mathematical estimate using a '+half+'-hour half-life.</p>';});})();
+</script>
 </body>
 </html>
