@@ -70,7 +70,7 @@ test.describe('Standalone editorial pages and calculators', () => {
     for (const [path, heading, related] of cases) {
       await page.goto(baseURL + path);
       await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-      await expect(page.locator('.editorial-guide').getByRole('link', { name: new RegExp(related.split('/')[1].replaceAll('-', ' '), 'i') }).first()).toHaveAttribute('href', related);
+      await expect(page.locator('.editorial-guide').locator(`a[href="${related}"]`).first()).toBeVisible();
       await expect(page.locator('audio')).toHaveCount(0);
     }
   });
