@@ -61,3 +61,16 @@ li>a:only-child{display:inline-flex;align-items:center;min-height:24px}
 .tool-results ul{margin:.5rem 0;padding-left:1.35rem}
 .tool-results li{color:var(--text)}
 @media(max-width:480px){.tool-widget{padding:16px}.tool-form button{width:100%}}
+
+
+/* Editorial examples and practical comparison guidance */
+.editorial-guide{margin:30px 0;padding:22px;border:1px solid #2b4654;border-radius:16px;background:linear-gradient(145deg,rgba(17,34,48,.78),rgba(11,18,28,.72))}
+.editorial-guide h2{margin-top:.1rem}
+.editorial-guide h3{margin:1.1rem 0 .35rem}
+.editorial-guide p:last-child{margin-bottom:.1rem}
+.editorial-guide li{padding:.18rem 0}
+.sound-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
+.sound-guide-grid article{padding:15px;border:1px solid var(--line);border-radius:12px;background:rgba(7,12,20,.55)}
+.sound-guide-grid h3{margin:.1rem 0 .35rem;font-size:1rem}
+.sound-guide-grid p{margin:.25rem 0}
+@media(max-width:480px){.editorial-guide{padding:16px}.sound-guide-grid{grid-template-columns:1fr}}
