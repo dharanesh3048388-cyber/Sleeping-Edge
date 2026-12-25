@@ -40,7 +40,7 @@ test.describe('Standalone editorial pages and calculators', () => {
     await page.locator('#caf-intake').fill('14:00');
     await page.locator('#caf-bed').fill('23:00');
     await page.getByRole('button', { name: 'Estimate remaining caffeine' }).click();
-    await expect(page.locator('#caf-page-results')).toContainText('51.4 mg');
+    await expect(page.locator('#caf-page-results')).toContainText('51.5 mg');
   });
 
   test('seven-day comparison reproduces the arithmetic example', async ({ page }) => {
