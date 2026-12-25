@@ -3,12 +3,14 @@ import { test, expect } from '@playwright/test';
 const baseURL = process.env.SLEEPINGEDGE_BASE_URL ?? 'http://127.0.0.1:4173';
 
 test.describe('Standalone editorial pages and calculators', () => {
-  test('crawlable homepage explains tool purpose and limits before the app loads', async ({ page }) => {
-    await page.goto(baseURL + '/');
-    await expect(page.getByRole('heading', { name: 'Plan your sleep timing' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Start with the question you have' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Estimate caffeine at bedtime' })).toHaveAttribute('href', '/caffeine-calculator/');
-    await expect(page.getByRole('link', { name: 'methodology and evidence notes' })).toHaveAttribute('href', '/methodology/');
+  test('crawlable homepage explains tool purpose and limits in the initial HTML', async ({ request }) => {
+    const response = await request.get(baseURL + '/');
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('Start with the question you have');
+    expect(html).toContain('href="/caffeine-calculator/"');
+    expect(html).toContain('methodology and evidence notes');
+    expect(html).toContain('What the estimates mean');
   });
 
   test('sleep calculator reproduces its published five-cycle example', async ({ page }) => {
