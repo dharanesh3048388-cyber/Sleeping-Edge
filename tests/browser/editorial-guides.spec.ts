@@ -72,7 +72,8 @@ test.describe('Standalone editorial pages and calculators', () => {
     for (const [path, heading, related] of cases) {
       await page.goto(baseURL + path);
       await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-      await expect(page.locator('.editorial-guide').locator(`a[href="${related}"]`).first()).toBeVisible();
+      const relativeRelated = '../' + related.slice(1);
+      await expect(page.locator('.editorial-guide').locator(`a[href="${relativeRelated}"]`).first()).toBeVisible();
       await expect(page.locator('audio')).toHaveCount(0);
     }
   });
